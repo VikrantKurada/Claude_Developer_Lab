@@ -154,14 +154,6 @@ def main():
 Claude Messages API (content blocks, `tool_use`, `tool_result`, `stop_reason`, `usage`)
 on every back end, so what you learn here is what you write against Claude.
 
-## Listen while you read
-
-`walkthrough/voiceover.txt` is a narrated walkthrough of the whole lab, written to be
-listened to. Load it into Speechify (or any text-to-speech reader), open the lesson it
-is describing, and follow along. Following along in the notebook instead? Use
-`walkthrough/notebook/voiceover_notebook.txt`, the edition worded for it.
-`walkthrough/README.md` explains how both are organised.
-
 ## Using the Claude API (optional)
 
 ```
@@ -203,8 +195,6 @@ lab/                   the small shared toolkit every lesson imports
   mcp_mini.py            a miniature MCP server and client for teaching
 sample_workspace/      a pretend team repository with real Claude Code configuration
 mcp_servers/           example MCP servers (miniature and official SDK versions)
-walkthrough/           the voice-over script (voiceover.txt, plus one file per chapter)
-                       notebook/: the same walkthrough worded for all_lessons.ipynb
 tests/                 run every lesson offline; tests for the toolkit
 .vscode/               run configurations, tasks, settings
 .env.example           every setting, explained
