@@ -1,0 +1,76 @@
+{
+  "_about": "A SCRIPT, not a measurement. It says what each setup 'answers' on each run over the golden set, so the release rehearsal is the same every time and needs no model. Every number here was invented for teaching: no pass count, token count or reply time in this file was measured on a real model.",
+
+  "_how_to_read": "A case answers with its golden answer unless a run lists it under wrong_answers. thinking_tokens says how many tokens the model spends thinking on a case before it answers (cases not listed: none). Both are given per effort level, because effort changes how much the model thinks; 'none' is the key for a model that has no effort setting. Reply time is seconds_base + seconds_per_output_token x output tokens. The candidate counts more input tokens for nearly the same prompt (a newer tokenizer, plus one extra prompt line). A declined case is counted with its input tokens and no output; how a real declined request is billed is described on the refusals page listed in 05_model_facts.json.",
+
+  "answer_tokens": 3,
+
+  "declined_details": {
+    "type": "refusal",
+    "category": "general_harms",
+    "explanation": "(the API's own explanation text, or null)"
+  },
+
+  "current": {
+    "input_tokens": 190,
+    "seconds_base": 0.45,
+    "seconds_per_output_token": 0.012,
+    "declined": [],
+    "thinking_tokens": {
+      "none": {}
+    },
+    "wrong_answers": {
+      "none": [
+        {"C14": "parts"},
+        {"C14": "parts", "C18": "booking"},
+        {"C16": "repair"}
+      ]
+    }
+  },
+
+  "candidate": {
+    "input_tokens": 260,
+    "seconds_base": 0.40,
+    "seconds_per_output_token": 0.012,
+    "declined": ["C13"],
+    "thinking_tokens": {
+      "low":    {"C12": 20, "C14": 28},
+      "medium": {"C07": 38, "C12": 72, "C14": 96, "C16": 30},
+      "high":   {"C01": 60, "C05": 70, "C07": 150, "C09": 80, "C10": 60, "C11": 90,
+                 "C12": 260, "C14": 210, "C15": 110, "C16": 140, "C18": 120, "C19": 60}
+    },
+    "wrong_answers": {
+      "low": [
+        {},
+        {"C14": "parts", "C16": "repair"},
+        {"C14": "parts"}
+      ],
+      "medium": [
+        {},
+        {"C18": "booking"},
+        {}
+      ],
+      "high": [
+        {},
+        {},
+        {}
+      ]
+    }
+  },
+
+  "live_sample_offline": {
+    "_about": "Replies the offline back end plays in the live-sample step, per prompt version. With router-v3 the format instruction is missing (the prefill used to do that job), so most replies are sentences.",
+    "router-v3": {
+      "C01": "This one belongs in the repair queue: a skipping derailleur needs adjusting.",
+      "C02": "Parts.",
+      "C08": "I would route this to booking, because the customer wants to cancel an appointment.",
+      "C12": "Booking for the wheel truing, and parts for the question about spokes."
+    },
+    "router-v4": {
+      "C01": "repair",
+      "C02": "parts",
+      "C08": "booking",
+      "C12": "booking"
+    }
+  }
+}

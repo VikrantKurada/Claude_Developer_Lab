@@ -1,0 +1,21 @@
+{
+  "about": "Data for lesson 1.2. One small supplier invoice, the correct values a person read from it, and recorded model replies. The five 'correct_replies' all carry the right values but differ in wording and layout. 'wrong_reply' is well formed but reports the subtotal as the total. 'unsupported_answer' answers a question the invoice cannot answer. All replies are written for the lesson: illustrative, not measurements of any model.",
+  "invoice_text": "INVOICE INV-2207\nSupplier: Northway Cycle Parts\nBill to: Spoke & Sprocket service desk\nInvoice date: 3 March 2026\nPayment due: 2 April 2026\n\n6 x brake pad set      at 12.50     75.00\n2 x rear derailleur    at 64.00    128.00\nSubtotal                           203.00\nVAT 20%                             40.60\nTotal due (EUR)                    243.60",
+  "reference": {
+    "invoice_number": "INV-2207",
+    "due_date": "2026-04-02",
+    "total": 243.60,
+    "currency": "EUR"
+  },
+  "allowed_currencies": ["EUR", "GBP", "USD"],
+  "correct_replies": [
+    "{\"invoice_number\": \"INV-2207\", \"due_date\": \"2026-04-02\", \"total\": 243.6, \"currency\": \"EUR\"}",
+    "{\n  \"invoice_number\": \"INV-2207\",\n  \"due_date\": \"2026-04-02\",\n  \"total\": 243.60,\n  \"currency\": \"EUR\"\n}",
+    "{\"currency\": \"EUR\", \"total\": 243.60, \"due_date\": \"2026-04-02\", \"invoice_number\": \"INV-2207\"}",
+    "Here is the data from the invoice:\n\n{\"invoice_number\": \"INV-2207\", \"due_date\": \"2026-04-02\", \"total\": 243.60, \"currency\": \"EUR\"}",
+    "```json\n{\"invoice_number\": \"INV-2207\", \"due_date\": \"2026-04-02\", \"total\": 243.6, \"currency\": \"EUR\"}\n```"
+  ],
+  "wrong_reply": "{\"invoice_number\": \"INV-2207\", \"due_date\": \"2026-04-02\", \"total\": 203.00, \"currency\": \"EUR\"}",
+  "unsupported_question": "When was invoice INV-2207 shipped, and what is the tracking number?",
+  "unsupported_answer": "Invoice INV-2207 was shipped on 27 February 2026 with tracking number NW-558213, and it should reach the workshop within 4 working days."
+}

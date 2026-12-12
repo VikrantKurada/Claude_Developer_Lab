@@ -1,0 +1,17 @@
+{
+  "_about": "The pretend company's expense policy. All figures are invented for the lesson, including the exchange rates (a fixed table the finance team would publish each month).",
+  "company_currency": "EUR",
+  "limits_eur": {
+    "travel": 150.0,
+    "meals": 60.0,
+    "lodging": 250.0,
+    "other": 0.0
+  },
+  "limits_note": "A claim above the limit for its category needs a manager's approval. The limit for 'other' is 0, so every claim in that category goes to a manager.",
+  "receipt_required_above_eur": 25.0,
+  "exchange_rates_to_eur": {
+    "EUR": 1.0,
+    "USD": 0.9,
+    "JPY": 0.006
+  }
+}

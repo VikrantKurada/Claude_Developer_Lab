@@ -1,0 +1,8 @@
+{
+  "name": "team-guardrails",
+  "version": "1.0.0",
+  "description": "Shared guardrail hooks, a release-notes skill and a log-investigator agent",
+  "author": {
+    "name": "Platform Team"
+  }
+}

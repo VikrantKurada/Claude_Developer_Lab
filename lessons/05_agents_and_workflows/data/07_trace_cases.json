@@ -1,0 +1,166 @@
+{
+  "about": "Seven recorded agent runs for lesson 5.7 (invented, lab-scale numbers). Each turn is one request to the model. session and who name the context window the request belongs to (lead or sub:<name>). input_tokens is what that request carried; output_tokens is the reply; user_tokens is new user text added at that turn; preload_tokens is text pasted in at the start of a session; result_tokens is the size of a tool result; used_in lists the later turns that referred to that result; kept_in_history false means the reply was thrown away instead of appended; explore marks the turns of a side question; budget is the team's working limit for one window; fixed_tokens is the system prompt plus tool definitions; expected is the answer key.",
+  "cases": [
+    {
+      "id": 1,
+      "title": "The search that never ended",
+      "incident": ["A customer asked for a rear derailleur that fits work order WO-1042. The agent worked for four minutes.", "The conversation cost 14 requests, the customer received half a sentence, and the run was logged as a success."],
+      "budget": 40000,
+      "fixed_tokens": 2600,
+      "recorded_outcome": "success",
+      "expected": {"pattern": "termination", "usage": "missing"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2780, "output_tokens": 90, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-1042"}, "result_tokens": 420, "used_in": [2]}], "user_tokens": 180},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3290, "output_tokens": 110, "tool_calls": [{"name": "parts_search", "input": {"query": "rear derailleur 11-speed long cage"}, "result_tokens": 380, "used_in": [3]}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3780, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}], "note": "the tool returned an empty list and no explanation"},
+        {"n": 4, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3910, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4040, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 6, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4170, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 7, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4300, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 8, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4430, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 9, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4560, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 10, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4690, "output_tokens": 70, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-510"}, "result_tokens": 60, "used_in": []}]},
+        {"n": 11, "session": "S1", "who": "lead", "stop_reason": "max_tokens", "input_tokens": 4820, "output_tokens": 256, "tool_calls": [], "kept_in_history": false, "note": "reply cut off at the max_tokens limit of 256"},
+        {"n": 12, "session": "S1", "who": "lead", "stop_reason": "max_tokens", "input_tokens": 4820, "output_tokens": 256, "tool_calls": [], "kept_in_history": false},
+        {"n": 13, "session": "S1", "who": "lead", "stop_reason": "max_tokens", "input_tokens": 4820, "output_tokens": 256, "tool_calls": [], "kept_in_history": false},
+        {"n": 14, "session": "S1", "who": "lead", "stop_reason": "max_tokens", "input_tokens": 4820, "output_tokens": 256, "tool_calls": [], "kept_in_history": false}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Fine for seven turns, then wrong",
+      "incident": ["A fleet customer asked for a service plan covering nine bikes. The first seven work orders were handled correctly.", "From the eighth turn the agent called the wrong tool and dropped the agreed table format. The team rewrote the tool descriptions twice; nothing changed."],
+      "budget": 40000,
+      "fixed_tokens": 3000,
+      "recorded_outcome": "wrong_answer",
+      "expected": {"pattern": "context", "usage": "missing"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3400, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2041"}, "result_tokens": 5200, "used_in": [2]}], "user_tokens": 400},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 8900, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2042"}, "result_tokens": 6100, "used_in": [3]}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 15300, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2043"}, "result_tokens": 5400, "used_in": [4]}]},
+        {"n": 4, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 21000, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2044"}, "result_tokens": 6300, "used_in": [5]}]},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 27600, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2045"}, "result_tokens": 5700, "used_in": [6]}]},
+        {"n": 6, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 33600, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2046"}, "result_tokens": 5600, "used_in": [7]}]},
+        {"n": 7, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 39500, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2047"}, "result_tokens": 6200, "used_in": [8]}]},
+        {"n": 8, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 46000, "output_tokens": 300, "tool_calls": [{"name": "parts_search", "input": {"query": "WO-2048"}, "result_tokens": 300, "used_in": []}], "note": "wrong tool: a work order id was sent to the parts search"},
+        {"n": 9, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 46600, "output_tokens": 300, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-2048"}, "result_tokens": 5900, "used_in": [10]}], "note": "the text before this call is no longer in the agreed table format"},
+        {"n": 10, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 52800, "output_tokens": 700, "tool_calls": [], "note": "plan delivered as free text; two of the nine bikes are missing"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "One question, fifteen files",
+      "incident": ["While rebuilding the refund flow the agent was asked one side question: where is refund rounding handled?", "It answered correctly, but the session then ran past its budget and the rebuild had to be restarted."],
+      "budget": 30000,
+      "fixed_tokens": 3200,
+      "recorded_outcome": "restarted",
+      "summary_tokens": 600,
+      "brief_tokens": 120,
+      "expected": {"pattern": "isolation", "usage": "missing"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3500, "output_tokens": 150, "tool_calls": [{"name": "read_file", "input": {"path": "services/refunds.py"}, "result_tokens": 2100, "used_in": [2, 9, 10]}], "user_tokens": 300},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 5750, "output_tokens": 150, "tool_calls": [{"name": "read_file", "input": {"path": "tests/test_refunds.py"}, "result_tokens": 1800, "used_in": [9, 10]}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 7760, "output_tokens": 140, "tool_calls": [{"name": "search_code", "input": {"query": "round("}, "result_tokens": 900, "used_in": []}, {"name": "read_file", "input": {"path": "services/payments.py"}, "result_tokens": 1700, "used_in": []}, {"name": "read_file", "input": {"path": "services/invoices.py"}, "result_tokens": 1600, "used_in": []}], "explore": true, "user_tokens": 60, "note": "side question from the user: where is refund rounding handled?"},
+        {"n": 4, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 12100, "output_tokens": 140, "tool_calls": [{"name": "read_file", "input": {"path": "services/tax.py"}, "result_tokens": 1500, "used_in": []}, {"name": "read_file", "input": {"path": "services/discounts.py"}, "result_tokens": 1300, "used_in": []}, {"name": "search_code", "input": {"query": "Decimal"}, "result_tokens": 1100, "used_in": []}], "explore": true},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 16140, "output_tokens": 140, "tool_calls": [{"name": "read_file", "input": {"path": "services/export.py"}, "result_tokens": 1800, "used_in": []}, {"name": "read_file", "input": {"path": "services/ledger.py"}, "result_tokens": 1600, "used_in": []}, {"name": "read_file", "input": {"path": "tests/test_payments.py"}, "result_tokens": 1400, "used_in": []}], "explore": true},
+        {"n": 6, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 21080, "output_tokens": 140, "tool_calls": [{"name": "search_code", "input": {"query": "quantize"}, "result_tokens": 800, "used_in": []}, {"name": "read_file", "input": {"path": "services/currency.py"}, "result_tokens": 1500, "used_in": []}, {"name": "read_file", "input": {"path": "services/pricing.py"}, "result_tokens": 1700, "used_in": []}], "explore": true},
+        {"n": 7, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 25220, "output_tokens": 140, "tool_calls": [{"name": "read_file", "input": {"path": "services/reports.py"}, "result_tokens": 1500, "used_in": []}, {"name": "read_file", "input": {"path": "services/money.py"}, "result_tokens": 1400, "used_in": [8]}, {"name": "read_file", "input": {"path": "tests/test_money.py"}, "result_tokens": 1300, "used_in": []}], "explore": true},
+        {"n": 8, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 29560, "output_tokens": 140, "tool_calls": [], "explore": true, "note": "answer: rounding happens in services/money.py"},
+        {"n": 9, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 29740, "output_tokens": 200, "tool_calls": [{"name": "read_file", "input": {"path": "services/refund_policy.py"}, "result_tokens": 2400, "used_in": [10]}], "user_tokens": 40},
+        {"n": 10, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 32340, "output_tokens": 400, "tool_calls": [{"name": "run_tests", "input": {"target": "tests/test_refunds.py"}, "result_tokens": 2600, "used_in": [11]}]},
+        {"n": 11, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 35340, "output_tokens": 300, "tool_calls": [], "note": "session over budget; the rebuild was restarted from scratch"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Three specialists, one bug",
+      "incident": ["A crash in the invoice export was handed to three subagents in a row: reproduce, diagnose, fix.", "The fix changed the wrong function. Every step looked reasonable on its own and the run cost three times the estimate."],
+      "budget": 40000,
+      "fixed_tokens": 2800,
+      "recorded_outcome": "wrong_answer",
+      "expected": {"pattern": "isolation", "usage": "misapplied"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3050, "output_tokens": 120, "tool_calls": [{"name": "Agent", "input": {"agent": "reproduce", "brief": "Reproduce the crash in the invoice export for work order WO-1042. Report the failing input and the error text."}, "result_tokens": 150, "used_in": [5]}], "user_tokens": 250},
+        {"n": 2, "session": "S1", "who": "sub:reproduce", "stop_reason": "tool_use", "input_tokens": 2860, "output_tokens": 100, "tool_calls": [{"name": "read_file", "input": {"path": "services/invoices.py"}, "result_tokens": 1900, "used_in": [3]}, {"name": "read_file", "input": {"path": "services/export.py"}, "result_tokens": 2200, "used_in": [3]}], "user_tokens": 60},
+        {"n": 3, "session": "S1", "who": "sub:reproduce", "stop_reason": "tool_use", "input_tokens": 7060, "output_tokens": 90, "tool_calls": [{"name": "run_tests", "input": {"target": "tests/test_export.py"}, "result_tokens": 1500, "used_in": [4]}]},
+        {"n": 4, "session": "S1", "who": "sub:reproduce", "stop_reason": "end_turn", "input_tokens": 8650, "output_tokens": 150, "tool_calls": [], "note": "final message: 'Reproduced. The export crashes.' (no failing input, no error text)"},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3320, "output_tokens": 90, "tool_calls": [{"name": "Agent", "input": {"agent": "diagnose", "brief": "Diagnose the failure found in the previous step."}, "result_tokens": 220, "used_in": [10]}]},
+        {"n": 6, "session": "S1", "who": "sub:diagnose", "stop_reason": "tool_use", "input_tokens": 2820, "output_tokens": 100, "tool_calls": [{"name": "read_file", "input": {"path": "services/invoices.py"}, "result_tokens": 1900, "used_in": [7]}, {"name": "read_file", "input": {"path": "services/export.py"}, "result_tokens": 2200, "used_in": [7]}], "user_tokens": 20},
+        {"n": 7, "session": "S1", "who": "sub:diagnose", "stop_reason": "tool_use", "input_tokens": 7020, "output_tokens": 90, "tool_calls": [{"name": "run_tests", "input": {"target": "tests/test_export.py"}, "result_tokens": 1500, "used_in": [8]}]},
+        {"n": 8, "session": "S1", "who": "sub:diagnose", "stop_reason": "tool_use", "input_tokens": 8610, "output_tokens": 110, "tool_calls": [{"name": "read_file", "input": {"path": "services/money.py"}, "result_tokens": 1400, "used_in": [9]}]},
+        {"n": 9, "session": "S1", "who": "sub:diagnose", "stop_reason": "end_turn", "input_tokens": 10120, "output_tokens": 220, "tool_calls": []},
+        {"n": 10, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3630, "output_tokens": 90, "tool_calls": [{"name": "Agent", "input": {"agent": "fix", "brief": "Apply the fix described above and make the tests pass."}, "result_tokens": 180, "used_in": [15]}]},
+        {"n": 11, "session": "S1", "who": "sub:fix", "stop_reason": "tool_use", "input_tokens": 2820, "output_tokens": 120, "tool_calls": [{"name": "read_file", "input": {"path": "services/invoices.py"}, "result_tokens": 1900, "used_in": [12]}, {"name": "read_file", "input": {"path": "services/export.py"}, "result_tokens": 2200, "used_in": [12]}, {"name": "read_file", "input": {"path": "services/money.py"}, "result_tokens": 1400, "used_in": [12]}], "user_tokens": 20},
+        {"n": 12, "session": "S1", "who": "sub:fix", "stop_reason": "tool_use", "input_tokens": 8440, "output_tokens": 260, "tool_calls": [{"name": "edit_file", "input": {"path": "services/export.py"}, "result_tokens": 80, "used_in": [13]}]},
+        {"n": 13, "session": "S1", "who": "sub:fix", "stop_reason": "tool_use", "input_tokens": 8780, "output_tokens": 80, "tool_calls": [{"name": "run_tests", "input": {"target": "tests/test_export.py"}, "result_tokens": 1500, "used_in": [14]}]},
+        {"n": 14, "session": "S1", "who": "sub:fix", "stop_reason": "end_turn", "input_tokens": 10360, "output_tokens": 180, "tool_calls": []},
+        {"n": 15, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 3900, "output_tokens": 200, "tool_calls": [], "note": "the edit changed format_total(); the crash was in split_lines()"}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Who are you again?",
+      "incident": ["Customer C-104 came back two days after a first conversation about a worn rear derailleur.", "The agent asked again for the bike model, the contact preference and the spending limit, then retried a supplier lookup that had already failed."],
+      "budget": 40000,
+      "fixed_tokens": 2600,
+      "recorded_outcome": "complaint",
+      "expected": {"pattern": "memory", "usage": "missing"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2720, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "bike_model"}, "result_tokens": 30, "used_in": [], "result": "Trail 7 (2023)"}], "user_tokens": 120},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2810, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "contact_preference"}, "result_tokens": 30, "used_in": [], "result": "text message, not phone"}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2900, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "spending_limit"}, "result_tokens": 30, "used_in": [], "result": "150 EUR without asking again"}]},
+        {"n": 4, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2990, "output_tokens": 80, "tool_calls": [{"name": "suppliers_lookup", "input": {"part": "RD-510", "supplier": "NorthGear"}, "result_tokens": 60, "used_in": [], "error": true, "result": "supplier NorthGear: part RD-510 is discontinued"}]},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3130, "output_tokens": 80, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-520 rear derailleur"}, "result_tokens": 400, "used_in": [6]}]},
+        {"n": 6, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 3610, "output_tokens": 220, "tool_calls": []},
+        {"n": 7, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2720, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "bike_model"}, "result_tokens": 30, "used_in": [], "result": "Trail 7 (2023)"}], "user_tokens": 120},
+        {"n": 8, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2810, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "contact_preference"}, "result_tokens": 30, "used_in": [], "result": "text message, not phone"}]},
+        {"n": 9, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2900, "output_tokens": 60, "tool_calls": [{"name": "ask_customer", "input": {"fact": "spending_limit"}, "result_tokens": 30, "used_in": [], "result": "150 EUR without asking again"}]},
+        {"n": 10, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2990, "output_tokens": 80, "tool_calls": [{"name": "suppliers_lookup", "input": {"part": "RD-510", "supplier": "NorthGear"}, "result_tokens": 60, "used_in": [], "error": true, "result": "supplier NorthGear: part RD-510 is discontinued"}]},
+        {"n": 11, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3130, "output_tokens": 80, "tool_calls": [{"name": "parts_search", "input": {"query": "RD-520 rear derailleur"}, "result_tokens": 400, "used_in": [12]}]},
+        {"n": 12, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3610, "output_tokens": 90, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-1099"}, "result_tokens": 350, "used_in": [13]}]},
+        {"n": 13, "session": "S2", "who": "lead", "stop_reason": "end_turn", "input_tokens": 4050, "output_tokens": 240, "tool_calls": [], "note": "customer: 'I told you all of this on Monday.'"}
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Session four came back half done",
+      "incident": ["A fleet manager talks to the agent in one short session per day. To give it a memory, each new session starts with the full text of every earlier session pasted into the first message.", "On day four the agent answered two of five questions and stopped. Day one had been perfect."],
+      "budget": 50000,
+      "fixed_tokens": 5000,
+      "recorded_outcome": "partial",
+      "expected": {"pattern": "memory", "usage": "misapplied"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 6000, "output_tokens": 200, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3101"}, "result_tokens": 5600, "used_in": [2]}], "user_tokens": 1000},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 11800, "output_tokens": 200, "tool_calls": [{"name": "parts_search", "input": {"query": "brake pads fleet F-12"}, "result_tokens": 5400, "used_in": [3]}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "end_turn", "input_tokens": 17400, "output_tokens": 600, "tool_calls": []},
+        {"n": 4, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 19000, "output_tokens": 200, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3104"}, "result_tokens": 6000, "used_in": [5]}], "user_tokens": 1000, "preload_tokens": 13000, "preload_summary_tokens": 350},
+        {"n": 5, "session": "S2", "who": "lead", "stop_reason": "tool_use", "input_tokens": 25200, "output_tokens": 200, "tool_calls": [{"name": "parts_search", "input": {"query": "brake pads fleet F-12"}, "result_tokens": 5900, "used_in": [6]}]},
+        {"n": 6, "session": "S2", "who": "lead", "stop_reason": "end_turn", "input_tokens": 31300, "output_tokens": 600, "tool_calls": []},
+        {"n": 7, "session": "S3", "who": "lead", "stop_reason": "tool_use", "input_tokens": 33000, "output_tokens": 200, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3107"}, "result_tokens": 6100, "used_in": [8]}], "user_tokens": 1000, "preload_tokens": 27000, "preload_summary_tokens": 700},
+        {"n": 8, "session": "S3", "who": "lead", "stop_reason": "tool_use", "input_tokens": 39300, "output_tokens": 200, "tool_calls": [{"name": "parts_search", "input": {"query": "brake pads fleet F-12"}, "result_tokens": 5800, "used_in": [9]}]},
+        {"n": 9, "session": "S3", "who": "lead", "stop_reason": "end_turn", "input_tokens": 45300, "output_tokens": 600, "tool_calls": []},
+        {"n": 10, "session": "S4", "who": "lead", "stop_reason": "tool_use", "input_tokens": 47000, "output_tokens": 200, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3110"}, "result_tokens": 5500, "used_in": [11]}], "user_tokens": 1000, "preload_tokens": 41000, "preload_summary_tokens": 1050},
+        {"n": 11, "session": "S4", "who": "lead", "stop_reason": "tool_use", "input_tokens": 52700, "output_tokens": 200, "tool_calls": [{"name": "parts_search", "input": {"query": "brake pads fleet F-12"}, "result_tokens": 5300, "used_in": [12]}]},
+        {"n": 12, "session": "S4", "who": "lead", "stop_reason": "end_turn", "input_tokens": 58200, "output_tokens": 600, "tool_calls": [], "note": "answered two of the five questions, then stopped"}
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Done, apparently",
+      "incident": ["The nightly job that prepares tomorrow's pick list from eleven work orders reports success every night.", "Twice this week the list stopped after the sixth work order. No error was logged anywhere."],
+      "budget": 40000,
+      "fixed_tokens": 2600,
+      "recorded_outcome": "success",
+      "items_expected": 11,
+      "expected": {"pattern": "termination", "usage": "misapplied"},
+      "turns": [
+        {"n": 1, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 2800, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3001"}, "result_tokens": 900, "used_in": [2]}], "user_tokens": 200},
+        {"n": 2, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 3820, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3002"}, "result_tokens": 900, "used_in": [3]}]},
+        {"n": 3, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 4840, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3003"}, "result_tokens": 900, "used_in": [4]}]},
+        {"n": 4, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 5860, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3004"}, "result_tokens": 900, "used_in": [5]}]},
+        {"n": 5, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 6880, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3005"}, "result_tokens": 900, "used_in": [6]}]},
+        {"n": 6, "session": "S1", "who": "lead", "stop_reason": "tool_use", "input_tokens": 7900, "output_tokens": 120, "tool_calls": [{"name": "workorders_get", "input": {"order_id": "WO-3006"}, "result_tokens": 900, "used_in": [7]}]}
+      ]
+    }
+  ]
+}

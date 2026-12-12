@@ -1,0 +1,38 @@
+# ILLUSTRATIVE ONLY (lesson 7.4). A sketch of a CI job that runs an eval gate
+# in YOUR project. Its syntax has not been checked against any CI provider's
+# documentation; adapt it to the CI system your team uses.
+#
+# What to notice:
+#   * It runs on a schedule AND on any change to the files that decide model
+#     behaviour (prompts, Claude Code configuration, the eval itself).
+#   * The gate script exits with 0 (pass) or 1 (fail). A non-zero exit code
+#     fails the job, and a required check on the branch blocks the merge.
+#     That exit code is the whole contract between the eval and the pipeline.
+#   * The model id is pinned in one place, so a model change shows up as a diff.
+#   * The API key comes from the CI secret store, never from this file.
+#   * evals/ticket_desk_gate.py stands for your own gate script. Lesson 7.4's
+#     file has the same shape, but it decides on recorded replies so that it
+#     can be read offline; a real gate runs the suite against the live model.
+name: eval-gate
+on:
+  schedule:
+    - cron: "0 6 * * *"              # every day: catches drift with no code change
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "CLAUDE.md"
+      - "**/CLAUDE.md"
+      - ".claude/**"
+      - ".mcp.json"
+      - "releases/*.json"
+      - "evals/**"
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      EVAL_MODEL: claude-opus-5-5     # pinned; change it only in a reviewed diff
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install anthropic
+      - run: python evals/ticket_desk_gate.py --model "$EVAL_MODEL" --enforce

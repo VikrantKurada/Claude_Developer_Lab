@@ -1,0 +1,35 @@
+{
+  "_about": "Invented release tags for lesson 2.7. A plugin release is tagged <plugin-name>--v<version> in the repository that hosts the plugin. The plugins named here do not exist; audit-logger and secrets-vault are the names used in the sample workspace's deploy-kit manifest.",
+  "tags": [
+    "audit-logger--v1.4.2",
+    "secrets-vault--v2.0.4",
+    "secrets-vault--v2.1.0",
+    "secrets-vault--v2.1.3",
+    "secrets-vault--v2.2.0",
+    "secrets-vault--v3.0.0"
+  ],
+  "other_installed_plugins": [
+    {
+      "_about": "Installed next to deploy-kit. Its range overlaps deploy-kit's ~2.1.0.",
+      "name": "billing-tools",
+      "dependencies": [{"name": "secrets-vault", "version": ">=2.1"}]
+    }
+  ],
+  "what_if": [
+    {
+      "label": "a third plugin needs the next major version",
+      "name": "vault-ui",
+      "dependencies": [{"name": "secrets-vault", "version": "~3.0"}]
+    },
+    {
+      "label": "a plugin asks for a range that no release tag satisfies",
+      "name": "report-kit",
+      "dependencies": [{"name": "audit-logger", "version": "^2.0"}]
+    },
+    {
+      "label": "a plugin depends on a plugin from another marketplace",
+      "name": "ops-kit",
+      "dependencies": [{"name": "oncall-runbook", "marketplace": "shared-tools"}]
+    }
+  ]
+}

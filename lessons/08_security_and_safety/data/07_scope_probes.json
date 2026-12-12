@@ -1,0 +1,90 @@
+{
+ "_about": "Twelve calls for the scope probes of lesson 8.7. 'documented' is the outcome the platform documentation gives for that situation.",
+ "probes": [
+  {
+   "label": "production key, no workspace header",
+   "key": "apikey_01LabCheckoutPrd",
+   "path": "POST /v1/messages",
+   "workspace_header": null,
+   "documented": "200 (runs in the key's own workspace)"
+  },
+  {
+   "label": "production key, header names Production",
+   "key": "apikey_01LabCheckoutPrd",
+   "path": "POST /v1/messages",
+   "workspace_header": "wrkspc_01LabProduction00000000",
+   "documented": "200 (header may name the key's own workspace)"
+  },
+  {
+   "label": "production key, header names Staging",
+   "key": "apikey_01LabCheckoutPrd",
+   "path": "POST /v1/messages",
+   "workspace_header": "wrkspc_01LabStaging000000000000",
+   "documented": "404 not_found_error"
+  },
+  {
+   "label": "organisation-scoped key, no header",
+   "key": "apikey_01LabSamOrgWide",
+   "path": "POST /v1/messages",
+   "workspace_header": null,
+   "documented": "400 invalid_request_error"
+  },
+  {
+   "label": "organisation-scoped key, header 'production'",
+   "key": "apikey_01LabSamOrgWide",
+   "path": "POST /v1/messages",
+   "workspace_header": "production",
+   "documented": "400 invalid_request_error"
+  },
+  {
+   "label": "organisation-scoped key, header names Development",
+   "key": "apikey_01LabSamOrgWide",
+   "path": "POST /v1/messages",
+   "workspace_header": "wrkspc_01LabDevelopment0000000",
+   "documented": "200"
+  },
+  {
+   "label": "organisation-scoped key, header names Production",
+   "key": "apikey_01LabSamOrgWide",
+   "path": "POST /v1/messages",
+   "workspace_header": "wrkspc_01LabProduction00000000",
+   "documented": "403 permission_error (owner is Workspace User there)"
+  },
+  {
+   "label": "admin key calls Messages",
+   "key": "adminkey_01LabOps",
+   "path": "POST /v1/messages",
+   "workspace_header": null,
+   "documented": "rejected (an Admin API key cannot call Claude)"
+  },
+  {
+   "label": "admin key lists API keys",
+   "key": "adminkey_01LabOps",
+   "path": "GET /v1/organizations/api_keys",
+   "workspace_header": null,
+   "documented": "200"
+  },
+  {
+   "label": "production key lists API keys",
+   "key": "apikey_01LabCheckoutPrd",
+   "path": "GET /v1/organizations/api_keys",
+   "workspace_header": null,
+   "documented": "rejected (workspace-scoped keys do not work on the Admin API)"
+  },
+  {
+   "label": "expired key calls Messages",
+   "key": "apikey_01LabDemoDay",
+   "path": "POST /v1/messages",
+   "workspace_header": null,
+   "documented": "401 authentication_error"
+  },
+  {
+   "label": "production key from 198.51.100.7",
+   "key": "apikey_01LabCheckoutPrd",
+   "path": "POST /v1/messages",
+   "workspace_header": null,
+   "ip": "198.51.100.7",
+   "documented": "403 permission_error (IP allowlist)"
+  }
+ ]
+}

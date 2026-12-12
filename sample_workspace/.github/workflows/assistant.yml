@@ -1,0 +1,39 @@
+# Runs Claude Code in GitHub Actions when someone mentions @claude in an
+# issue or pull request comment.
+#
+# What to notice:
+#   * The API key is NOT in this file. It is a repository secret, referenced
+#     as ${{ secrets.ANTHROPIC_API_KEY }}. Never paste a key into a workflow.
+#   * claude_args passes ordinary Claude Code command-line flags. Here they
+#     cap the work at 5 turns and pin the model, so the cost of one mention
+#     is bounded and the behaviour does not change when a default changes.
+#   * No "prompt" input is given, so the action waits for the trigger phrase
+#     and answers in a comment. Giving a prompt would make it run by itself.
+#   * The checkout step gives Claude the repository, including CLAUDE.md and
+#     everything under .claude/.
+#   * permissions lists only what the job needs.
+name: Assistant
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+jobs:
+  assistant:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: "--max-turns 5 --model claude-sonnet-5"

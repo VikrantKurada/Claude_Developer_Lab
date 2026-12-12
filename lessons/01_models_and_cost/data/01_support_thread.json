@@ -1,0 +1,613 @@
+{
+ "about": "A service-desk conversation used by lesson 1.1: twelve model requests (eight customer messages and four tool results). Invented data.",
+ "system": "You are the service-desk assistant for Spoke & Sprocket, a bicycle workshop. Answer customers about their work orders, parts and past services. Use the tools to look things up; never guess a price, a date or a part number. Keep answers short and friendly: two to four sentences, unless the customer asks for a plan or a list. Prices are in euros and include tax. If a question needs a mechanic's judgement, say so and offer to book an inspection.",
+ "tools": [
+  {
+   "name": "workorders_get",
+   "description": "Look up one work order by its id (for example WO-1042). Returns the bike, the current status, the jobs on the order with their own status, the parts used, the labour time, the due date and the mechanic's notes. Use it when the customer asks about the state, cost or collection of a repair.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Work order id, e.g. WO-1042"
+     }
+    },
+    "required": [
+     "order_id"
+    ]
+   }
+  },
+  {
+   "name": "parts_search",
+   "description": "Search the parts catalogue by part number or by words in the name. Returns up to five matches with price, stock on the shelf and, when a part is out of stock, the date of the next supplier delivery. Use it for questions about availability, price or alternatives.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "Part number or search words"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "service_history",
+   "description": "List every past service for one customer, oldest first: date, work order, what was done, parts fitted, labour hours, total price and the distance the bike had covered. The list can be long for a regular customer.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "customer_id": {
+      "type": "string",
+      "description": "Customer id, e.g. C-0192"
+     }
+    },
+    "required": [
+     "customer_id"
+    ]
+   }
+  }
+ ],
+ "requests": [
+  {
+   "label": "customer: bike ready?",
+   "user": "Hi, this is Dana. My gravel bike is in for work order WO-1042. Is it ready to collect?",
+   "reply_tool": {
+    "name": "workorders_get",
+    "input": {
+     "order_id": "WO-1042"
+    }
+   }
+  },
+  {
+   "label": "tool: work order",
+   "tool_result": {
+    "order_id": "WO-1042",
+    "customer_id": "C-0192",
+    "bike": "Gravel bike, 1x11 drivetrain, disc brakes",
+    "status": "waiting_for_parts",
+    "reported_problem": "Gears skip under load and the chain drops off the largest sprocket.",
+    "jobs": [
+     {
+      "job": "Replace rear derailleur",
+      "part": "DR-RD-510",
+      "status": "waiting_for_part"
+     },
+     {
+      "job": "Replace chain",
+      "part": "DR-CH-011",
+      "status": "done"
+     },
+     {
+      "job": "Check derailleur hanger alignment",
+      "part": null,
+      "status": "done"
+     }
+    ],
+    "labour_minutes": 75,
+    "estimate_eur": 148.0,
+    "due_date": "2026-03-06",
+    "notes": [
+     "Derailleur hanger checked: straight.",
+     "Customer approved up to 200 EUR in total."
+    ]
+   },
+   "reply_text": "Not quite yet, Dana. The new chain is fitted and the derailleur hanger checked out straight, but the rear derailleur (part DR-RD-510) has not arrived. The estimate is still 148.00 euros, and the order is due on 6 March."
+  },
+  {
+   "label": "customer: part due when?",
+   "user": "Do you know when that part will arrive?",
+   "reply_tool": {
+    "name": "parts_search",
+    "input": {
+     "query": "DR-RD-510"
+    }
+   }
+  },
+  {
+   "label": "tool: parts search",
+   "tool_result": {
+    "query": "DR-RD-510",
+    "matches": [
+     {
+      "sku": "DR-RD-510",
+      "name": "Rear derailleur, 11-speed, medium cage",
+      "price_eur": 64.0,
+      "stock": 0,
+      "next_delivery": "2026-03-12",
+      "fits": "1x11 and 2x11 drivetrains"
+     },
+     {
+      "sku": "DR-RD-515",
+      "name": "Rear derailleur, 11-speed, medium cage, clutch",
+      "price_eur": 73.0,
+      "stock": 2,
+      "next_delivery": null,
+      "fits": "1x11 drivetrains; the clutch reduces chain slap"
+     },
+     {
+      "sku": "DR-RD-410",
+      "name": "Rear derailleur, 10-speed, medium cage",
+      "price_eur": 49.0,
+      "stock": 4,
+      "next_delivery": null,
+      "fits": "10-speed drivetrains only"
+     }
+    ]
+   },
+   "reply_text": "DR-RD-510 is out of stock and the next delivery is on 12 March, six days after your due date. There is an alternative on the shelf today: DR-RD-515, the same derailleur with a clutch, for 73.00 euros instead of 64.00. Shall we fit that one?"
+  },
+  {
+   "label": "customer: difference?",
+   "user": "What is the difference between the two?",
+   "reply_text": "Both are 11-speed, medium-cage derailleurs that fit your 1x11 drivetrain. DR-RD-515 adds a clutch, which holds the chain tighter on rough ground and reduces chain slap. It costs 9.00 euros more."
+  },
+  {
+   "label": "customer: past services?",
+   "user": "Before I decide: what has been done on this bike over the years? I want to know if it is worth putting more money into it.",
+   "reply_tool": {
+    "name": "service_history",
+    "input": {
+     "customer_id": "C-0192"
+    }
+   }
+  },
+  {
+   "label": "tool: service history",
+   "tool_result": {
+    "customer_id": "C-0192",
+    "bike": "Gravel bike, 1x11 drivetrain, disc brakes",
+    "records": [
+     {
+      "date": "2021-01-01",
+      "order_id": "WO-0180",
+      "work": "First service after purchase: cables re-tensioned, all bolts checked",
+      "parts": [],
+      "labour_hours": 0.5,
+      "total_eur": 22.5,
+      "mechanic": "Imre",
+      "odometer_km": 300,
+      "payment": "card"
+     },
+     {
+      "date": "2021-03-08",
+      "order_id": "WO-0208",
+      "work": "Puncture repair, rear",
+      "parts": [
+       "WH-TB-700"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 17.75,
+      "mechanic": "Sol",
+      "odometer_km": 940,
+      "payment": "card"
+     },
+     {
+      "date": "2021-05-15",
+      "order_id": "WO-0236",
+      "work": "Tubeless conversion, both wheels",
+      "parts": [
+       "WH-TL-KIT"
+      ],
+      "labour_hours": 1.0,
+      "total_eur": 71.0,
+      "mechanic": "Petra",
+      "odometer_km": 1670,
+      "payment": "card"
+     },
+     {
+      "date": "2021-07-22",
+      "order_id": "WO-0264",
+      "work": "Brake bleed, front and rear",
+      "parts": [],
+      "labour_hours": 1.0,
+      "total_eur": 45.0,
+      "mechanic": "Imre",
+      "odometer_km": 2490,
+      "payment": "card"
+     },
+     {
+      "date": "2021-09-02",
+      "order_id": "WO-0292",
+      "work": "New chain after 0.75 percent wear",
+      "parts": [
+       "DR-CH-011"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 39.15,
+      "mechanic": "Sol",
+      "odometer_km": 3400,
+      "payment": "card"
+     },
+     {
+      "date": "2021-11-09",
+      "order_id": "WO-0320",
+      "work": "Disc brake pads replaced, front",
+      "parts": [
+       "BR-PD-034"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 25.75,
+      "mechanic": "Petra",
+      "odometer_km": 4040,
+      "payment": "card"
+     },
+     {
+      "date": "2022-01-16",
+      "order_id": "WO-0348",
+      "work": "Winter service: full clean, drivetrain degreased, hub bearings checked",
+      "parts": [],
+      "labour_hours": 1.5,
+      "total_eur": 67.5,
+      "mechanic": "Imre",
+      "odometer_km": 4770,
+      "payment": "card"
+     },
+     {
+      "date": "2022-03-23",
+      "order_id": "WO-0376",
+      "work": "Rear wheel trued after pothole strike",
+      "parts": [],
+      "labour_hours": 0.5,
+      "total_eur": 22.5,
+      "mechanic": "Sol",
+      "odometer_km": 5590,
+      "payment": "card"
+     },
+     {
+      "date": "2022-05-03",
+      "order_id": "WO-0404",
+      "work": "Bottom bracket replaced, creaking under load",
+      "parts": [
+       "CK-BB-068"
+      ],
+      "labour_hours": 0.75,
+      "total_eur": 62.75,
+      "mechanic": "Petra",
+      "odometer_km": 6500,
+      "payment": "card"
+     },
+     {
+      "date": "2022-07-10",
+      "order_id": "WO-0432",
+      "work": "Disc brake pads replaced, rear",
+      "parts": [
+       "BR-PD-034"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 25.75,
+      "mechanic": "Imre",
+      "odometer_km": 7140,
+      "payment": "card"
+     },
+     {
+      "date": "2022-09-17",
+      "order_id": "WO-0460",
+      "work": "Tyres replaced, both",
+      "parts": [
+       "WH-TY-735",
+       "WH-TY-735"
+      ],
+      "labour_hours": 0.5,
+      "total_eur": 90.5,
+      "mechanic": "Sol",
+      "odometer_km": 7870,
+      "payment": "card"
+     },
+     {
+      "date": "2022-11-24",
+      "order_id": "WO-0488",
+      "work": "New chain and cassette, worn together",
+      "parts": [
+       "DR-CH-011",
+       "DR-CS-1142"
+      ],
+      "labour_hours": 0.75,
+      "total_eur": 119.65,
+      "mechanic": "Petra",
+      "odometer_km": 8690,
+      "payment": "card"
+     },
+     {
+      "date": "2023-01-04",
+      "order_id": "WO-0516",
+      "work": "Headset bearings replaced, play in the steering",
+      "parts": [
+       "CK-HS-118"
+      ],
+      "labour_hours": 1.0,
+      "total_eur": 67.0,
+      "mechanic": "Imre",
+      "odometer_km": 9600,
+      "payment": "card"
+     },
+     {
+      "date": "2023-03-11",
+      "order_id": "WO-0544",
+      "work": "Brake rotor replaced, front, below minimum thickness",
+      "parts": [
+       "BR-RT-160"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 35.25,
+      "mechanic": "Sol",
+      "odometer_km": 10240,
+      "payment": "card"
+     },
+     {
+      "date": "2023-05-18",
+      "order_id": "WO-0572",
+      "work": "Sealant topped up, both wheels",
+      "parts": [],
+      "labour_hours": 0.25,
+      "total_eur": 11.25,
+      "mechanic": "Petra",
+      "odometer_km": 10970,
+      "payment": "card"
+     },
+     {
+      "date": "2023-07-25",
+      "order_id": "WO-0600",
+      "work": "Spring service: gears indexed, brakes aligned, bolts torqued",
+      "parts": [],
+      "labour_hours": 1.0,
+      "total_eur": 45.0,
+      "mechanic": "Imre",
+      "odometer_km": 11790,
+      "payment": "card"
+     },
+     {
+      "date": "2023-09-05",
+      "order_id": "WO-0628",
+      "work": "Broken spoke replaced, rear wheel re-tensioned",
+      "parts": [
+       "WH-SP-264"
+      ],
+      "labour_hours": 0.75,
+      "total_eur": 34.95,
+      "mechanic": "Sol",
+      "odometer_km": 12700,
+      "payment": "card"
+     },
+     {
+      "date": "2023-11-12",
+      "order_id": "WO-0656",
+      "work": "Bar tape replaced",
+      "parts": [
+       "CK-BT-200"
+      ],
+      "labour_hours": 0.5,
+      "total_eur": 40.5,
+      "mechanic": "Petra",
+      "odometer_km": 13340,
+      "payment": "card"
+     },
+     {
+      "date": "2024-01-19",
+      "order_id": "WO-0684",
+      "work": "Disc brake pads replaced, front and rear",
+      "parts": [
+       "BR-PD-034",
+       "BR-PD-034"
+      ],
+      "labour_hours": 0.5,
+      "total_eur": 51.5,
+      "mechanic": "Imre",
+      "odometer_km": 14070,
+      "payment": "card"
+     },
+     {
+      "date": "2024-03-26",
+      "order_id": "WO-0712",
+      "work": "Brake bleed, rear only, spongy lever",
+      "parts": [],
+      "labour_hours": 0.5,
+      "total_eur": 22.5,
+      "mechanic": "Sol",
+      "odometer_km": 14890,
+      "payment": "card"
+     },
+     {
+      "date": "2024-05-06",
+      "order_id": "WO-0740",
+      "work": "New chain after 0.75 percent wear",
+      "parts": [
+       "DR-CH-011"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 39.15,
+      "mechanic": "Petra",
+      "odometer_km": 15800,
+      "payment": "card"
+     },
+     {
+      "date": "2024-07-13",
+      "order_id": "WO-0768",
+      "work": "Summer service: full clean, drivetrain degreased, hub bearings regreased",
+      "parts": [],
+      "labour_hours": 1.5,
+      "total_eur": 67.5,
+      "mechanic": "Imre",
+      "odometer_km": 16440,
+      "payment": "card"
+     },
+     {
+      "date": "2024-09-20",
+      "order_id": "WO-0796",
+      "work": "Pedal bearings serviced",
+      "parts": [],
+      "labour_hours": 0.5,
+      "total_eur": 22.5,
+      "mechanic": "Sol",
+      "odometer_km": 17170,
+      "payment": "card"
+     },
+     {
+      "date": "2024-11-27",
+      "order_id": "WO-0824",
+      "work": "Puncture repair, front, tyre plug fitted",
+      "parts": [],
+      "labour_hours": 0.25,
+      "total_eur": 11.25,
+      "mechanic": "Petra",
+      "odometer_km": 17990,
+      "payment": "card"
+     },
+     {
+      "date": "2025-01-07",
+      "order_id": "WO-0852",
+      "work": "Rear hub freehub body cleaned and regreased",
+      "parts": [],
+      "labour_hours": 0.75,
+      "total_eur": 33.75,
+      "mechanic": "Imre",
+      "odometer_km": 18900,
+      "payment": "card"
+     },
+     {
+      "date": "2025-03-14",
+      "order_id": "WO-0880",
+      "work": "Tyres replaced, both",
+      "parts": [
+       "WH-TY-735",
+       "WH-TY-735"
+      ],
+      "labour_hours": 0.5,
+      "total_eur": 90.5,
+      "mechanic": "Sol",
+      "odometer_km": 19540,
+      "payment": "card"
+     },
+     {
+      "date": "2025-05-21",
+      "order_id": "WO-0908",
+      "work": "Gear cable and outer replaced, shifting sluggish",
+      "parts": [
+       "DR-CB-110"
+      ],
+      "labour_hours": 0.5,
+      "total_eur": 31.9,
+      "mechanic": "Petra",
+      "odometer_km": 20270,
+      "payment": "card"
+     },
+     {
+      "date": "2025-07-01",
+      "order_id": "WO-0936",
+      "work": "Spring service: gears indexed, brakes aligned, bolts torqued",
+      "parts": [],
+      "labour_hours": 1.0,
+      "total_eur": 45.0,
+      "mechanic": "Imre",
+      "odometer_km": 21090,
+      "payment": "card"
+     },
+     {
+      "date": "2025-09-08",
+      "order_id": "WO-0964",
+      "work": "Disc brake pads replaced, rear",
+      "parts": [
+       "BR-PD-034"
+      ],
+      "labour_hours": 0.25,
+      "total_eur": 25.75,
+      "mechanic": "Sol",
+      "odometer_km": 22000,
+      "payment": "card"
+     },
+     {
+      "date": "2025-11-15",
+      "order_id": "WO-0992",
+      "work": "Bottom bracket replaced, second time, water ingress",
+      "parts": [
+       "CK-BB-068"
+      ],
+      "labour_hours": 0.75,
+      "total_eur": 62.75,
+      "mechanic": "Petra",
+      "odometer_km": 22640,
+      "payment": "card"
+     }
+    ]
+   },
+   "reply_text": "The record shows a bike that has been looked after. Wear parts were replaced on a steady rhythm: chains, brake pads and tyres at sensible intervals, and one cassette. The only repeat problem is the bottom bracket, replaced twice, the second time because water got in. Nothing in the history points to a tired frame or a costly fault, so it is worth repairing."
+  },
+  {
+   "label": "customer: a proper plan",
+   "user": "Given all that, what would you do next, and in what order? A proper plan please.",
+   "reply_text": "Here is the plan I would follow, most urgent first.\n1. Fit the rear derailleur now. The gears will keep skipping under load until it is replaced, and DR-RD-515 is on the shelf, so there is no reason to wait for the delivery.\n2. Keep the new chain that is already fitted. It was due: the previous chain went on in May 2024, more than 6,000 km ago.\n3. At the next spring service, have the cassette measured. It is now on its third chain, and a cassette rarely outlasts that many.\n4. Ask for a better-sealed bottom bracket next time. Yours has been replaced twice, the last time after water ingress, so it should pay for itself.\n5. Book a full clean-and-check service before winter. The record shows only two in five years, and the last one was in 2024.\n6. Replace the tyres when the tread markers show. The last pair went on about 3,000 km ago, and the pair before lasted 11,700 km.\nNothing here is urgent apart from step 1. Steps 3 to 6 can wait for their usual service dates, and a mechanic can confirm step 4 when the bike is on the stand."
+  },
+  {
+   "label": "customer: new total?",
+   "user": "Fine, go with DR-RD-515. What will the new total be?",
+   "reply_text": "With DR-RD-515 the total rises by 9.00 euros, from 148.00 to 157.00 euros. That is inside the 200 euros you approved."
+  },
+  {
+   "label": "customer: Saturday?",
+   "user": "Can I collect it on Saturday?",
+   "reply_tool": {
+    "name": "workorders_get",
+    "input": {
+     "order_id": "WO-1042"
+    }
+   }
+  },
+  {
+   "label": "tool: updated order",
+   "tool_result": {
+    "order_id": "WO-1042",
+    "status": "in_progress",
+    "jobs": [
+     {
+      "job": "Replace rear derailleur",
+      "part": "DR-RD-515",
+      "status": "scheduled for 2026-03-05"
+     },
+     {
+      "job": "Replace chain",
+      "part": "DR-CH-011",
+      "status": "done"
+     },
+     {
+      "job": "Check derailleur hanger alignment",
+      "part": null,
+      "status": "done"
+     }
+    ],
+    "estimate_eur": 157.0,
+    "due_date": "2026-03-06",
+    "opening_hours_saturday": "09:00-13:00"
+   },
+   "reply_text": "Yes. The derailleur is scheduled for fitting on 5 March and the order is due on 6 March, so it will be ready. On Saturday the workshop is open from 09:00 to 13:00."
+  },
+  {
+   "label": "customer: what to watch?",
+   "user": "Great, thank you. What should I keep an eye on after this repair?",
+   "reply_text": "Two things. Listen for creaking from the bottom bracket in wet weather, since it has failed twice before, and have the cassette measured at your spring service."
+  }
+ ],
+ "model_limits": {
+  "checked_on": "2026-12-11",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows (context windows, 128k output for 1M models); https://platform.claude.com/docs/en/about-claude/models/overview (Claude Haiku 4.5 output limit)",
+  "models": [
+   {
+    "model": "claude-opus-5-5",
+    "context_window": 1000000,
+    "max_output": 128000
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "context_window": 1000000,
+    "max_output": 128000
+   },
+   {
+    "model": "claude-haiku-4-5",
+    "context_window": 200000,
+    "max_output": 64000
+   }
+  ]
+ }
+}

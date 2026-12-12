@@ -1,0 +1,12 @@
+{
+  "_about": "A release pins everything that decides behaviour: prompt version and hash, model id, settings. Rolling back means pointing 'current' at the previous file.",
+  "release": "2026.03.1",
+  "prompt": {
+    "name": "triage",
+    "version": "v2",
+    "sha256": "3ab8a6b0b703ee2858f6d8f5e9160882804af5da87fb84e7bcaa87cd4ca8cd93"
+  },
+  "model": "claude-sonnet-5",
+  "max_turns": 5,
+  "evaluation_score": 0.86
+}

@@ -1,0 +1,92 @@
+{
+  "_about": "What the vendor publishes about a few Claude models, reduced to the lines that matter when a pinned setup moves from one model to another. This is a SNAPSHOT taken on the date below, not a live feed. Re-read the pages in 'sources' before you rely on any line.",
+  "as_of": "2026-12-11",
+  "sources": [
+    "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "https://platform.claude.com/docs/en/about-claude/models/migration-guide",
+    "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  ],
+
+  "lifecycle_note": "States and dates as published for the Claude API and the other platforms Anthropic operates. Amazon Bedrock and the Google-managed offering on Google Cloud keep their own schedules. For publicly released models the page promises at least 60 days of notice before a retirement.",
+  "lifecycle": [
+    {"model": "claude-haiku-5-5", "state": "active", "not_sooner_than": "2027-10-07", "retires": null, "replacement": null},
+    {"model": "claude-haiku-4-5-20251001", "state": "active", "not_sooner_than": "2026-10-15", "retires": null, "replacement": null},
+    {"model": "claude-opus-4-5-20251101", "state": "deprecated", "not_sooner_than": null, "retires": "2027-01-22", "replacement": "claude-opus-5-5"},
+    {"model": "claude-sonnet-4-5-20250929", "state": "retired", "not_sooner_than": null, "retires": "2026-11-30", "replacement": "claude-sonnet-5-5"}
+  ],
+
+  "request_rules": {
+    "sampling_parameters": {
+      "what": "temperature / top_p / top_k",
+      "instead": "remove them; steer with the prompt, or fix the answer shape with structured outputs"},
+    "thinking_budget": {
+      "what": "thinking {type: enabled, budget_tokens: N}",
+      "instead": "omit thinking (or send {type: adaptive}) and choose output_config.effort"},
+    "thinking_disabled": {
+      "what": "thinking {type: disabled}",
+      "instead": "omit thinking and choose a lower output_config.effort"},
+    "assistant_prefill": {
+      "what": "a last message with role assistant for the model to continue (a prefill)",
+      "instead": "end with a user turn; ask for the format in the system prompt or use structured outputs"},
+    "forced_tool_choice": {
+      "what": "tool_choice {type: any} or {type: tool, name: ...}",
+      "instead": "tool_choice auto, say in the prompt when to call the tool, strict: true on the tool, and check the call happened"},
+    "effort_parameter": {
+      "what": "output_config {effort: ...}",
+      "instead": "leave it out: this model has no effort setting"}
+  },
+
+  "default_names": {
+    "thinking_when_omitted": "thinking, if the request omits it",
+    "effort_when_omitted": "effort, if the request omits it",
+    "thinking_text": "text in a returned thinking block",
+    "tokens_for_same_text": "tokens counted for the same text",
+    "classifier_declines": "request declined by a classifier"
+  },
+  "default_checks": {
+    "thinking_when_omitted": "thinking counts toward max_tokens and can come first in content: re-size max_tokens, read blocks by type",
+    "effort_when_omitted": "set output_config.effort yourself, chosen by a fresh sweep on your own evaluation",
+    "thinking_text": "if you showed reasoning to users, ask for thinking {type: adaptive, display: summarized}",
+    "tokens_for_same_text": "re-count prompts on the new model; re-check max_tokens, context budgets and cost estimates",
+    "classifier_declines": "read stop_reason before the content; decide what the product does with a declined request"
+  },
+
+  "models": {
+    "claude-haiku-4-5": {
+      "rejects": ["effort_parameter"],
+      "default_effort": null,
+      "defaults": {
+        "thinking_when_omitted": "off",
+        "thinking_text": "a summary",
+        "tokens_for_same_text": "today's count",
+        "classifier_declines": "none (new on 5.5)"
+      }
+    },
+    "claude-haiku-5-5": {
+      "rejects": ["sampling_parameters", "thinking_budget", "assistant_prefill"],
+      "notes": {
+        "sampling_parameters": "any non-default value is a 400; on API version 2026-10-21 any value is, on every model"
+      },
+      "default_effort": "medium",
+      "defaults": {
+        "thinking_when_omitted": "on (adaptive)",
+        "thinking_text": "empty (omitted)",
+        "tokens_for_same_text": "about 30% more",
+        "classifier_declines": "possible (stop_reason refusal)"
+      }
+    },
+    "claude-opus-5-5": {
+      "rejects": ["sampling_parameters", "thinking_budget", "thinking_disabled", "assistant_prefill", "forced_tool_choice"],
+      "notes": {
+        "thinking_disabled": "thinking is always on; effort is the only control"
+      },
+      "default_effort": "medium",
+      "defaults": {
+        "thinking_when_omitted": "always on",
+        "thinking_text": "empty (omitted)",
+        "tokens_for_same_text": "more (measure it)",
+        "classifier_declines": "possible (stop_reason refusal)"
+      }
+    }
+  }
+}

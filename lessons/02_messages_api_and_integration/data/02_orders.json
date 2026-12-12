@@ -1,0 +1,12 @@
+[
+  {"order_id": "SO-1001", "customer": "Ines Moreau", "item": "Road tyre 700x28 (pair)", "total": 78.00, "currency": "EUR", "status": "delivered", "days_since_delivery": 41},
+  {"order_id": "SO-1002", "customer": "Tomas Lindqvist", "item": "Chain, 11-speed", "total": 34.50, "currency": "EUR", "status": "delivered", "days_since_delivery": 12},
+  {"order_id": "SO-1003", "customer": "Aiko Tanaka", "item": "Workshop service: full tune-up", "total": 95.00, "currency": "EUR", "status": "processing", "days_since_delivery": null},
+  {"order_id": "SO-1004", "customer": "Priya Nair", "item": "Gravel tyre 700x40 (pair)", "total": 92.00, "currency": "EUR", "status": "shipped", "days_since_delivery": null},
+  {"order_id": "SO-1005", "customer": "Daniel Okafor", "item": "Rear derailleur, 11-speed", "total": 119.00, "currency": "EUR", "status": "delivered", "days_since_delivery": 3},
+  {"order_id": "SO-1006", "customer": "Marta Kowalska", "item": "Brake pads, disc (2 sets)", "total": 27.80, "currency": "EUR", "status": "cancelled", "days_since_delivery": null},
+  {"order_id": "SO-1007", "customer": "Luca Bianchi", "item": "Saddle, endurance", "total": 64.00, "currency": "EUR", "status": "delivered", "days_since_delivery": 58},
+  {"order_id": "SO-1008", "customer": "Sofia Alvarez", "item": "Front light, 800 lumen", "total": 49.90, "currency": "EUR", "status": "shipped", "days_since_delivery": null},
+  {"order_id": "SO-1009", "customer": "Priya Nair", "item": "Flat pedals, alloy (pair)", "total": 48.00, "currency": "EUR", "status": "delivered", "days_since_delivery": 6},
+  {"order_id": "SO-1010", "customer": "Noah Fischer", "item": "Inner tube 700x25-32 (x4)", "total": 23.60, "currency": "EUR", "status": "processing", "days_since_delivery": null}
+]

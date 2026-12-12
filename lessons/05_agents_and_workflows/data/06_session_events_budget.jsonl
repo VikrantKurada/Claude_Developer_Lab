@@ -1,0 +1,9 @@
+{"id": "sevt_bud_001", "type": "session.status_running", "processed_at": "2026-12-11T10:00:01Z"}
+{"id": "sevt_bud_002", "type": "agent.message", "content": [{"type": "text", "text": "I will compare prices for every derailleur in the catalogue, starting with RD-R7000."}], "processed_at": "2026-12-11T10:00:04Z"}
+{"id": "sevt_bud_003", "type": "agent.custom_tool_use", "name": "lookup_supplier", "input": {"part": "RD-R7000"}, "processed_at": "2026-12-11T10:00:05Z"}
+{"id": "sevt_bud_004", "type": "session.status_idle", "stop_reason": {"type": "requires_action", "event_ids": ["sevt_bud_003"]}, "processed_at": "2026-12-11T10:00:05Z"}
+{"id": "sevt_bud_005", "type": "session.status_running", "processed_at": "2026-12-11T10:00:07Z"}
+{"id": "sevt_bud_006", "type": "agent.message", "content": [{"type": "text", "text": "RD-R7000 noted. Moving on to the next eleven models."}], "processed_at": "2026-12-11T10:04:40Z"}
+{"id": "sevt_bud_007", "type": "session.thread_status_idle", "session_thread_id": "sthr_rec_primary", "agent_name": "Workshop parts assistant", "stop_reason": {"type": "budget_reached"}, "processed_at": "2026-12-11T10:04:41Z"}
+{"id": "sevt_bud_008", "type": "session.usage", "usage": {"list_cost": {"amount": "101", "currency": "USD"}, "active_seconds": 280}, "budget": {"type": "limit", "max_list_cost": {"amount": "100", "currency": "USD"}}, "processed_at": "2026-12-11T10:04:41Z"}
+{"id": "sevt_bud_009", "type": "session.status_idle", "stop_reason": {"type": "budget_reached"}, "processed_at": "2026-12-11T10:04:41Z"}

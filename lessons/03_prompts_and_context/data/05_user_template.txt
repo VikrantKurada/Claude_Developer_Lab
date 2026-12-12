@@ -1,0 +1,5 @@
+<customer_message>
+{customer_message}
+</customer_message>
+
+Which one label fits the customer message above?

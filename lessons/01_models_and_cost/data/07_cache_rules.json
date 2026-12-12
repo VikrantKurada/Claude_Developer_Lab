@@ -1,0 +1,24 @@
+{
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "read_on": "2026-12-11",
+  "note": "Limits and minimums of Claude prompt caching as the page above listed them on that date. They change with model releases: check the page before you rely on a number. Prices are not stored here; they come from lab/pricing.py.",
+  "max_breakpoints": 4,
+  "lookback_positions": 20,
+  "lifetime_seconds": {
+    "5m": 300,
+    "1h": 3600
+  },
+  "minimum_prefix_tokens": {
+    "claude-fable-5-2": 512,
+    "claude-opus-5-5": 512,
+    "claude-sonnet-5-5": 512,
+    "claude-haiku-5-5": 512,
+    "claude-opus-5": 512,
+    "claude-opus-4-8": 1024,
+    "claude-sonnet-5": 1024,
+    "claude-sonnet-4-6": 1024,
+    "claude-opus-4-7": 2048,
+    "claude-opus-4-6": 4096,
+    "claude-haiku-4-5": 4096
+  }
+}

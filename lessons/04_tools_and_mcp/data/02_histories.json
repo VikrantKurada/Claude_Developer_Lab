@@ -1,0 +1,260 @@
+[
+ {
+  "name": "correct",
+  "what": "Two calls in one reply; both results in ONE user message, results first, extra text after them.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready to collect?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "I will look up both work orders."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_A1",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_B2",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_A1",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     },
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_B2",
+      "content": "{\"order_id\": \"WO-1043\", \"status\": \"in_progress\"}"
+     },
+     {
+      "type": "text",
+      "text": "Answer in one sentence."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "text_before_result",
+  "what": "The code put an explanation in front of the results.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready to collect?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "I will look up both work orders."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_A1",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_B2",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "text",
+      "text": "Here are the results:"
+     },
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_A1",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     },
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_B2",
+      "content": "{\"order_id\": \"WO-1043\", \"status\": \"in_progress\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dropped_result",
+  "what": "The second tool crashed and the code skipped it instead of reporting the failure.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready to collect?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "I will look up both work orders."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_A1",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_B2",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_A1",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "split_results",
+  "what": "Each result was sent in its own user message.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready to collect?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "I will look up both work orders."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_A1",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_B2",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_A1",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_B2",
+      "content": "{\"order_id\": \"WO-1043\", \"status\": \"in_progress\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wrong_id",
+  "what": "The second result carries an id that no call in the previous reply has.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready to collect?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "text",
+      "text": "I will look up both work orders."
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_A1",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_B2",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_A1",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     },
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_B9",
+      "content": "{\"order_id\": \"WO-1043\", \"status\": \"in_progress\"}"
+     }
+    ]
+   }
+  ]
+ }
+]

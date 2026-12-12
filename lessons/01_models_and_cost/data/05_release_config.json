@@ -1,0 +1,57 @@
+{
+  "_about": "The release configuration of a small message router for the Spoke & Sprocket bicycle workshop. 'current' is what production runs today. 'candidate' is the setup being rehearsed. A setup is kept together and changed together: a model ID, a prompt version, the request settings and (in the lesson code) the reply handler.",
+
+  "current": {
+    "name": "current",
+    "model": "claude-haiku-4-5-20251001",
+    "prompt_version": "router-v3",
+    "request": {"max_tokens": 50, "temperature": 0},
+    "prefill": "Queue:",
+    "usd_per_million_tokens": {"input": 1.00, "output": 5.00}
+  },
+
+  "candidate": {
+    "name": "candidate",
+    "model": "claude-haiku-5-5",
+    "prompt_version": "router-v4",
+    "request": {"max_tokens": 50},
+    "prefill": null,
+    "usd_per_million_tokens": {"input": 0.10, "output": 0.50}
+  },
+
+  "prices_note": "List prices in US dollars per million tokens, read on 2026-12-11. The candidate price is the rate for prompts of 100,000 tokens or fewer. Prices change: check https://platform.claude.com/docs/en/about-claude/pricing",
+
+  "prompts": {
+    "router-v3": "You route messages for the Spoke & Sprocket bicycle workshop service desk.\nQueues:\n  repair  - something on a bike is broken or needs fixing\n  parts   - buying, ordering, price or stock of parts and accessories\n  billing - invoices, charges, refunds and payments\n  booking - making, moving or cancelling an appointment\nIf a message fits more than one queue, choose the one that comes first in this order: billing, booking, repair, parts.",
+    "router-v4": "You route messages for the Spoke & Sprocket bicycle workshop service desk.\nQueues:\n  repair  - something on a bike is broken or needs fixing\n  parts   - buying, ordering, price or stock of parts and accessories\n  billing - invoices, charges, refunds and payments\n  booking - making, moving or cancelling an appointment\nIf a message fits more than one queue, choose the one that comes first in this order: billing, booking, repair, parts.\nReply with the queue name only: one lowercase word and nothing else."
+  },
+
+  "queues": ["repair", "parts", "billing", "booking"],
+
+  "gate": {
+    "p95_seconds_limit": 2.0,
+    "max_other_stops_per_run": 1
+  },
+
+  "live_sample": ["C01", "C02", "C08", "C12"],
+
+  "rollout": {
+    "stages": [
+      {"stage": "shadow", "percent": 0, "must_show": "graded samples at the bar; no unusable reply"},
+      {"stage": "small share", "percent": 5, "must_show": "the same, plus reply time and cost inside the bar"},
+      {"stage": "half", "percent": 50, "must_show": "the same, plus the candidate's rate limits holding at peak"},
+      {"stage": "all", "percent": 100, "must_show": "the same for an agreed period; rollback still ready"}
+    ],
+    "responses": [
+      {"if_the_stage_shows": "everything agreed in advance", "then": "move to the next stage"},
+      {"if_the_stage_shows": "cost, errors or unusual stops rising", "then": "hold here until the cause is found and fixed"},
+      {"if_the_stage_shows": "wrong answers reaching customers", "then": "restore the whole current setup; add the cases"},
+      {"if_the_stage_shows": "wrong answers in shadow only", "then": "keep the shadow running; add the cases and fix"}
+    ],
+    "rollback": {
+      "restores": "model ID, prompt version, request settings, reply handler",
+      "tested on": "a copy of the service that no customer reaches",
+      "triggered by": "the service desk lead"
+    }
+  }
+}

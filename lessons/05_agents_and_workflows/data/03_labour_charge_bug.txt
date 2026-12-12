@@ -1,0 +1,10 @@
+"""Labour charge for a repair. The workshop bills in started quarter hours."""
+
+RATE_PER_QUARTER_PENCE = 1200     # GBP 12.00 for each started 15 minutes
+MINIMUM_QUARTERS = 2              # every job is billed for at least 30 minutes
+
+
+def labour_charge_pence(minutes):
+    quarters = minutes // 15 + 1
+    quarters = max(quarters, MINIMUM_QUARTERS)
+    return quarters * RATE_PER_QUARTER_PENCE

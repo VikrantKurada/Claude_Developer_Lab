@@ -1,0 +1,15 @@
+{
+  "orders": [
+    {"order_id": "SO-3101", "customer_id": "C-204", "item": "Gravel wheelset, 700c", "status": "shipped", "total": 389.00, "currency": "EUR"},
+    {"order_id": "SO-3102", "customer_id": "C-117", "item": "Hydraulic brake bleed kit", "status": "delivered", "total": 42.50, "currency": "EUR"},
+    {"order_id": "SO-3103", "customer_id": "C-204", "item": "Child seat, rear mount", "status": "processing", "total": 119.00, "currency": "EUR"}
+  ],
+  "customers": [
+    {"customer_id": "C-117", "name": "Tomas Okafor", "member_since": 2021, "preferred_contact": "phone"},
+    {"customer_id": "C-204", "name": "Maya Lindqvist", "member_since": 2023, "preferred_contact": "email"}
+  ],
+  "shipments": [
+    {"order_id": "SO-3101", "carrier": "NordPost", "status": "in transit", "expected_delivery": "2026-12-15"},
+    {"order_id": "SO-3102", "carrier": "NordPost", "status": "delivered", "delivered_on": "2026-12-02"}
+  ]
+}

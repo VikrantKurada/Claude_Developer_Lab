@@ -1,0 +1,43 @@
+{
+  "_about": "Team needs for lesson 6.7. Each need is described by yes/no traits; the lesson's rule cascade turns the traits into mechanisms. The free_text needs are also given to a model WITHOUT their traits.",
+  "traits": {
+    "every_time": "It must happen on every matching event, whatever the model decides (enforcement).",
+    "external_system": "It needs data or actions from a system outside the repository.",
+    "always_needed": "Claude should know it in every session, whatever the task.",
+    "some_paths": "It applies only when Claude works on certain files or folders.",
+    "on_demand_procedure": "It is a procedure or reference used only for some tasks.",
+    "person_started_side_effects": "Only a person should start it, because it changes something outside the conversation.",
+    "noisy_side_work": "The intermediate work is long and nobody needs it in the main conversation.",
+    "many_repos": "More than one repository (or team) needs the same setup."
+  },
+  "scenarios": [
+    {"need": "Money amounts in services/billing are integer cents, never floats",
+     "traits": ["some_paths"]},
+    {"need": "Never read or edit .env or anything under secrets/",
+     "traits": ["every_time"]},
+    {"need": "The project uses pnpm, and the test command is python scripts/run_tests.py",
+     "traits": ["always_needed"]},
+    {"need": "Draft release notes from the merged changes when someone asks",
+     "traits": ["on_demand_procedure"]},
+    {"need": "Deploy the service desk to staging",
+     "traits": ["on_demand_procedure", "person_started_side_effects"]},
+    {"need": "Find the first timeout in the 400-line logs/app.log",
+     "traits": ["noisy_side_work"]},
+    {"need": "Look up part stock and work orders in the workshop database",
+     "traits": ["external_system"]},
+    {"need": "Run the linter after every edit, and fix what it reports the team's way",
+     "traits": ["every_time", "on_demand_procedure"]},
+    {"need": "Query the parts database using the team's table names and query patterns",
+     "traits": ["external_system", "on_demand_procedure"]},
+    {"need": "All four workshop repositories need the secrets guard and the release-notes skill",
+     "traits": ["every_time", "on_demand_procedure", "many_repos"]}
+  ],
+  "free_text": [
+    {"need": "Whenever Claude runs a shell command, stop it from force-pushing to any branch.",
+     "traits": ["every_time"]},
+    {"need": "Files under web/ use two-space indentation and named exports only.",
+     "traits": ["some_paths"]},
+    {"need": "Summarise a 2,000-line CI log and report only the step that failed.",
+     "traits": ["noisy_side_work"]}
+  ]
+}

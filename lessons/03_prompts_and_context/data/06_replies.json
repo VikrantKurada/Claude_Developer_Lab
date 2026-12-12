@@ -1,0 +1,222 @@
+{
+  "about": "Ten recorded replies to the same booking request, in Messages API shape (content blocks plus stop_reason). They were written for this lesson, one per kind of trouble; they are not measurements of any model. 'follow_ups' are the recorded answers to the pipeline's follow-up requests, in order. 'with_schema' says whether structured outputs on Claude (a JSON output format for a text reply, a strict tool for a tool call's input) rule this kind of reply out ('ruled out') or not ('can happen').",
+  "customer_message": "Hi, Dana O'Neill here. My Trek Domane needs a tune-up, the gears keep slipping. Can I drop it off on Thursday 17 December? No rush.",
+  "cases": [
+    {
+      "label": "clean JSON",
+      "with_schema": "-",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"low\", \"notes\": \"Gears keep slipping.\"}"
+          }
+        ]
+      },
+      "follow_ups": []
+    },
+    {
+      "label": "sentence + JSON in a code fence",
+      "with_schema": "ruled out",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "Sure! Here is the booking for Dana:\n\n```json\n{\n  \"customer_name\": \"Dana O'Neill\",\n  \"bike_model\": \"Trek Domane\",\n  \"service\": \"tune_up\",\n  \"drop_off_date\": \"2026-12-17\",\n  \"urgency\": \"low\",\n  \"notes\": \"Gears keep slipping.\"\n}\n```\n\nLet me know if anything needs changing."
+          }
+        ]
+      },
+      "follow_ups": []
+    },
+    {
+      "label": "cut off at the token limit",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "max_tokens",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_d"
+          }
+        ]
+      },
+      "follow_ups": [
+        {
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"low\", \"notes\": \"Gears keep slipping.\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "refusal with empty content",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "refusal",
+        "stop_details": null,
+        "content": []
+      },
+      "follow_ups": []
+    },
+    {
+      "label": "enum values in the wrong case",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"Tune_Up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"Low\", \"notes\": \"Gears keep slipping.\"}"
+          }
+        ]
+      },
+      "follow_ups": []
+    },
+    {
+      "label": "right shape, wrong year",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2025-12-17\", \"urgency\": \"low\", \"notes\": \"Gears keep slipping.\"}"
+          }
+        ]
+      },
+      "follow_ups": [
+        {
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"low\", \"notes\": \"Gears keep slipping.\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "extra key, missing field",
+      "with_schema": "ruled out",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"urgency\": \"low\", \"confidence\": 0.9}"
+          }
+        ]
+      },
+      "follow_ups": [
+        {
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"urgency\": \"low\", \"date\": \"2026-12-17\"}"
+            }
+          ]
+        },
+        {
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"urgency\": \"low\", \"date\": \"2026-12-17\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "single quotes, trailing comma",
+      "with_schema": "ruled out",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{'customer_name': 'Dana O'Neill', 'bike_model': 'Trek Domane', 'service': 'tune_up', 'drop_off_date': '2026-12-17', 'urgency': 'low',}"
+          }
+        ]
+      },
+      "follow_ups": [
+        {
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"low\"}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "thinking block before the text",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Name: Dana O'Neill. Bike: Trek Domane. Slipping gears means a tune-up. Thursday 17 December 2026. 'No rush' means low urgency.",
+            "signature": "recorded-example-not-a-real-signature"
+          },
+          {
+            "type": "text",
+            "text": "{\"customer_name\": \"Dana O'Neill\", \"bike_model\": \"Trek Domane\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-12-17\", \"urgency\": \"low\", \"notes\": \"Gears keep slipping.\"}"
+          }
+        ]
+      },
+      "follow_ups": []
+    },
+    {
+      "label": "tool call with a blank field",
+      "with_schema": "can happen",
+      "reply": {
+        "stop_reason": "tool_use",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_recorded_10a",
+            "name": "create_booking",
+            "input": {
+              "customer_name": "Dana O'Neill",
+              "bike_model": "",
+              "service": "tune_up",
+              "drop_off_date": "2026-12-17",
+              "urgency": "low"
+            }
+          }
+        ]
+      },
+      "follow_ups": [
+        {
+          "stop_reason": "tool_use",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_recorded_10b",
+              "name": "create_booking",
+              "input": {
+                "customer_name": "Dana O'Neill",
+                "bike_model": "Trek Domane",
+                "service": "tune_up",
+                "drop_off_date": "2026-12-17",
+                "urgency": "low"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

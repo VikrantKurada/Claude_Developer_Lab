@@ -1,0 +1,78 @@
+{
+  "_about": "Three SYNTHETIC records of a headless run (claude -p ... --output-format stream-json), cut down to the two events a pipeline gate reads: the 'system/init' event (normally the first in the stream) and the final 'result' event. Field names follow the Claude Code documentation; every value, including error types and message texts, is invented for lesson 2.7.",
+  "required_plugins": ["deploy-kit"],
+  "runs": [
+    {
+      "name": "run A",
+      "situation": "a plugin the job relies on did not load",
+      "exit_code": 0,
+      "init": {
+        "type": "system",
+        "subtype": "init",
+        "model": "claude-sonnet-5",
+        "plugins": [],
+        "plugin_errors": [
+          {
+            "plugin": "deploy-kit",
+            "type": "dependency-version-unsatisfied",
+            "message": "Requires secrets-vault ~2.1.0, installed 3.0.0"
+          }
+        ],
+        "mcp_servers": [{"name": "workshop", "status": "connected"}]
+      },
+      "result": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "result": "No blocking findings.",
+        "session_id": "sess-synthetic-a",
+        "total_cost_usd": 0.0,
+        "modelUsage": {"claude-sonnet-5": {}},
+        "structured_output": {"verdict": "pass", "findings": []}
+      }
+    },
+    {
+      "name": "run B",
+      "situation": "the run ended without structured output",
+      "exit_code": 0,
+      "init": {
+        "type": "system",
+        "subtype": "init",
+        "model": "claude-sonnet-5",
+        "plugins": [{"name": "deploy-kit", "path": "/runner/plugins/deploy-kit"}],
+        "mcp_servers": [{"name": "workshop", "status": "connected"}]
+      },
+      "result": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "result": "I can not review this diff.",
+        "session_id": "sess-synthetic-b",
+        "total_cost_usd": 0.0,
+        "modelUsage": {"claude-sonnet-5": {}}
+      }
+    },
+    {
+      "name": "run C",
+      "situation": "everything the gate needs is present",
+      "exit_code": 0,
+      "init": {
+        "type": "system",
+        "subtype": "init",
+        "model": "claude-sonnet-5",
+        "plugins": [{"name": "deploy-kit", "path": "/runner/plugins/deploy-kit"}],
+        "mcp_servers": [{"name": "workshop", "status": "connected"}]
+      },
+      "result": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "result": "One finding.",
+        "session_id": "sess-synthetic-c",
+        "total_cost_usd": 0.0,
+        "modelUsage": {"claude-sonnet-5": {}},
+        "structured_output": {"verdict": "fail", "findings": ["refund limit copied into a second file"]}
+      }
+    }
+  ]
+}

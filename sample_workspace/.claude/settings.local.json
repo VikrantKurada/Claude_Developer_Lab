@@ -1,0 +1,12 @@
+{
+  "effortLevel": "low",
+  "env": {
+    "WORKSHOP_ENV": "local"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "Bash(pnpm install)"
+    ]
+  }
+}

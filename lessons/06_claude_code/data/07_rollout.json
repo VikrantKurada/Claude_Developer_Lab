@@ -1,0 +1,26 @@
+{
+  "_about": "Lesson 6.7: a team settings snippet (what would go in .claude/settings.json), a managed allowlist, and marketplace sources to test against it. Organisation and host names are invented.",
+  "team_settings": {
+    "extraKnownMarketplaces": {
+      "lab-marketplace": {
+        "source": {"source": "github", "repo": "spoke-sprocket/claude-plugins"}
+      }
+    },
+    "enabledPlugins": {
+      "team-guardrails@lab-marketplace": true,
+      "deploy-kit": true
+    }
+  },
+  "managed_policy": {
+    "strictKnownMarketplaces": [
+      {"source": "github", "repo": "spoke-sprocket/*"},
+      {"source": "hostPattern", "hostPattern": "^git\\.spoke-sprocket\\.example$"}
+    ]
+  },
+  "candidate_sources": [
+    {"source": "github", "repo": "spoke-sprocket/claude-plugins"},
+    {"source": "github", "repo": "spoke-sprocket/claude-plugins", "ref": "v2.0.0"},
+    {"source": "git", "url": "https://git.spoke-sprocket.example/tools/plugins.git"},
+    {"source": "github", "repo": "someone-else/handy-plugins"}
+  ]
+}

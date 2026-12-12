@@ -1,0 +1,14 @@
+[
+  {"custom_id": "ticket-0001", "source": "web_form",
+   "text": "I was charged twice for the brake service on order SO-2291."},
+  {"custom_id": "ticket-0002", "source": "web_form",
+   "text": "Can I move my wheel truing appointment from Thursday to Saturday?"},
+  {"custom_id": "ticket-0003", "source": "web_form",
+   "text": "The rear derailleur you adjusted last week is skipping gears again."},
+  {"custom_id": "ticket-0004", "source": "old_importer",
+   "text": "Do you have an 11-speed chain for a road bike in stock?"},
+  {"custom_id": "ticket-0005", "source": "web_form",
+   "text": "My invoice shows a labour rate that is higher than the quote I was given."},
+  {"custom_id": "ticket-0006", "source": "web_form",
+   "text": "The front disc brake squeals since the pads were replaced."}
+]

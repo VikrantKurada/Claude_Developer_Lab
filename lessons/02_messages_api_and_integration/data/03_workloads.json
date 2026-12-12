@@ -1,0 +1,17 @@
+[
+  {"name": "Service-desk chat window",
+   "person_waiting": true, "requests": 1, "minutes_per_request": 0.2,
+   "answer_needed_within_hours": 0, "batches_available": true},
+  {"name": "Pull the order number out of one e-mail (a back-end step)",
+   "person_waiting": false, "requests": 1, "minutes_per_request": 0.05,
+   "answer_needed_within_hours": 0, "batches_available": true},
+  {"name": "Annual service report, about 12 minutes of writing",
+   "person_waiting": false, "requests": 1, "minutes_per_request": 12,
+   "answer_needed_within_hours": 1, "batches_available": true},
+  {"name": "Nightly classification of 40,000 tickets",
+   "person_waiting": false, "requests": 40000, "minutes_per_request": 0.05,
+   "answer_needed_within_hours": 24, "batches_available": true},
+  {"name": "Urgent re-tagging of 5,000 tickets, platform without batches",
+   "person_waiting": false, "requests": 5000, "minutes_per_request": 0.05,
+   "answer_needed_within_hours": 2, "batches_available": false}
+]

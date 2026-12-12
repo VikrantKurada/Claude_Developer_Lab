@@ -1,0 +1,41 @@
+{
+  // Run and Debug configurations. Open a lesson file and press F5.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run current lesson (local Ollama model)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONPATH": "${workspaceFolder}", "LAB_PROVIDER": "ollama" }
+    },
+    {
+      "name": "Run current lesson (offline, scripted replies)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONPATH": "${workspaceFolder}", "LAB_PROVIDER": "offline" }
+    },
+    {
+      "name": "Run current lesson (Claude API)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONPATH": "${workspaceFolder}", "LAB_PROVIDER": "claude" }
+    },
+    {
+      "name": "Lesson menu",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+# Spoke & Sprocket service desk - everything we know, in one file
+
+This file has grown since 2023. Nobody removes lines; people only add them.
+
+## Overview
+
+Software for a small bicycle repair workshop: work orders, parts, invoices.
+The Python side lives in services/. The front-desk screen lives in web/.
+
+## Setup (2023)
+
+- Install Node and run `npm install` inside web/.
+- Front-end tests: run `npm test` inside web/.
+- Python tests: run `python scripts/run_tests.py`.
+- Money is a whole number of cents. Never use floats for money.
+
+## Decision log
+
+Every decision the team ever made, oldest first.
+
+- 2023-01-01: the intake screen: moved a button so the shift lead can reach it.
+- 2023-02-08: the parts list: renamed a column for clarity.
+- 2023-03-15: invoice printing: added a confirmation step.
+- 2023-04-22: the refund preview: removed an unused option.
+- 2023-05-02: work order search: made the default sort newest first.
+- 2023-06-09: the supplier price import: split a long form into two pages.
+- 2023-07-16: the daily cash report: changed the wording of an error message.
+- 2023-08-23: label printing: added a keyboard shortcut.
+- 2023-09-03: the parts reorder email: made the font larger for the counter screen.
+- 2023-10-10: the customer reminder text: added an export to CSV.
+- 2023-11-17: the intake screen: renamed a column for clarity.
+- 2023-12-24: the parts list: added a confirmation step.
+- 2024-01-04: invoice printing: removed an unused option.
+- 2024-02-11: the refund preview: made the default sort newest first.
+- 2024-03-18: work order search: split a long form into two pages.
+- 2024-04-25: the supplier price import: changed the wording of an error message.
+- 2024-05-05: the daily cash report: added a keyboard shortcut.
+- 2024-06-12: label printing: made the font larger for the counter screen.
+- 2024-07-19: the parts reorder email: added an export to CSV.
+- 2024-08-26: the customer reminder text: moved a button so the shift lead can reach it.
+- 2024-09-06: the intake screen: added a confirmation step.
+- 2024-10-13: the parts list: removed an unused option.
+- 2024-11-20: invoice printing: made the default sort newest first.
+- 2024-12-27: the refund preview: split a long form into two pages.
+- 2025-01-07: work order search: changed the wording of an error message.
+- 2025-02-14: the supplier price import: added a keyboard shortcut.
+- 2025-03-21: the daily cash report: made the font larger for the counter screen.
+- 2025-04-01: label printing: added an export to CSV.
+- 2025-05-08: the parts reorder email: moved a button so the shift lead can reach it.
+- 2025-06-15: the customer reminder text: renamed a column for clarity.
+- 2025-07-22: the intake screen: removed an unused option.
+- 2025-08-02: the parts list: made the default sort newest first.
+- 2025-09-09: invoice printing: split a long form into two pages.
+- 2025-10-16: the refund preview: changed the wording of an error message.
+- 2025-11-23: work order search: added a keyboard shortcut.
+- 2025-12-03: the supplier price import: made the font larger for the counter screen.
+- 2023-01-10: the daily cash report: added an export to CSV.
+- 2023-02-17: label printing: moved a button so the shift lead can reach it.
+- 2023-03-24: the parts reorder email: renamed a column for clarity.
+- 2023-04-04: the customer reminder text: added a confirmation step.
+- 2023-05-11: the intake screen: made the default sort newest first.
+- 2023-06-18: the parts list: split a long form into two pages.
+- 2023-07-25: invoice printing: changed the wording of an error message.
+- 2023-08-05: the refund preview: added a keyboard shortcut.
+- 2023-09-12: work order search: made the font larger for the counter screen.
+- 2023-10-19: the supplier price import: added an export to CSV.
+- 2023-11-26: the daily cash report: moved a button so the shift lead can reach it.
+- 2023-12-06: label printing: renamed a column for clarity.
+- 2024-01-13: the parts reorder email: added a confirmation step.
+- 2024-02-20: the customer reminder text: removed an unused option.
+- 2024-03-27: the intake screen: split a long form into two pages.
+- 2024-04-07: the parts list: changed the wording of an error message.
+- 2024-05-14: invoice printing: added a keyboard shortcut.
+- 2024-06-21: the refund preview: made the font larger for the counter screen.
+- 2024-07-01: work order search: added an export to CSV.
+- 2024-08-08: the supplier price import: moved a button so the shift lead can reach it.
+- 2024-09-15: the daily cash report: renamed a column for clarity.
+- 2024-10-22: label printing: added a confirmation step.
+- 2024-11-02: the parts reorder email: removed an unused option.
+- 2024-12-09: the customer reminder text: made the default sort newest first.
+- 2025-01-16: the intake screen: changed the wording of an error message.
+- 2025-02-23: the parts list: added a keyboard shortcut.
+- 2025-03-03: invoice printing: made the font larger for the counter screen.
+- 2025-04-10: the refund preview: added an export to CSV.
+- 2025-05-17: work order search: moved a button so the shift lead can reach it.
+- 2025-06-24: the supplier price import: renamed a column for clarity.
+- 2025-07-04: the daily cash report: added a confirmation step.
+- 2025-08-11: label printing: removed an unused option.
+- 2025-09-18: the parts reorder email: made the default sort newest first.
+- 2025-10-25: the customer reminder text: split a long form into two pages.
+- 2025-11-05: the intake screen: added a keyboard shortcut.
+- 2025-12-12: the parts list: made the font larger for the counter screen.
+- 2023-01-19: invoice printing: added an export to CSV.
+- 2023-02-26: the refund preview: moved a button so the shift lead can reach it.
+- 2023-03-06: work order search: renamed a column for clarity.
+- 2023-04-13: the supplier price import: added a confirmation step.
+- 2023-05-20: the daily cash report: removed an unused option.
+- 2023-06-27: label printing: made the default sort newest first.
+- 2023-07-07: the parts reorder email: split a long form into two pages.
+- 2023-08-14: the customer reminder text: changed the wording of an error message.
+- 2023-09-21: the intake screen: made the font larger for the counter screen.
+- 2023-10-01: the parts list: added an export to CSV.
+- 2023-11-08: invoice printing: moved a button so the shift lead can reach it.
+- 2023-12-15: the refund preview: renamed a column for clarity.
+- 2024-01-22: work order search: added a confirmation step.
+- 2024-02-02: the supplier price import: removed an unused option.
+- 2024-03-09: the daily cash report: made the default sort newest first.
+- 2024-04-16: label printing: split a long form into two pages.
+- 2024-05-23: the parts reorder email: changed the wording of an error message.
+- 2024-06-03: the customer reminder text: added a keyboard shortcut.
+- 2024-07-10: the intake screen: added an export to CSV.
+- 2024-08-17: the parts list: moved a button so the shift lead can reach it.
+- 2024-09-24: invoice printing: renamed a column for clarity.
+- 2024-10-04: the refund preview: added a confirmation step.
+- 2024-11-11: work order search: removed an unused option.
+- 2024-12-18: the supplier price import: made the default sort newest first.
+- 2025-01-25: the daily cash report: split a long form into two pages.
+- 2025-02-05: label printing: changed the wording of an error message.
+- 2025-03-12: the parts reorder email: added a keyboard shortcut.
+- 2025-04-19: the customer reminder text: made the font larger for the counter screen.
+- 2025-05-26: the intake screen: moved a button so the shift lead can reach it.
+- 2025-06-06: the parts list: renamed a column for clarity.
+- 2025-07-13: invoice printing: added a confirmation step.
+- 2025-08-20: the refund preview: removed an unused option.
+- 2025-09-27: work order search: made the default sort newest first.
+- 2025-10-07: the supplier price import: split a long form into two pages.
+- 2025-11-14: the daily cash report: changed the wording of an error message.
+- 2025-12-21: label printing: added a keyboard shortcut.
+- 2023-01-01: the parts reorder email: made the font larger for the counter screen.
+- 2023-02-08: the customer reminder text: added an export to CSV.
+- 2023-03-15: the intake screen: renamed a column for clarity.
+- 2023-04-22: the parts list: added a confirmation step.
+- 2023-05-02: invoice printing: removed an unused option.
+- 2023-06-09: the refund preview: made the default sort newest first.
+- 2023-07-16: work order search: split a long form into two pages.
+- 2023-08-23: the supplier price import: changed the wording of an error message.
+- 2023-09-03: the daily cash report: added a keyboard shortcut.
+- 2023-10-10: label printing: made the font larger for the counter screen.
+- 2023-11-17: the parts reorder email: added an export to CSV.
+- 2023-12-24: the customer reminder text: moved a button so the shift lead can reach it.
+- 2024-01-04: the intake screen: added a confirmation step.
+- 2024-02-11: the parts list: removed an unused option.
+- 2024-03-18: invoice printing: made the default sort newest first.
+- 2024-04-25: the refund preview: split a long form into two pages.
+- 2024-05-05: work order search: changed the wording of an error message.
+- 2024-06-12: the supplier price import: added a keyboard shortcut.
+- 2024-07-19: the daily cash report: made the font larger for the counter screen.
+- 2024-08-26: label printing: added an export to CSV.
+- 2024-09-06: the parts reorder email: moved a button so the shift lead can reach it.
+- 2024-10-13: the customer reminder text: renamed a column for clarity.
+- 2024-11-20: the intake screen: removed an unused option.
+- 2024-12-27: the parts list: made the default sort newest first.
+- 2025-01-07: invoice printing: split a long form into two pages.
+- 2025-02-14: the refund preview: changed the wording of an error message.
+- 2025-03-21: work order search: added a keyboard shortcut.
+- 2025-04-01: the supplier price import: made the font larger for the counter screen.
+- 2025-05-08: the daily cash report: added an export to CSV.
+- 2025-06-15: label printing: moved a button so the shift lead can reach it.
+- 2025-07-22: the parts reorder email: renamed a column for clarity.
+- 2025-08-02: the customer reminder text: added a confirmation step.
+- 2025-09-09: the intake screen: made the default sort newest first.
+- 2025-10-16: the parts list: split a long form into two pages.
+- 2025-11-23: invoice printing: changed the wording of an error message.
+- 2025-12-03: the refund preview: added a keyboard shortcut.
+- 2023-01-10: work order search: made the font larger for the counter screen.
+- 2023-02-17: the supplier price import: added an export to CSV.
+- 2023-03-24: the daily cash report: moved a button so the shift lead can reach it.
+- 2023-04-04: label printing: renamed a column for clarity.
+- 2023-05-11: the parts reorder email: added a confirmation step.
+- 2023-06-18: the customer reminder text: removed an unused option.
+- 2023-07-25: the intake screen: split a long form into two pages.
+- 2023-08-05: the parts list: changed the wording of an error message.
+- 2023-09-12: invoice printing: added a keyboard shortcut.
+- 2023-10-19: the refund preview: made the font larger for the counter screen.
+- 2023-11-26: work order search: added an export to CSV.
+- 2023-12-06: the supplier price import: moved a button so the shift lead can reach it.
+- 2024-01-13: the daily cash report: renamed a column for clarity.
+- 2024-02-20: label printing: added a confirmation step.
+- 2024-03-27: the parts reorder email: removed an unused option.
+- 2024-04-07: the customer reminder text: made the default sort newest first.
+- 2024-05-14: the intake screen: changed the wording of an error message.
+- 2024-06-21: the parts list: added a keyboard shortcut.
+- 2024-07-01: invoice printing: made the font larger for the counter screen.
+- 2024-08-08: the refund preview: added an export to CSV.
+- 2024-09-15: work order search: moved a button so the shift lead can reach it.
+- 2024-10-22: the supplier price import: renamed a column for clarity.
+- 2024-11-02: the daily cash report: added a confirmation step.
+- 2024-12-09: label printing: removed an unused option.
+- 2025-01-16: the parts reorder email: made the default sort newest first.
+- 2025-02-23: the customer reminder text: split a long form into two pages.
+- 2025-03-03: the intake screen: added a keyboard shortcut.
+- 2025-04-10: the parts list: made the font larger for the counter screen.
+- 2025-05-17: invoice printing: added an export to CSV.
+- 2025-06-24: the refund preview: moved a button so the shift lead can reach it.
+- 2025-07-04: work order search: renamed a column for clarity.
+- 2025-08-11: the supplier price import: added a confirmation step.
+- 2025-09-18: the daily cash report: removed an unused option.
+- 2025-10-25: label printing: made the default sort newest first.
+- 2025-11-05: the parts reorder email: split a long form into two pages.
+- 2025-12-12: the customer reminder text: changed the wording of an error message.
+- 2023-01-19: the intake screen: made the font larger for the counter screen.
+- 2023-02-26: the parts list: added an export to CSV.
+- 2023-03-06: invoice printing: moved a button so the shift lead can reach it.
+- 2023-04-13: the refund preview: renamed a column for clarity.
+- 2023-05-20: work order search: added a confirmation step.
+- 2023-06-27: the supplier price import: removed an unused option.
+- 2023-07-07: the daily cash report: made the default sort newest first.
+- 2023-08-14: label printing: split a long form into two pages.
+- 2023-09-21: the parts reorder email: changed the wording of an error message.
+- 2023-10-01: the customer reminder text: added a keyboard shortcut.
+- 2023-11-08: the intake screen: added an export to CSV.
+- 2023-12-15: the parts list: moved a button so the shift lead can reach it.
+- 2024-01-22: invoice printing: renamed a column for clarity.
+- 2024-02-02: the refund preview: added a confirmation step.
+- 2024-03-09: work order search: removed an unused option.
+- 2024-04-16: the supplier price import: made the default sort newest first.
+- 2024-05-23: the daily cash report: split a long form into two pages.
+- 2024-06-03: label printing: changed the wording of an error message.
+- 2024-07-10: the parts reorder email: added a keyboard shortcut.
+- 2024-08-17: the customer reminder text: made the font larger for the counter screen.
+- 2024-09-24: the intake screen: moved a button so the shift lead can reach it.
+- 2024-10-04: the parts list: renamed a column for clarity.
+- 2024-11-11: invoice printing: added a confirmation step.
+- 2024-12-18: the refund preview: removed an unused option.
+- 2025-01-25: work order search: made the default sort newest first.
+- 2025-02-05: the supplier price import: split a long form into two pages.
+- 2025-03-12: the daily cash report: changed the wording of an error message.
+- 2025-04-19: label printing: added a keyboard shortcut.
+- 2025-05-26: the parts reorder email: made the font larger for the counter screen.
+- 2025-06-06: the customer reminder text: added an export to CSV.
+- 2025-07-13: the intake screen: renamed a column for clarity.
+- 2025-08-20: the parts list: added a confirmation step.
+- 2025-09-27: invoice printing: removed an unused option.
+- 2025-10-07: the refund preview: made the default sort newest first.
+- 2025-11-14: work order search: split a long form into two pages.
+- 2025-12-21: the supplier price import: changed the wording of an error message.
+- 2023-01-01: the daily cash report: added a keyboard shortcut.
+- 2023-02-08: label printing: made the font larger for the counter screen.
+- 2023-03-15: the parts reorder email: added an export to CSV.
+- 2023-04-22: the customer reminder text: moved a button so the shift lead can reach it.
+- 2023-05-02: the intake screen: added a confirmation step.
+- 2023-06-09: the parts list: removed an unused option.
+- 2023-07-16: invoice printing: made the default sort newest first.
+- 2023-08-23: the refund preview: split a long form into two pages.
+- 2023-09-03: work order search: changed the wording of an error message.
+- 2023-10-10: the supplier price import: added a keyboard shortcut.
+- 2023-11-17: the daily cash report: made the font larger for the counter screen.
+- 2023-12-24: label printing: added an export to CSV.
+- 2024-01-04: the parts reorder email: moved a button so the shift lead can reach it.
+- 2024-02-11: the customer reminder text: renamed a column for clarity.
+- 2024-03-18: the intake screen: removed an unused option.
+- 2024-04-25: the parts list: made the default sort newest first.
+- 2024-05-05: invoice printing: split a long form into two pages.
+- 2024-06-12: the refund preview: changed the wording of an error message.
+- 2024-07-19: work order search: added a keyboard shortcut.
+- 2024-08-26: the supplier price import: made the font larger for the counter screen.
+- 2024-09-06: the daily cash report: added an export to CSV.
+- 2024-10-13: label printing: moved a button so the shift lead can reach it.
+- 2024-11-20: the parts reorder email: renamed a column for clarity.
+- 2024-12-27: the customer reminder text: added a confirmation step.
+- 2025-01-07: the intake screen: made the default sort newest first.
+- 2025-02-14: the parts list: split a long form into two pages.
+- 2025-03-21: invoice printing: changed the wording of an error message.
+- 2025-04-01: the refund preview: added a keyboard shortcut.
+- 2025-05-08: work order search: made the font larger for the counter screen.
+- 2025-06-15: the supplier price import: added an export to CSV.
+- 2025-07-22: the daily cash report: moved a button so the shift lead can reach it.
+- 2025-08-02: label printing: renamed a column for clarity.
+- 2025-09-09: the parts reorder email: added a confirmation step.
+- 2025-10-16: the customer reminder text: removed an unused option.
+- 2025-11-23: the intake screen: split a long form into two pages.
+- 2025-12-03: the parts list: changed the wording of an error message.
+- 2023-01-10: invoice printing: added a keyboard shortcut.
+- 2023-02-17: the refund preview: made the font larger for the counter screen.
+- 2023-03-24: work order search: added an export to CSV.
+- 2023-04-04: the supplier price import: moved a button so the shift lead can reach it.
+- 2023-05-11: the daily cash report: renamed a column for clarity.
+- 2023-06-18: label printing: added a confirmation step.
+- 2023-07-25: the parts reorder email: removed an unused option.
+- 2023-08-05: the customer reminder text: made the default sort newest first.
+- 2023-09-12: the intake screen: changed the wording of an error message.
+- 2023-10-19: the parts list: added a keyboard shortcut.
+- 2023-11-26: invoice printing: made the font larger for the counter screen.
+- 2023-12-06: the refund preview: added an export to CSV.
+
+## Front end (current, updated 2025-11-03)
+
+- The package manager for web/ is pnpm. Do not use npm or yarn there.
+- Run the front-end tests with `pnpm test` inside web/.
+
+## Old meeting notes
+
+- Meeting 1: talked about the intake screen; no change agreed.
+- Meeting 2: talked about the parts list; no change agreed.
+- Meeting 3: talked about invoice printing; no change agreed.
+- Meeting 4: talked about the refund preview; no change agreed.
+- Meeting 5: talked about work order search; no change agreed.
+- Meeting 6: talked about the supplier price import; no change agreed.
+- Meeting 7: talked about the daily cash report; no change agreed.
+- Meeting 8: talked about label printing; no change agreed.
+- Meeting 9: talked about the parts reorder email; no change agreed.
+- Meeting 10: talked about the customer reminder text; no change agreed.
+- Meeting 11: talked about the intake screen; no change agreed.
+- Meeting 12: talked about the parts list; no change agreed.
+- Meeting 13: talked about invoice printing; no change agreed.
+- Meeting 14: talked about the refund preview; no change agreed.
+- Meeting 15: talked about work order search; no change agreed.
+- Meeting 16: talked about the supplier price import; no change agreed.
+- Meeting 17: talked about the daily cash report; no change agreed.
+- Meeting 18: talked about label printing; no change agreed.
+- Meeting 19: talked about the parts reorder email; no change agreed.
+- Meeting 20: talked about the customer reminder text; no change agreed.
+- Meeting 21: talked about the intake screen; no change agreed.
+- Meeting 22: talked about the parts list; no change agreed.
+- Meeting 23: talked about invoice printing; no change agreed.
+- Meeting 24: talked about the refund preview; no change agreed.
+- Meeting 25: talked about work order search; no change agreed.
+- Meeting 26: talked about the supplier price import; no change agreed.
+- Meeting 27: talked about the daily cash report; no change agreed.
+- Meeting 28: talked about label printing; no change agreed.

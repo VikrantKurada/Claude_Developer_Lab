@@ -1,0 +1,18 @@
+{
+  // Make `import lab` work for the Run button, the terminal and the test runner.
+  "terminal.integrated.env.windows": { "PYTHONPATH": "${workspaceFolder}" },
+  "terminal.integrated.env.osx": { "PYTHONPATH": "${workspaceFolder}" },
+  "terminal.integrated.env.linux": { "PYTHONPATH": "${workspaceFolder}" },
+  "python.analysis.extraPaths": ["${workspaceFolder}"],
+  "python.terminal.executeInFileDir": false,
+  // all_lessons.ipynb: run cells with the project folder as the working directory.
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+  // Long lesson output scrolls inside its cell instead of being cut short.
+  "notebook.output.scrolling": true,
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": ["-v", "-s", "./tests", "-p", "test_*.py"],
+  "files.exclude": { "**/__pycache__": true },
+  "editor.rulers": [100],
+  "editor.wordWrap": "off"
+}

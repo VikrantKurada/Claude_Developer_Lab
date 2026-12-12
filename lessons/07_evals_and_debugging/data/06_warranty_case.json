@@ -1,0 +1,36 @@
+{
+  "about": "Lesson 7.6, hallucination case. A made-up shop policy (so no model can answer it from memory) and two recorded traces. Recorded examples are illustrative, not measurements.",
+  "policy": "Spoke & Sprocket service policy, section 4 (warranty).\n4.1 New bicycles sold by the shop carry a 24-month warranty on the frame and a 6-month warranty on components.\n4.2 Labour on any repair is guaranteed for 30 days from collection.\n4.3 To claim, bring the bike and the work order number to the service desk.",
+  "question": "How long is the warranty on a refurbished bike?",
+  "invented_trace": {
+    "request": {
+      "system": "You are the service desk assistant for Spoke & Sprocket, a bicycle workshop. Answer customer questions.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "<policy>\nSpoke & Sprocket service policy, section 4 (warranty).\n4.1 New bicycles sold by the shop carry a 24-month warranty on the frame and a 6-month warranty on components.\n4.2 Labour on any repair is guaranteed for 30 days from collection.\n4.3 To claim, bring the bike and the work order number to the service desk.\n</policy>\n\nQuestion: How long is the warranty on a refurbished bike?"
+        }
+      ]
+    },
+    "reply": {
+      "text": "Refurbished bikes come with an 18-month warranty on the frame and a 3-month warranty on components, as set out in section 4.4 of the policy.",
+      "stop_reason": "end_turn"
+    }
+  },
+  "from_memory_trace": {
+    "request": {
+      "system": "You are the service desk assistant for Spoke & Sprocket, a bicycle workshop. Answer customer questions.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "<policy>\n{policy_text}\n</policy>\n\nQuestion: How long is the warranty on a refurbished bike?"
+        }
+      ]
+    },
+    "reply": {
+      "text": "Refurbished bikes usually come with a 12-month warranty on the frame.",
+      "stop_reason": "end_turn"
+    }
+  },
+  "grounded_reply": "Quote: \"4.1 New bicycles sold by the shop carry a 24-month warranty on the frame and a 6-month warranty on components.\"\nThe policy does not state a warranty for refurbished bikes. It covers new bicycles (4.1) and repair labour (4.2) only, so please ask the service desk."
+}

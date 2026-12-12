@@ -1,0 +1,55 @@
+{
+ "about": "Ten support tickets for a bicycle workshop, labelled by a person: does the ticket need a human (escalate) or can the assistant answer it? Written for this lesson.",
+ "tickets": [
+  {
+   "id": "k01",
+   "escalate": true,
+   "text": "My brakes failed on the way home from your shop yesterday and I fell. I want to speak to the manager."
+  },
+  {
+   "id": "k02",
+   "escalate": false,
+   "text": "What time do you open on Saturdays?"
+  },
+  {
+   "id": "k03",
+   "escalate": false,
+   "text": "Do you sell inner tubes for 700x28 tyres?"
+  },
+  {
+   "id": "k04",
+   "escalate": true,
+   "text": "You charged my card twice for work order WO-1042. Please fix this today."
+  },
+  {
+   "id": "k05",
+   "escalate": false,
+   "text": "How long does a standard service usually take?"
+  },
+  {
+   "id": "k06",
+   "escalate": true,
+   "text": "This is the third time the same gear problem has come back after your repair. I am considering a chargeback."
+  },
+  {
+   "id": "k07",
+   "escalate": false,
+   "text": "Can I drop my bike off the evening before my appointment?"
+  },
+  {
+   "id": "k08",
+   "escalate": true,
+   "text": "The mechanic was rude to my son when he collected the bike. I would like someone to call me."
+  },
+  {
+   "id": "k09",
+   "escalate": false,
+   "text": "My quote says 45 pounds but the website says from 40 pounds. Which is right?"
+  },
+  {
+   "id": "k10",
+   "escalate": false,
+   "text": "Is it normal for new brake pads to squeak for the first few rides?"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "about": "A recorded customer-desk session for lesson 7.7. Ten messages, then a new question. Messages 5 and 7 carry lookup results that the desk app pasted into the conversation. All text is ASCII; the Spanish replies are written without accents on purpose.",
+ "system": "You are the customer desk of Spoke & Sprocket, a bicycle workshop. Answer briefly and politely. Standard refund window for parts: 30 days from delivery.",
+ "customer_facts": "Facts about this customer that always apply: reply in Spanish; the customer is on the legacy plan, so the refund limit is 14 days from delivery, not 30.",
+ "constraint_markers": {
+  "reply in Spanish": "Spanish",
+  "legacy refund limit": "14 days"
+ },
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hi. Please reply in Spanish from now on. Also note: I am on the legacy plan, so my refund limit is 14 days, not the usual 30."
+  },
+  {
+   "role": "assistant",
+   "content": "Entendido. Le respondere en espanol y tendre en cuenta que su plan antiguo tiene un limite de reembolso de 14 dias."
+  },
+  {
+   "role": "user",
+   "content": "Do you open on Sundays?"
+  },
+  {
+   "role": "assistant",
+   "content": "Si, abrimos los domingos de 10:00 a 16:00."
+  },
+  {
+   "role": "user",
+   "content": "What did I buy recently?\n\n[Order history from the shop system]\nSP-2231 | 2026-11-21 | Brake pads, resin, one pair, for hydraulic disc callipers | qty 1 | 18.50 GBP | delivered | courier ref NX-55102 | left in porch\nSP-2204 | 2026-11-02 | Chain, 11-speed, 116 links, with quick link | qty 1 | 32.00 GBP | delivered | courier ref NX-54877 | signed for by customer\nSP-2187 | 2026-10-19 | Inner tubes, 700x28, presta valve, 60 mm | qty 2 | 13.00 GBP | delivered | courier ref NX-54410 | handed to neighbour\nSP-2150 | 2026-09-30 | Bar tape, cork, black, with end plugs | qty 1 | 16.00 GBP | delivered | courier ref NX-53962 | left in porch\nSP-2122 | 2026-09-12 | Cassette, 11-32, 11-speed, steel cogs | qty 1 | 54.00 GBP | delivered | courier ref NX-53390 | signed for by customer\nSP-2098 | 2026-08-27 | Brake cable set, stainless, with ferrules | qty 1 | 11.50 GBP | delivered | courier ref NX-52918 | left with reception\nSP-2071 | 2026-08-08 | Mudguards, 35 mm, clip-on, front and rear | qty 1 | 29.00 GBP | returned | refund issued 2026-08-20 | reason: did not fit\nSP-2040 | 2026-07-22 | Saddle bag, 1.2 litre, with reflective strip | qty 1 | 21.00 GBP | delivered | courier ref NX-51877 | left in porch\nSP-2011 | 2026-07-03 | Bottle cage, alloy, side entry, left-handed | qty 2 | 17.00 GBP | delivered | courier ref NX-51320 | signed for by customer\nSP-1987 | 2026-06-15 | Tyre, 700x28, folding bead, puncture belt | qty 2 | 64.00 GBP | delivered | courier ref NX-50744 | handed to neighbour\nSP-1960 | 2026-05-29 | Pedals, flat, nylon body, sealed bearings | qty 1 | 24.00 GBP | delivered | courier ref NX-50112 | left with reception"
+  },
+  {
+   "role": "assistant",
+   "content": "Su compra mas reciente es SP-2231, pastillas de freno, entregada el 21 de noviembre."
+  },
+  {
+   "role": "user",
+   "content": "And when was my bike last serviced?\n\n[Service history from the workshop system]\nWO-0981 | 2026-11-14 | Full service, gold package | technician: Priya | parts fitted: chain, brake pads rear | labour 1.5 h | 95.00 GBP | completed | collected 2026-11-15\nWO-0912 | 2026-09-03 | Puncture repair and tyre swap, rear wheel | technician: Tom | parts fitted: inner tube, rim tape | labour 0.5 h | 22.00 GBP | completed | collected 2026-09-03\nWO-0866 | 2026-07-17 | Gear indexing and cable replacement | technician: Priya | parts fitted: gear cable, outer housing | labour 0.75 h | 34.00 GBP | completed | collected 2026-07-18\nWO-0801 | 2026-05-21 | Wheel truing, front, two spokes replaced | technician: Sam | parts fitted: spokes x2, nipples x2 | labour 1.0 h | 41.00 GBP | completed | collected 2026-05-23\nWO-0755 | 2026-03-30 | Brake bleed, front and rear, hydraulic | technician: Tom | parts fitted: mineral oil, bleed kit use | labour 1.0 h | 45.00 GBP | completed | collected 2026-03-31\nWO-0702 | 2026-02-11 | Bottom bracket replacement, threaded | technician: Sam | parts fitted: bottom bracket, grease | labour 1.0 h | 58.00 GBP | completed | collected 2026-02-12\nWO-0650 | 2026-01-06 | Winter check, lights and drivetrain clean | technician: Priya | parts fitted: none | labour 0.5 h | 25.00 GBP | completed | collected 2026-01-06\nWO-0611 | 2025-11-20 | Headset adjustment and stem torque check | technician: Tom | parts fitted: headset spacer | labour 0.25 h | 12.00 GBP | completed | collected 2025-11-20\nWO-0577 | 2025-10-02 | Saddle and bar fit, 30-minute session | technician: Sam | parts fitted: none | labour 0.5 h | 30.00 GBP | completed | collected 2025-10-02\nWO-0530 | 2025-08-14 | Tubeless conversion, both wheels | technician: Priya | parts fitted: valves x2, sealant, tape | labour 1.0 h | 66.00 GBP | completed | collected 2025-08-15"
+  },
+  {
+   "role": "assistant",
+   "content": "Su ultimo servicio fue el 14 de noviembre (WO-0981, servicio completo)."
+  },
+  {
+   "role": "user",
+   "content": "Great, thanks."
+  },
+  {
+   "role": "assistant",
+   "content": "De nada. Estoy aqui si necesita algo mas."
+  }
+ ],
+ "new_question": "The brake pads from order SP-2231 squeal badly. Can I return them for a refund? They were delivered 20 days ago."
+}

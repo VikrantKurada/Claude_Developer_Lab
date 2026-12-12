@@ -1,0 +1,73 @@
+{
+  "about": "Two assistant replies in the documented Messages API shapes, written by hand for lesson 4.3. Illustrative, not captured from a live call: the ids, the URL, the search result and the texts are made up, and 'encrypted_content' is a placeholder for the opaque text the API returns. The web search is shown as a direct call (as with web_search_20250305, or allowed_callers ['direct'] on newer versions); with dynamic filtering a real reply also contains code execution blocks.",
+  "mixed": {
+    "role": "assistant",
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "text",
+        "text": "I will check for a recall notice, look the part up in the catalogue, and then read the work order."
+      },
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_01LabExampleSearch",
+        "name": "web_search",
+        "input": {"query": "DR-RD-510 rear derailleur recall notice"}
+      },
+      {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_01LabExampleSearch",
+        "content": [
+          {
+            "type": "web_search_result",
+            "url": "https://example.com/recalls/dr-rd-510",
+            "title": "Recall notice: DR-RD-510 rear derailleur cage",
+            "encrypted_content": "(opaque text from the API; send it back unchanged)",
+            "page_age": "3 weeks ago"
+          }
+        ]
+      },
+      {
+        "type": "mcp_tool_use",
+        "id": "mcptoolu_01LabExampleParts",
+        "name": "parts_search",
+        "server_name": "workshop",
+        "input": {"query": "DR-RD-510"}
+      },
+      {
+        "type": "mcp_tool_result",
+        "tool_use_id": "mcptoolu_01LabExampleParts",
+        "is_error": false,
+        "content": [
+          {"type": "text", "text": "DR-RD-510 rear derailleur, 11-speed: 2 in stock, 64.00 each"}
+        ]
+      },
+      {
+        "type": "text",
+        "text": "There is a recall and the part is in stock. Now the work order itself."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_01LabExampleOrder",
+        "name": "workorders_get",
+        "input": {"order_id": "WO-1042"}
+      }
+    ]
+  },
+  "paused": {
+    "role": "assistant",
+    "stop_reason": "pause_turn",
+    "content": [
+      {
+        "type": "text",
+        "text": "I am still gathering sources on the recall."
+      },
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_01LabExamplePaused",
+        "name": "web_search",
+        "input": {"query": "DR-RD-510 recall replacement procedure"}
+      }
+    ]
+  }
+}

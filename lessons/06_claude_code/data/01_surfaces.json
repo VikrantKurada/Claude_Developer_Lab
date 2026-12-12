@@ -1,0 +1,58 @@
+{
+  "_about": "Surfaces of Claude Code, in the lab's own words. Checked against https://code.claude.com/docs/en/overview and /sessions on 2026-12-11. Availability and plan requirements change: check the current documentation before relying on a detail.",
+  "surfaces": [
+    {
+      "surface": "Terminal CLI",
+      "runs_in": "your terminal, on your machine",
+      "good_for": "the full-featured CLI: every launch flag, nearly every command"
+    },
+    {
+      "surface": "VS Code extension",
+      "runs_in": "VS Code or Cursor (extension anthropic.claude-code)",
+      "good_for": "inline diffs, @-mentions, plan review; shares the CLI's history"
+    },
+    {
+      "surface": "JetBrains plugin",
+      "runs_in": "IntelliJ IDEA, PyCharm, WebStorm and other JetBrains IDEs",
+      "good_for": "interactive diffs, selection context; needs the CLI installed too"
+    },
+    {
+      "surface": "Desktop app",
+      "runs_in": "a standalone app (Code tab)",
+      "good_for": "visual diffs, sessions side by side; can resume a CLI session"
+    },
+    {
+      "surface": "Web and mobile",
+      "runs_in": "claude.ai/code in a browser, or the Claude app for iOS and Android",
+      "good_for": "no local setup; long tasks on repositories you have not cloned"
+    },
+    {
+      "surface": "Remote Control",
+      "runs_in": "a phone or browser driving a session that runs on your own machine",
+      "good_for": "stepping away from the desk without moving the work"
+    },
+    {
+      "surface": "CI (GitHub Actions, GitLab CI/CD)",
+      "runs_in": "a CI runner, started by repository events",
+      "good_for": "automated pull request review and issue triage, nobody at the keyboard"
+    },
+    {
+      "surface": "Headless CLI (claude -p)",
+      "runs_in": "any script or pipeline",
+      "good_for": "one-shot runs whose output a program reads (lesson 6.4)"
+    },
+    {
+      "surface": "Agent SDK",
+      "runs_in": "your own Python or TypeScript program",
+      "good_for": "building your own agent on Claude Code's tools and loop (lesson 5.4)"
+    }
+  ],
+  "jobs": [
+    {"job": "Answer @claude mentions on pull requests", "trigger": "repo event", "device": "none", "repo_on_this_machine": false},
+    {"job": "Summarise last night's log from a shell script", "trigger": "script", "device": "none", "repo_on_this_machine": true},
+    {"job": "Steer a refactor on my desk machine from my phone", "trigger": "person", "device": "phone", "repo_on_this_machine": true},
+    {"job": "Fix a bug in a repository I have not cloned", "trigger": "person", "device": "browser", "repo_on_this_machine": false},
+    {"job": "Review a multi-file change with inline diffs", "trigger": "person", "device": "editor", "repo_on_this_machine": true},
+    {"job": "Give our support tool an agent that reads work orders", "trigger": "our product", "device": "none", "repo_on_this_machine": false}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "customer_name": {
+      "type": "string",
+      "description": "The customer's name as they wrote it."
+    },
+    "bike_model": {
+      "type": "string",
+      "description": "Make and model of the bicycle, in the customer's words."
+    },
+    "service": {
+      "type": "string",
+      "enum": ["tune_up", "brake_service", "wheel_true", "puncture_repair", "full_overhaul"],
+      "description": "The one workshop service that best fits the request."
+    },
+    "drop_off_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the bike will be brought in, written as YYYY-MM-DD."
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["low", "normal", "urgent"],
+      "description": "How soon the customer needs the bike back."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional. A short phrase with anything else the mechanic should know."
+    }
+  },
+  "required": ["customer_name", "bike_model", "service", "drop_off_date", "urgency"],
+  "additionalProperties": false
+}

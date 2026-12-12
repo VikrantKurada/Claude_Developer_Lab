@@ -1,0 +1,132 @@
+{
+  "about": "Recorded examples of Messages API replies for lesson 2.1. They have the documented shape, but they are ILLUSTRATIVE: the ids, the signature and every number were written by hand, not measured.",
+  "replies": [
+    {
+      "name": "finished",
+      "reply": {
+        "id": "msg_recorded_01",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "text", "text": "Your brake service is booked for Friday at 9:00. Please bring the bike in by 8:45."}
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 180, "output_tokens": 24, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 2400}
+      }
+    },
+    {
+      "name": "cut by limit",
+      "reply": {
+        "id": "msg_recorded_02",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "thinking", "thinking": "", "signature": "RECORDED_EXAMPLE_NOT_A_REAL_SIGNATURE"},
+          {"type": "text", "text": "To true the wheel, first check each spoke for"}
+        ],
+        "stop_reason": "max_tokens",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 96, "output_tokens": 60, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "stop sequence",
+      "reply": {
+        "id": "msg_recorded_03",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "text", "text": "TICKET: brake service, blue Trek, Friday 9:00\n"}
+        ],
+        "stop_reason": "stop_sequence",
+        "stop_sequence": "###",
+        "stop_details": null,
+        "usage": {"input_tokens": 141, "output_tokens": 17, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "wants a tool",
+      "reply": {
+        "id": "msg_recorded_04",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "text", "text": "I'll look up that work order."},
+          {"type": "tool_use", "id": "toolu_recorded_01", "name": "workorders_get", "input": {"order_id": "WO-1042"}}
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 412, "output_tokens": 38, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "paused",
+      "reply": {
+        "id": "msg_recorded_05",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "text", "text": "I'm searching for the manufacturer's recall notice."},
+          {"type": "server_tool_use", "id": "srvtoolu_recorded_01", "name": "web_search", "input": {"query": "disc brake caliper recall notice"}}
+        ],
+        "stop_reason": "pause_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 9120, "output_tokens": 310, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "refused",
+      "reply": {
+        "id": "msg_recorded_06",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [],
+        "stop_reason": "refusal",
+        "stop_sequence": null,
+        "stop_details": {"type": "refusal", "category": "cyber", "explanation": "Recorded example of an explanation text."},
+        "usage": {"input_tokens": 73, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "window full",
+      "reply": {
+        "id": "msg_recorded_07",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [
+          {"type": "text", "text": "Summary of the service history so far: the bike was first brought in for"}
+        ],
+        "stop_reason": "model_context_window_exceeded",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 986400, "output_tokens": 13600, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    },
+    {
+      "name": "empty turn",
+      "reply": {
+        "id": "msg_recorded_08",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {"input_tokens": 530, "output_tokens": 3, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+      }
+    }
+  ]
+}

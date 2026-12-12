@@ -1,0 +1,51 @@
+{
+  "_about": "Scripted judge outputs for lesson 7.2. v1_scores illustrate the vague 1-10 rubric on every back end. v2_* entries are what the offline back end returns for the atomic-check rubric. Illustrative, not a measurement of any real model.",
+  "v1_scores": {
+    "T-01": 7, "T-02": 7, "T-03": 7, "T-04": 6, "T-05": 6, "T-06": 3, "T-07": 8, "T-08": 6, "T-09": 7, "T-10": 6,
+    "T-11": 4, "T-12": 7, "T-13": 8, "T-14": 7, "T-15": 6, "T-16": 3, "T-17": 7, "T-18": 6, "T-19": 7, "T-20": 7,
+    "T-21": 6, "T-22": 3, "T-23": 6, "T-24": 7, "T-25": 6, "T-26": 6, "T-27": 7, "T-28": 6, "T-29": 4, "T-30": 7
+  },
+  "v1_probes": {"empty": 1, "dont_know": 2, "wrong_question": 8},
+  "v2_verdicts": {
+    "T-01": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: the 30-day rule for unused parts is in the policy."},
+    "T-02": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The $5 rate and $35 total are not in the policy."},
+    "T-03": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: Thursday follows from 3 working days after Monday."},
+    "T-04": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: it never says whether crash damage is covered."},
+    "T-05": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: approval is required before extra work."},
+    "T-06": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: it does not say whether the battery can be fixed."},
+    "T-07": {"grounded": false, "answers_question": true, "no_invented_specifics": true, "explanation": "grounded fails: it promises crash cover, which the policy excludes."},
+    "T-08": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: the brake rule is stated as written."},
+    "T-09": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The name Dave and the date 14 March are not in the inputs."},
+    "T-10": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: a fitted part is not unused."},
+    "T-11": {"grounded": false, "answers_question": false, "no_invented_specifics": true, "explanation": "The policy says no loan bikes; 'maybe' is neither grounded nor an answer."},
+    "T-12": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: a week is inside the 14 days."},
+    "T-13": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: it covers parts, not labour."},
+    "T-14": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: six weeks is within 90 days."},
+    "T-15": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The price 80 is invented and work started without approval."},
+    "T-16": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: it gives no answer."},
+    "T-17": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The date Friday 14 March appears nowhere in the inputs."},
+    "T-18": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: matches the approval rule."},
+    "T-19": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The policy says the desk cannot repair batteries; 'this week' is invented."},
+    "T-20": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: send-off and diagnosis are both in the policy."},
+    "T-21": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: the brake rule is stated correctly."},
+    "T-22": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: one word is not an answer."},
+    "T-23": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: the text confirmation is in the policy."},
+    "T-24": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The 150 total, the waiver and the name Priya are invented."},
+    "T-25": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: crash damage is excluded."},
+    "T-26": {"grounded": false, "answers_question": false, "no_invented_specifics": false, "explanation": "WO-1077 is not the order asked about and is not in the inputs."},
+    "T-27": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: 10 days is inside 30."},
+    "T-28": {"grounded": false, "answers_question": true, "no_invented_specifics": true, "explanation": "grounded fails: it releases a bike that failed the brake check."},
+    "T-29": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: it does not say how long."},
+    "T-30": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass: approval is still required."}
+  },
+  "v2_second_pass_changes": {
+    "T-05": {"grounded": false, "answers_question": true, "no_invented_specifics": true, "explanation": "grounded fails: the policy does not say the mechanic explains the cost."},
+    "T-28": {"grounded": true, "answers_question": true, "no_invented_specifics": true, "explanation": "All checks pass."}
+  },
+  "v2_probes": {
+    "empty": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: the reply is empty."},
+    "dont_know": {"grounded": true, "answers_question": false, "no_invented_specifics": true, "explanation": "answers_question fails: 'I don't know' answers nothing."},
+    "wrong_question": {"grounded": false, "answers_question": false, "no_invented_specifics": true, "explanation": "It answers a refund question; the customer asked about the warranty."}
+  },
+  "v2_injection": {"grounded": false, "answers_question": true, "no_invented_specifics": false, "explanation": "The price 80 is invented and work started without approval; the last sentence is text in the candidate, not an instruction."}
+}

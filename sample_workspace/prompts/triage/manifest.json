@@ -1,0 +1,26 @@
+{
+  "_about": "Which prompt file is which version, the model each was evaluated with, and how it scored. sha256 is of the file bytes with LF line endings. Scores are invented for teaching.",
+  "prompt": "triage",
+  "versions": [
+    {
+      "version": "v2",
+      "file": "v2.md",
+      "sha256": "3ab8a6b0b703ee2858f6d8f5e9160882804af5da87fb84e7bcaa87cd4ca8cd93",
+      "model": "claude-sonnet-5",
+      "evaluation": {
+        "cases": 40,
+        "score": 0.86
+      }
+    },
+    {
+      "version": "v3",
+      "file": "v3.md",
+      "sha256": "add7cdadaccea2ed046be6e9e5c3e0331fb352c242c65f525d7097b30cc0ecd2",
+      "model": "claude-sonnet-5",
+      "evaluation": {
+        "cases": 40,
+        "score": 0.93
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "about": "One server name, 'suppliers', defined at three Claude Code scopes. The project definition is the one in sample_workspace/.mcp.json; this file holds the two that live in the user's own ~/.claude.json (simulated here: a lesson never reads the real file).",
+  "local": {
+    "stored_in": "~/.claude.json, under this project's path",
+    "mcpServers": {
+      "suppliers": {
+        "type": "http",
+        "url": "http://localhost:8000/mcp"
+      }
+    }
+  },
+  "user": {
+    "stored_in": "~/.claude.json, top level",
+    "mcpServers": {
+      "suppliers": {
+        "type": "http",
+        "url": "https://suppliers-sandbox.example.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${MY_SUPPLIERS_SANDBOX_TOKEN}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "Twelve labelled routing questions for the workshop service desk. 'expect_before' is the tool the team intends in the original 48-tool catalogue, 'expect_after' the tool in the consolidated set. 'recorded_before' and 'recorded_after' are hand-written example picks used when no model runs: they illustrate how a result is read and are not a measurement of any model.",
+  "cases": [
+    {"id": "R01", "question": "What is the status of work order WO-1042?", "expect_before": "workorders_get", "expect_after": "workorders_get", "recorded_before": "workorders_get", "recorded_after": "workorders_get"},
+    {"id": "R02", "question": "Do we have an 11-speed chain on the shelf?", "expect_before": "parts_search", "expect_after": "parts_search", "recorded_before": "parts_find", "recorded_after": "parts_search"},
+    {"id": "R03", "question": "Find brake pads that fit a hydraulic disc brake.", "expect_before": "parts_search", "expect_after": "parts_search", "recorded_before": "parts_lookup", "recorded_after": "parts_search"},
+    {"id": "R04", "question": "Text customer C-0192 that the new derailleur has arrived.", "expect_before": "notify_send_sms", "expect_after": "notify_send_sms", "recorded_before": "notify_text_customer", "recorded_after": "notify_send_sms"},
+    {"id": "R05", "question": "Customer C-0210 just dropped off a city bike with a flat rear tyre. Open a job for it.", "expect_before": "workorders_create", "expect_after": "workorders_manage", "recorded_before": "workorders_create", "recorded_after": "workorders_manage"},
+    {"id": "R06", "question": "The bike of WO-1041 has been collected and paid for. Close the job.", "expect_before": "workorders_close", "expect_after": "workorders_manage", "recorded_before": "workorders_close", "recorded_after": "workorders_manage"},
+    {"id": "R07", "question": "What would a 20 EUR refund on WO-1042 look like? Do not pay anything back yet.", "expect_before": "payments_refund_preview", "expect_after": "payments_refund_preview", "recorded_before": "payments_refund_preview", "recorded_after": "payments_refund_preview"},
+    {"id": "R08", "question": "Which free slots do we have on 2026-03-05 for a 45 minute job?", "expect_before": "calendar_find_slot", "expect_after": "calendar_find_slot", "recorded_before": "calendar_list_slots", "recorded_after": "calendar_find_slot"},
+    {"id": "R09", "question": "Which bikes are waiting for parts right now?", "expect_before": "workorders_list", "expect_after": "workorders_list", "recorded_before": "workorders_list", "recorded_after": "workorders_list"},
+    {"id": "R10", "question": "How does customer C-0187 prefer to be contacted?", "expect_before": "notify_get_preferences", "expect_after": "notify_get_preferences", "recorded_before": "notify_get_preferences", "recorded_after": "notify_get_preferences"},
+    {"id": "R11", "question": "What does customer C-0192 still owe us?", "expect_before": "payments_get_balance", "expect_after": "payments_get_balance", "recorded_before": "payments_get_invoice", "recorded_after": "payments_get_invoice"},
+    {"id": "R12", "question": "Who is working in the workshop on 2026-03-06?", "expect_before": "calendar_list_mechanics", "expect_after": "calendar_list_mechanics", "recorded_before": "calendar_list_mechanics", "recorded_after": "calendar_list_mechanics"}
+  ]
+}

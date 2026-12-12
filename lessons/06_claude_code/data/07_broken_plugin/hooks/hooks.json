@@ -1,0 +1,11 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Bash|Read|Edit|Write",
+      "hooks": [
+        {"type": "command", "command": "python /Users/alex/team-tools/protect_secrets.py"},
+        {"type": "command", "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block_destructive.py\""}
+      ]
+    }
+  ]
+}

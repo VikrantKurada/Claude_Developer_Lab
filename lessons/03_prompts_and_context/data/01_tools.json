@@ -1,0 +1,53 @@
+[
+  {
+    "name": "lookup_work_order",
+    "description": "Return the work order record: the bike, the reported problem, the diagnosis, the parts, the labour and the total price. Use it when the customer asks what was found, what will be done or what it will cost.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "The work order id, written as WO- followed by four digits, for example WO-1042."
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_repair_status",
+    "description": "Return the current status of a work order and the date it is expected to be ready. Use it for questions such as 'when is it ready' or 'has the part arrived'. The status changes during the day.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "The work order id, written as WO- followed by four digits, for example WO-1042."
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_policy",
+    "description": "Search the workshop's customer policies (warranty, refunds, cancellation, pickup, loan bikes) and return the best matching passages.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "What to look for, in a few words."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

@@ -1,0 +1,35 @@
+SOFTWARE SUBSCRIPTION TERMS
+
+Between Ledgerly Software BV, Amsterdam ("Ledgerly") and Spoke & Sprocket Cycle
+Workshop ("the Customer"). Subscription LS-301-7741, plan "Workshop Team".
+
+1. Service. Ledgerly provides its online job-card and invoicing software for up
+to five named users.
+
+2. Fee. The subscription fee is EUR 900 a year plus any tax that applies, charged
+to the Customer's payment card on activation and on each renewal date.
+
+3. Availability. Ledgerly aims for the service to be available 99.5 percent of
+each calendar month, not counting maintenance announced 48 hours in advance.
+
+4. Subscription term.
+4.1 The subscription runs for one year from the activation date, 10 February
+2026.
+4.2 It renews automatically for further periods of one year.
+4.3 The Customer can cancel renewal in the account settings or in writing, no
+later than 30 days before the renewal date. A cancellation received later takes
+effect at the end of the following period.
+
+5. Customer data. The Customer owns the data it enters. Ledgerly keeps a daily
+backup for 35 days and provides an export for 60 days after the subscription
+ends.
+
+6. Support. Email support is answered within one working day.
+
+7. Changes to the service. Ledgerly may change features, and gives 30 days'
+notice of a change that removes a feature the Customer uses.
+
+8. Liability. Ledgerly's total liability in a subscription year is limited to
+the fee paid for that year.
+
+9. Governing law. These terms are governed by the law of the Netherlands.

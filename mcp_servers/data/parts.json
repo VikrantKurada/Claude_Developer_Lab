@@ -1,0 +1,14 @@
+[
+  {"sku": "DR-RD-510", "name": "Rear derailleur, 11-speed, medium cage", "category": "drivetrain", "price_eur": 64.00, "stock": 3},
+  {"sku": "DR-FD-220", "name": "Front derailleur, clamp-on, 2x", "category": "drivetrain", "price_eur": 31.50, "stock": 0},
+  {"sku": "DR-CH-011", "name": "Chain, 11-speed, 116 links", "category": "drivetrain", "price_eur": 27.90, "stock": 12},
+  {"sku": "DR-CS-1142", "name": "Cassette, 11-speed, 11-42T", "category": "drivetrain", "price_eur": 58.00, "stock": 2},
+  {"sku": "BR-PD-034", "name": "Disc brake pads, resin, pair", "category": "brakes", "price_eur": 14.50, "stock": 20},
+  {"sku": "BR-RT-160", "name": "Disc brake rotor, 160 mm, 6-bolt", "category": "brakes", "price_eur": 24.00, "stock": 5},
+  {"sku": "BR-CB-002", "name": "Brake cable set, stainless", "category": "brakes", "price_eur": 9.80, "stock": 0},
+  {"sku": "WH-TB-700", "name": "Inner tube, 700x28-35C, presta valve", "category": "wheels", "price_eur": 6.50, "stock": 40},
+  {"sku": "WH-TY-735", "name": "Tyre, 700x35C, puncture-resistant", "category": "wheels", "price_eur": 34.00, "stock": 6},
+  {"sku": "WH-SP-264", "name": "Spoke, stainless, 264 mm, with nipple", "category": "wheels", "price_eur": 1.20, "stock": 150},
+  {"sku": "CK-BB-068", "name": "Bottom bracket, threaded, 68 mm", "category": "cockpit-and-bearings", "price_eur": 29.00, "stock": 4},
+  {"sku": "CK-HS-118", "name": "Headset bearing set, 1 1/8 inch", "category": "cockpit-and-bearings", "price_eur": 22.00, "stock": 1}
+]

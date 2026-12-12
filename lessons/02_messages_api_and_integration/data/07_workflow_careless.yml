@@ -1,0 +1,24 @@
+# A DELIBERATELY CARELESS copy of a workflow, for lesson 2.7 to lint.
+# Do not copy it. Compare it with sample_workspace/.github/workflows/assistant.yml.
+#
+# Four things are wrong:
+#   1. The key is written into the file. (The value below is a made-up
+#      placeholder, not a key. A real one would now be in the git history of
+#      everyone who cloned the repository.)
+#   2. --model is a moving alias, so the job changes model without a commit.
+#   3. There is no --max-turns, so one run has no upper bound on its work.
+#   4. There is no timeout-minutes on the job.
+name: Assistant (careless copy)
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  assistant:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: "PLACEHOLDER-not-a-real-key-0000"
+          claude_args: "--model sonnet"

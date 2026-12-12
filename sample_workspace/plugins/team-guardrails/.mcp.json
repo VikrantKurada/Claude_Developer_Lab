@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "team-status": {
+      "type": "http",
+      "url": "${TEAM_STATUS_MCP_URL:-https://status.example.com/mcp}"
+    }
+  }
+}

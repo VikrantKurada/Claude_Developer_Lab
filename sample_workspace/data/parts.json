@@ -1,0 +1,7 @@
+[
+  {"sku": "BRK-PAD-01", "name": "Disc brake pads (pair)", "price_cents": 1850, "stock": 14},
+  {"sku": "CHN-11S-02", "name": "Chain, 11 speed", "price_cents": 3200, "stock": 6},
+  {"sku": "TUB-700-03", "name": "Inner tube 700x28", "price_cents": 650, "stock": 40},
+  {"sku": "CBL-BRK-04", "name": "Brake cable set", "price_cents": 900, "stock": 0},
+  {"sku": "TYR-700-05", "name": "Tyre 700x28, puncture resistant", "price_cents": 3900, "stock": 9}
+]

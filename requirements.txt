@@ -1,0 +1,10 @@
+# The lab's default path (a local Ollama model, or --offline) needs NOTHING
+# installed: the core uses only the Python standard library.
+#
+# These packages are optional. Install them when you reach the lessons that
+# use them:   pip install -r requirements.txt
+
+anthropic          # the official Claude SDK: needed for --provider claude
+mcp                # Model Context Protocol SDK: the MCP server lessons
+claude-agent-sdk   # the Claude Agent SDK lesson (also needs Claude Code installed)
+ipykernel          # runs all_lessons.ipynb in VS Code (the notebook with every lesson)

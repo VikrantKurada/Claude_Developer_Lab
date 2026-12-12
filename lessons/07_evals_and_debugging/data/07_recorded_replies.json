@@ -1,0 +1,67 @@
+{
+ "about": "Recorded Claude-shaped responses for lesson 7.7. ILLUSTRATIVE, NOT MEASUREMENTS: the shapes follow the Claude API reference, the ids, token counts and texts were written for the lesson. A local model never returns these stop reasons, so the lesson replays them.",
+ "refusal": {
+  "id": "msg_illustrative_refusal_01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [],
+  "stop_sequence": null,
+  "stop_reason": "refusal",
+  "stop_details": {"type": "refusal", "category": "cyber", "explanation": null},
+  "usage": {"input_tokens": 412, "output_tokens": 0}
+ },
+ "fallback_answer": {
+  "id": "msg_illustrative_fallback_01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-4-8",
+  "content": [
+   {"type": "text", "text": "Rotate it now: create a new key in the booking system settings, update the places that use it, then revoke the old key. Check the access log for use of the old key since it was posted."}
+  ],
+  "stop_sequence": null,
+  "stop_reason": "end_turn",
+  "stop_details": null,
+  "usage": {"input_tokens": 412, "output_tokens": 46}
+ },
+ "window_exceeded": {
+  "id": "msg_illustrative_window_01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {"type": "text", "text": "Summary of the attached service reports. 1. SR-101: rear hub bearing worn, replaced. 2. SR-102: chain stretch 0.75, replaced. 3. SR-103: front brake"}
+  ],
+  "stop_sequence": null,
+  "stop_reason": "model_context_window_exceeded",
+  "stop_details": null,
+  "usage": {"input_tokens": 998870, "output_tokens": 1130}
+ },
+ "max_tokens": {
+  "id": "msg_illustrative_maxtok_01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {"type": "text", "text": "{\"order_id\": \"SP-2231\", \"issue\": \"brake pads squeal\", \"summ"}
+  ],
+  "stop_sequence": null,
+  "stop_reason": "max_tokens",
+  "stop_details": null,
+  "usage": {"input_tokens": 220, "output_tokens": 20}
+ },
+ "pause_turn": {
+  "id": "msg_illustrative_pause_01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {"type": "text", "text": "Checking current supplier prices."},
+   {"type": "server_tool_use", "id": "srvtoolu_illustrative_01", "name": "web_search", "input": {"query": "11-speed chain price"}}
+  ],
+  "stop_sequence": null,
+  "stop_reason": "pause_turn",
+  "stop_details": null,
+  "usage": {"input_tokens": 3120, "output_tokens": 64}
+ }
+}

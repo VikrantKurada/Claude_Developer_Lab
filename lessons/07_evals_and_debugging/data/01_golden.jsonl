@@ -1,0 +1,20 @@
+{"id": "bill-01", "tags": ["label", "prod-log"], "input": "I was charged twice for order A-10233. Please refund one of the payments.", "expected": "billing", "expected_source": "human-written"}
+{"id": "bill-04", "tags": ["label", "prod-log"], "input": "Where can I download the invoice for my last order? I need it for my company expenses.", "expected": "billing", "expected_source": "human-written"}
+{"id": "bill-09", "tags": ["label", "complaint", "irregular"], "input": "WHY IS THERE A 49.99 CHARGE ON MY CARD I NEVER ORDERED ANYTHING", "expected": "billing", "expected_source": "human-written"}
+{"id": "ship-02", "tags": ["label", "prod-log"], "input": "My parcel has said 'out for delivery' for three days. Where is it?", "expected": "shipping", "expected_source": "human-written"}
+{"id": "ship-07", "tags": ["label", "owner"], "input": "Can I change the delivery address on my order? I am moving next week.", "expected": "shipping", "expected_source": "human-written"}
+{"id": "ship-11", "tags": ["label", "complaint", "irregular"], "input": "Mi paquete no ha llegado todavia. Pedido A-10877.", "expected": "shipping", "expected_source": "human-written"}
+{"id": "acct-03", "tags": ["label", "prod-log"], "input": "I forgot my password and the reset email never arrives.", "expected": "account", "expected_source": "human-written"}
+{"id": "acct-05", "tags": ["label", "complaint", "irregular"], "input": "pls delete my account and all my data", "expected": "account", "expected_source": "human-written"}
+{"id": "tech-01", "tags": ["label", "bug-report"], "input": "The checkout page shows 'Error 500' every time I press Pay.", "expected": "technical", "expected_source": "human-written"}
+{"id": "tech-06", "tags": ["label", "bug-report"], "input": "The app crashes as soon as I open my order history on Android.", "expected": "technical", "expected_source": "human-written"}
+{"id": "other-02", "tags": ["label", "owner"], "input": "Do you sell 11-speed chains that fit a Shimano rear derailleur?", "expected": "other", "expected_source": "human-written"}
+{"id": "other-04", "tags": ["label", "owner"], "input": "Just wanted to say the mechanic who fixed my brakes was brilliant. Thanks!", "expected": "other", "expected_source": "human-written"}
+{"id": "extract-03", "tags": ["extract", "prod-log"], "input": "Order A-10442: please deliver on 2026-04-02.", "expected": {"order_id": "A-10442", "requested_date": "2026-04-02"}, "expected_source": "human-written"}
+{"id": "extract-05", "tags": ["extract", "prod-log"], "input": "Hi, could my order A-10518 arrive on 14 April 2026? Thanks", "expected": {"order_id": "A-10518", "requested_date": "2026-04-14"}, "expected_source": "human-written"}
+{"id": "extract-08", "tags": ["extract", "complaint", "irregular"], "input": "order a-10531 - need it by 20 april 2026 latest", "expected": {"order_id": "A-10531", "requested_date": "2026-04-20"}, "expected_source": "human-written"}
+{"id": "extract-09", "tags": ["extract", "owner"], "input": "Please hold order A-10602 at the depot until 1 May 2026, I am away.", "expected": {"order_id": "A-10602", "requested_date": "2026-05-01"}, "expected_source": "human-written"}
+{"id": "extract-11", "tags": ["extract", "complaint", "irregular"], "input": "I ordered on 3 March 2026 (order A-10377), please deliver by 9 March 2026.", "expected": {"order_id": "A-10377", "requested_date": "2026-03-09"}, "expected_source": "human-written"}
+{"id": "extract-12", "tags": ["extract", "prod-log"], "input": "Ref A-10690. Delivery on Monday 11 May 2026 would be ideal.", "expected": {"order_id": "A-10690", "requested_date": "2026-05-11"}, "expected_source": "human-verified"}
+{"id": "extract-14", "tags": ["extract", "synthetic"], "input": "Can order A-10715 be delivered on 22 May 2026?", "expected": {"order_id": "A-10715", "requested_date": "2026-05-22"}, "expected_source": "human-verified"}
+{"id": "extract-16", "tags": ["extract", "synthetic"], "input": "For order A-10733 I need delivery on 2 June 2026, not before.", "expected": {"order_id": "A-10733", "requested_date": "2026-06-02"}, "expected_source": "model-output (local draft), not yet verified"}

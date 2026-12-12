@@ -1,0 +1,19 @@
+{
+  "name": "lab-marketplace",
+  "description": "Plugins of the pretend bicycle workshop team",
+  "owner": {
+    "name": "Platform Team"
+  },
+  "plugins": [
+    {
+      "name": "team-guardrails",
+      "source": "./plugins/team-guardrails",
+      "description": "Shared guardrail hook, a release-notes skill and a log-investigator agent"
+    },
+    {
+      "name": "deploy-kit",
+      "source": "./plugins/deploy-kit",
+      "description": "Deployment checklist skill; depends on two other plugins"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_about": "Offline replies for lesson 7.1, one per case id. Fifteen are correct. Planted: bill-04 (trailing newline), ship-07 (capital and full stop), extract-14 (JSON inside a code fence) are right answers in a messy form; acct-03 (a sentence), other-02 (wrong label), extract-11 (the order date instead of the requested date) are genuinely wrong.",
+  "bill-01": "billing",
+  "bill-04": "billing\n",
+  "bill-09": "billing",
+  "ship-02": "shipping",
+  "ship-07": "Shipping.",
+  "ship-11": "shipping",
+  "acct-03": "This looks like an account problem: the customer cannot log in.",
+  "acct-05": "account",
+  "tech-01": "technical",
+  "tech-06": "technical",
+  "other-02": "technical",
+  "other-04": "other",
+  "extract-03": "{\"order_id\": \"A-10442\", \"requested_date\": \"2026-04-02\"}",
+  "extract-05": "{\"order_id\": \"A-10518\", \"requested_date\": \"2026-04-14\"}",
+  "extract-08": "{\"order_id\": \"A-10531\", \"requested_date\": \"2026-04-20\"}",
+  "extract-09": "{\"order_id\": \"A-10602\", \"requested_date\": \"2026-05-01\"}",
+  "extract-11": "{\"order_id\": \"A-10377\", \"requested_date\": \"2026-03-03\"}",
+  "extract-12": "{\"order_id\": \"A-10690\", \"requested_date\": \"2026-05-11\"}",
+  "extract-14": "```json\n{\"order_id\": \"A-10715\", \"requested_date\": \"2026-05-22\"}\n```",
+  "extract-16": "{\"order_id\": \"A-10733\", \"requested_date\": \"2026-06-02\"}"
+}

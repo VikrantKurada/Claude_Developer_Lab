@@ -1,0 +1,33 @@
+{
+  "_note": "Four proposed designs for lesson 2.6. `requirements` are what the business asked for; `uses` are the mechanisms the design picked. The vocabulary of `uses` is the one the rules in 06_review_rules.json refer to.",
+  "designs": [
+    {
+      "name": "support_bot",
+      "surface": "Messages API",
+      "summary": "Customer chat for the workshop. Customers upload a photo of the receipt; the browser sends the file id back with each question. The server keeps the conversation in a message thread so that it does not have to store chats itself. Customers often come back days later.",
+      "requirements": {"zero_data_retention": true, "conversation_lasts_days": true},
+      "uses": ["files_api", "file_id_from_client", "message_threads"]
+    },
+    {
+      "name": "claims_intake",
+      "surface": "Messages API on Vertex AI",
+      "summary": "Reads warranty claim letters and returns one JSON record per letter with a JSON output format. The schema limits `amount` with maximum and `reason` with maxLength. Every field must carry a citation into the letter. The backlog is sent overnight through the Message Batches API.",
+      "requirements": {"runs_on_bedrock_or_vertex": true},
+      "uses": ["json_output_format", "citations", "schema_numeric_or_length_limits", "message_batches"]
+    },
+    {
+      "name": "nightly_summaries",
+      "surface": "Claude Code headless (claude -p) in CI",
+      "summary": "A nightly job runs claude -p --bare --output-format json --json-schema on the repository and posts the summary. The team relies on CLAUDE.md for the house style and on the protect_secrets hook to keep .env out of the summary. The script reads structured_output straight from the result.",
+      "requirements": {},
+      "uses": ["claude_p_bare", "claude_p_json_schema", "depends_on_claude_md", "depends_on_hooks", "hard_rule_only_in_instructions"]
+    },
+    {
+      "name": "repo_assistant",
+      "surface": "Agent SDK service",
+      "summary": "An internal service ported from a claude -p script to the Agent SDK. It passes setting_sources=[] to stay independent of files on the host, sets no system_prompt, and expects the same behaviour and project instructions as before. Tests call it once with a short prompt; production resumes week-long sessions.",
+      "requirements": {},
+      "uses": ["agent_sdk", "setting_sources_empty", "depends_on_claude_md", "expects_claude_code_behaviour", "tested_with_short_stateless_calls", "ships_long_resumed_sessions"]
+    }
+  ]
+}

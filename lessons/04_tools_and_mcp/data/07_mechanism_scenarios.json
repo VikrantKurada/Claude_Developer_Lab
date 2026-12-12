@@ -1,0 +1,81 @@
+{
+  "_about": "Eight invented situations for lesson 4.7. `need` is what a product owner would say. `facts` lists the yes/no statements that are TRUE of the need (anything not listed is false). `surface` is where the agent runs. `expected` is the mechanism a careful reviewer would choose; the lesson checks its rule-based recommender against it.",
+  "fact_meanings": {
+    "needs_fresh_web_info": "the answer depends on public information newer than the model's training data",
+    "needs_code_sandbox": "code must be run on data, and the team does not want to host a sandbox",
+    "is_procedure_or_house_style": "the need is know-how: steps, a template, a checklist, a validation script",
+    "needs_external_system": "a system outside the model must be read or changed",
+    "shared_across_apps": "more than one application or agent needs the same system",
+    "vendor_server_exists": "the owner of that system publishes and maintains an MCP server for it",
+    "single_app_one_off": "exactly one application, or one person, needs it",
+    "changes_something": "the call has side effects that are hard to undo",
+    "server_private_or_local": "the system has no public internet address (a laptop, or inside the company network)",
+    "must_always_happen": "the behaviour must hold on every run, whatever the model decides"
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Today's exchange rate in a chat assistant",
+      "need": "A travel chat assistant must quote today's euro to yen rate. The figure changes every day and is published on public web pages.",
+      "surface": "messages_api",
+      "facts": ["needs_fresh_web_info"],
+      "expected": "built_in_tool"
+    },
+    {
+      "id": "S2",
+      "title": "Refunds through the company's own payment service",
+      "need": "The support backend must issue refunds by calling the company's own payment service. Refunds above a limit need a person's approval. No other application will ever do this.",
+      "surface": "messages_api",
+      "facts": ["needs_external_system", "single_app_one_off", "changes_something"],
+      "expected": "custom_tool"
+    },
+    {
+      "id": "S3",
+      "title": "One ticket tracker, three applications",
+      "need": "An IDE agent, a chat app and a nightly job all need to search and update tickets. The tracker's vendor publishes and maintains an MCP server for it.",
+      "surface": "several",
+      "facts": ["needs_external_system", "shared_across_apps", "vendor_server_exists", "changes_something"],
+      "expected": "mcp_server"
+    },
+    {
+      "id": "S4",
+      "title": "Quarterly report in the house template",
+      "need": "Every quarterly report must follow the house template and pass a validation script before anyone sees it. The user pastes the figures in.",
+      "surface": "messages_api",
+      "facts": ["is_procedure_or_house_style"],
+      "expected": "skill"
+    },
+    {
+      "id": "S5",
+      "title": "House template plus figures from the warehouse",
+      "need": "The same quarterly report, but the figures must come from the data warehouse. The analytics team runs the warehouse for several internal agents, and it is reachable only inside the company network.",
+      "surface": "messages_api",
+      "facts": ["is_procedure_or_house_style", "needs_external_system", "shared_across_apps", "server_private_or_local"],
+      "expected": "skill_plus_mcp"
+    },
+    {
+      "id": "S6",
+      "title": "Analyse an uploaded spreadsheet",
+      "need": "Users upload a spreadsheet of sales and ask for totals and a chart. The team does not want to run or secure its own code sandbox.",
+      "surface": "messages_api",
+      "facts": ["needs_code_sandbox"],
+      "expected": "built_in_tool"
+    },
+    {
+      "id": "S7",
+      "title": "One developer's SQLite helper",
+      "need": "One developer wants the coding agent in their terminal (Claude Code) to query a SQLite file of test data on their own laptop. Nobody else needs it.",
+      "surface": "claude_code",
+      "facts": ["needs_external_system", "single_app_one_off", "server_private_or_local"],
+      "expected": "mcp_server"
+    },
+    {
+      "id": "S8",
+      "title": "Never write under /prod",
+      "need": "Whatever the task is, the coding agent must never write a file under the /prod folder. One slip is an incident.",
+      "surface": "claude_code",
+      "facts": ["must_always_happen"],
+      "expected": "hook_or_rule"
+    }
+  ]
+}

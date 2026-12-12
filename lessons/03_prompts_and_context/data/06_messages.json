@@ -1,0 +1,164 @@
+{
+  "about": "Customer messages for the live part of the lesson (step 5). 'expected' holds the two values a careful person would enter that leave no room for opinion (service and drop_off_date, with today taken as Monday 2026-12-14); the lesson compares them with what was stored. 'offline' holds the scripted replies used when no model is running, one list per way of asking: the first entry answers the first request, later entries answer follow-up requests. Under 'strict tool' an entry is the input of a create_booking tool call. Some scripted replies are flawed on purpose.",
+  "messages": [
+    {
+      "text": "Morning! Sam Okafor here. The back brake on my Giant Escape 3 is squealing and barely grips. Could I bring it in this Friday? I commute on it every day, so the sooner the better. My number is 555-0142.",
+      "expected": {
+        "service": "brake_service",
+        "drop_off_date": "2026-12-18"
+      },
+      "offline": {
+        "instruction": [
+          "Here is the booking record:\n\n```json\n{\n  \"customer_name\": \"Sam Okafor\",\n  \"bike_model\": \"Giant Escape 3\",\n  \"service\": \"brake_service\",\n  \"drop_off_date\": \"2026-12-18\",\n  \"urgency\": \"urgent\",\n  \"notes\": \"Back brake squeals and barely grips.\"\n}\n```"
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Sam Okafor\", \"bike_model\": \"Giant Escape 3\", \"service\": \"brake_service\", \"drop_off_date\": \"2026-12-15\", \"urgency\": \"urgent\", \"notes\": \"Back brake squeals and barely grips.\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Sam Okafor",
+            "bike_model": "Giant Escape 3",
+            "service": "brake_service",
+            "drop_off_date": "2026-12-18",
+            "urgency": "urgent",
+            "notes": "Back brake squeals and barely grips."
+          }
+        ]
+      }
+    },
+    {
+      "text": "puncture, rear wheel, Brompton C Line. drop off tomorrow. - Priya N.",
+      "expected": {
+        "service": "puncture_repair",
+        "drop_off_date": "2026-12-15"
+      },
+      "offline": {
+        "instruction": [
+          "{\"customer_name\": \"Priya N.\", \"bike_model\": \"Brompton C Line\", \"service\": \"Puncture Repair\", \"drop_off_date\": \"2026-12-15\", \"urgency\": \"normal\", \"notes\": \"Rear wheel.\"}",
+          "{\"customer_name\": \"Priya N.\", \"bike_model\": \"Brompton C Line\", \"service\": \"puncture_repair\", \"drop_off_date\": \"2026-12-15\", \"urgency\": \"normal\", \"notes\": \"Rear wheel.\"}"
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Priya N.\", \"bike_model\": \"Brompton C Line\", \"service\": \"Puncture_repair\", \"drop_off_date\": \"2026-12-15\", \"urgency\": \"normal\", \"notes\": \"Rear wheel.\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Priya N.",
+            "bike_model": "Brompton C Line",
+            "service": "puncture_repair",
+            "drop_off_date": "2026-12-15",
+            "urgency": "normal",
+            "notes": "Rear wheel."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Hello, I'd like to book my Specialized Rockhopper in for a full overhaul before the spring season. I was going to come on the 16th but I now have a dentist appointment that day, so Monday the 21st works better. Thanks, Tomasz Zielinski",
+      "expected": {
+        "service": "full_overhaul",
+        "drop_off_date": "2026-12-21"
+      },
+      "offline": {
+        "instruction": [
+          "{\"customer_name\": \"Tomasz Zielinski\", \"bike_model\": \"Specialized Rockhopper\", \"service\": \"full_overhaul\", \"drop_off_date\": \"2026-12-21\", \"urgency\": \"low\"}\n\nI used the 21st because the 16th no longer works {the customer says so in the second sentence}."
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Tomasz Zielinski\", \"bike_model\": \"Specialized Rockhopper\", \"service\": \"full_overhaul\", \"drop_off_date\": \"2026-12-21\", \"urgency\": \"low\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Tomasz Zielinski",
+            "bike_model": "Specialized Rockhopper",
+            "service": "full_overhaul",
+            "drop_off_date": "2026-12-21",
+            "urgency": "low"
+          }
+        ]
+      }
+    },
+    {
+      "text": "Hi there, the front wheel on my daughter's Frog 52 is wobbling badly after she hit a kerb - can you true it? We could come by on Wednesday. Not in a rush. Aisha Rahman",
+      "expected": {
+        "service": "wheel_true",
+        "drop_off_date": "2026-12-16"
+      },
+      "offline": {
+        "instruction": [
+          "{\"customer_name\": \"Aisha Rahman\", \"bike_model\": \"Frog 52\", \"service\": \"wheel_true\", \"drop_off_date\": \"2026-12-16\", \"urgency\": \"low\", \"notes\": \"Wheel wobbles after hitting a kerb.\"}"
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Aisha Rahman\", \"bike_model\": \"Frog 52\", \"service\": \"wheel_true\", \"drop_off_date\": \"2026-12-16\", \"urgency\": \"low\", \"notes\": \"Wheel wobbles after hitting a kerb.\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Aisha Rahman",
+            "bike_model": "Frog 52",
+            "service": "wheel_true",
+            "drop_off_date": "16/12/2026",
+            "urgency": "low",
+            "notes": "Wheel wobbles after hitting a kerb."
+          },
+          {
+            "customer_name": "Aisha Rahman",
+            "bike_model": "Frog 52",
+            "service": "wheel_true",
+            "drop_off_date": "2026-12-16",
+            "urgency": "low",
+            "notes": "Wheel wobbles after hitting a kerb."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Tune up for a Cannondale Synapse please, booking for 2 January. Name's Luca Moretti. I need it back before a sportive on the 10th, so fairly urgent.",
+      "expected": {
+        "service": "tune_up",
+        "drop_off_date": "2027-01-02"
+      },
+      "offline": {
+        "instruction": [
+          "{\"customer_name\": \"Luca Moretti\", \"bike_model\": \"Cannondale Synapse\", \"service\": \"tune_up\", \"drop_off_date\": \"2026-01-02\", \"urgency\": \"urgent\", \"notes\": \"Needs it back before the 10th.\"}",
+          "{\"customer_name\": \"Luca Moretti\", \"bike_model\": \"Cannondale Synapse\", \"service\": \"tune_up\", \"drop_off_date\": \"2027-01-02\", \"urgency\": \"urgent\", \"notes\": \"Needs it back before the 10th.\"}"
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Luca Moretti\", \"bike_model\": \"Cannondale Synapse\", \"service\": \"tune_up\", \"drop_off_date\": \"2027-01-02\", \"urgency\": \"urgent\", \"notes\": \"Needs it back before the 10th.\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Luca Moretti",
+            "bike_model": "Cannondale Synapse",
+            "service": "tune_up",
+            "drop_off_date": "2027-01-02",
+            "urgency": "urgent",
+            "notes": "Needs it back before the 10th."
+          }
+        ]
+      }
+    },
+    {
+      "text": "My brakes AND gears are both shot on an old Raleigh Pioneer, honestly just do everything it needs. Can drop it in on the 19th. Chidi Eze",
+      "expected": {
+        "service": "full_overhaul",
+        "drop_off_date": "2026-12-19"
+      },
+      "offline": {
+        "instruction": [
+          "Sure, here you go:\n\n```json\n{\n  \"customer_name\": \"Chidi Eze\",\n  \"bike_model\": \"Raleigh Pioneer\",\n  \"service\": \"full_overhaul\",\n  \"drop_off_date\": \"2026-12-19\",\n  \"urgency\": \"normal\",\n  \"notes\": \"Brakes and gears both worn.\"\n}\n```"
+        ],
+        "with schema": [
+          "{\"customer_name\": \"Chidi Eze\", \"bike_model\": \"Raleigh Pioneer\", \"service\": \"full_overhaul\", \"drop_off_date\": \"2026-12-19\", \"urgency\": \"normal\", \"notes\": \"Brakes and gears both worn.\"}"
+        ],
+        "strict tool": [
+          {
+            "customer_name": "Chidi Eze",
+            "bike_model": "Raleigh Pioneer",
+            "service": "full_overhaul",
+            "drop_off_date": "2026-12-19",
+            "urgency": "normal",
+            "notes": "Brakes and gears both worn."
+          }
+        ]
+      }
+    }
+  ]
+}

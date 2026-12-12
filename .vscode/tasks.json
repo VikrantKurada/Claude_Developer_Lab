@@ -1,0 +1,13 @@
+{
+  // Terminal > Run Task... lists these.
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Lab: check this machine", "type": "shell", "command": "python run.py check", "problemMatcher": [] },
+    { "label": "Lab: list lessons", "type": "shell", "command": "python run.py list", "problemMatcher": [] },
+    { "label": "Lab: lesson menu", "type": "shell", "command": "python run.py", "problemMatcher": [] },
+    { "label": "Lab: run every lesson offline", "type": "shell", "command": "python run.py all --offline", "problemMatcher": [], "group": "test" },
+    { "label": "Lab: run the tests", "type": "shell", "command": "python -m unittest discover -s tests -v", "problemMatcher": [], "group": "test" },
+    { "label": "Lab: rebuild the notebook", "type": "shell", "command": "python run.py notebook", "problemMatcher": [] },
+    { "label": "Lab: install optional packages", "type": "shell", "command": "python -m pip install -r requirements.txt", "problemMatcher": [] }
+  ]
+}

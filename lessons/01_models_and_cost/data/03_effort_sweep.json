@@ -1,0 +1,58 @@
+{
+  "about": "RECORDED EXAMPLES for lesson 1.3: the same two requests at three effort levels. The replies, token counts and seconds were written by hand to show the SHAPE of an effort sweep. They are illustrative, not a measurement of any model. Run the sweep on your own tasks to get real numbers.",
+  "model": "claude-opus-5-5",
+  "tasks": [
+    {
+      "name": "repair quote",
+      "kind": "several steps of reasoning",
+      "prompt": "Workshop price rules:\n- Labour costs $45 per hour.\n- Members get 10% off labour only, never off parts.\n- Any job on an e-bike adds a $15 battery safe-handling fee, unless the parts total is under $50.\n\nJob: a member brings in an e-bike. 2 hours of labour. Parts: brake pads $48 and a chain $32.\nWhat is the total price in dollars?",
+      "expected": "176",
+      "runs": [
+        {
+          "effort": "low",
+          "seconds": 1.4,
+          "text": "Labour is $90 less 10% = $81. Parts are $80. Total: $161.",
+          "usage": {"input_tokens": 118, "output_tokens": 62, "output_tokens_details": {"thinking_tokens": 30}}
+        },
+        {
+          "effort": "medium",
+          "seconds": 4.2,
+          "text": "Labour $81 (member discount on labour only) + parts $80 + $15 e-bike fee (parts are not under $50) = $176.",
+          "usage": {"input_tokens": 118, "output_tokens": 498, "output_tokens_details": {"thinking_tokens": 452}}
+        },
+        {
+          "effort": "high",
+          "seconds": 8.9,
+          "text": "Labour $81 (member discount on labour only) + parts $80 + $15 e-bike fee (parts are not under $50) = $176.",
+          "usage": {"input_tokens": 118, "output_tokens": 1164, "output_tokens_details": {"thinking_tokens": 1118}}
+        }
+      ]
+    },
+    {
+      "name": "ticket category",
+      "kind": "simple lookup",
+      "prompt": "Classify this workshop ticket as exactly one word: brakes, gears, wheels or billing.\n\nTicket: My rear brake squeals every time I stop at a junction.",
+      "expected": "brakes",
+      "runs": [
+        {
+          "effort": "low",
+          "seconds": 0.6,
+          "text": "brakes",
+          "usage": {"input_tokens": 46, "output_tokens": 5, "output_tokens_details": {"thinking_tokens": 0}}
+        },
+        {
+          "effort": "medium",
+          "seconds": 1.1,
+          "text": "brakes",
+          "usage": {"input_tokens": 46, "output_tokens": 61, "output_tokens_details": {"thinking_tokens": 56}}
+        },
+        {
+          "effort": "high",
+          "seconds": 2.3,
+          "text": "brakes",
+          "usage": {"input_tokens": 46, "output_tokens": 203, "output_tokens_details": {"thinking_tokens": 198}}
+        }
+      ]
+    }
+  ]
+}

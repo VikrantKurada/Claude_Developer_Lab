@@ -1,0 +1,75 @@
+[
+  {
+    "name": "parts_search",
+    "description": "Search the workshop parts catalogue by keyword. Returns matching parts with SKU, name, category, price in euros and the number in stock. Use it to check price and availability before explaining a quote. It does not order parts.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Words to look for, for example 'rear derailleur' or 'brake pad'."},
+        "category": {"type": "string", "enum": ["drivetrain", "brakes", "wheels", "tyres", "electrics", "other"], "description": "Limit the search to one category."}
+      },
+      "required": ["query"]
+    }
+  },
+  {
+    "name": "get_work_order",
+    "description": "Look up one work order by its id. Returns the customer name, the bicycle, the status, the parts needed as SKUs, labour minutes, the due date and the notes. Use it when the customer asks about the state of a repair. Confirm the customer's identity first.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {"type": "string", "description": "The work order id, for example 'WO-1042'."}
+      },
+      "required": ["order_id"]
+    }
+  },
+  {
+    "name": "add_work_order_note",
+    "description": "Append a note to a work order so the mechanics can read it. Use it to record what the customer asked for or agreed to. It cannot change the status, the parts or the price of the order.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {"type": "string", "description": "The work order id, for example 'WO-1042'."},
+        "note": {"type": "string", "description": "The text of the note, in one or two sentences."}
+      },
+      "required": ["order_id", "note"]
+    }
+  },
+  {
+    "name": "find_free_slots",
+    "description": "List the free 30-minute workshop slots on one day. Use it before offering a booking. A basic service needs one slot, a full service three and a wheel build four, and the slots of one job must follow each other.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "description": "The day to look at, as YYYY-MM-DD."},
+        "slots_needed": {"type": "integer", "description": "How many slots in a row the job needs."}
+      },
+      "required": ["date"]
+    }
+  },
+  {
+    "name": "book_slot",
+    "description": "Reserve workshop slots for a customer. Call find_free_slots first and book only a start time it returned. Returns a booking reference. It does not create a work order; that happens at drop-off.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "description": "The day, as YYYY-MM-DD."},
+        "start_time": {"type": "string", "description": "The start of the first slot, as HH:MM."},
+        "service": {"type": "string", "enum": ["safety_check", "basic_service", "full_service", "wheel_build", "puncture_repair"], "description": "The package being booked."},
+        "customer_name": {"type": "string", "description": "The name the booking is made under."}
+      },
+      "required": ["date", "start_time", "service", "customer_name"]
+    }
+  },
+  {
+    "name": "refund_preview",
+    "description": "Work out what a refund for a work order would be, without paying anything. Returns the amount in euros and who must approve it. Use it to tell the customer who decides. It never moves money.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "order_id": {"type": "string", "description": "The work order id, for example 'WO-1042'."},
+        "reason": {"type": "string", "description": "Why the customer asks for a refund, in one sentence."}
+      },
+      "required": ["order_id", "reason"]
+    }
+  }
+]

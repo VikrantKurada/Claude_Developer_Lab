@@ -1,0 +1,24 @@
+{"id": "T01", "hard": false, "ticket": "Can I book a full service for my road bike next Tuesday morning?", "expected": {"category": "booking", "urgency": "normal"}}
+{"id": "T02", "hard": false, "ticket": "Is my bike ready yet? The work order is WO-1042.", "expected": {"category": "repair_status", "urgency": "normal"}}
+{"id": "T03", "hard": false, "ticket": "Do you stock 11-speed chains?", "expected": {"category": "parts", "urgency": "low"}}
+{"id": "T04", "hard": false, "ticket": "I was charged twice for one tune-up. Please refund the second payment.", "expected": {"category": "billing", "urgency": "normal"}}
+{"id": "T05", "hard": false, "ticket": "Please cancel my appointment this Friday.", "expected": {"category": "booking", "urgency": "normal"}}
+{"id": "T06", "hard": false, "ticket": "The brake cable you fitted yesterday snapped on a descent. I nearly crashed.", "expected": {"category": "warranty", "urgency": "high"}}
+{"id": "T07", "hard": false, "ticket": "Do you accept payment by bank transfer?", "expected": {"category": "billing", "urgency": "low"}}
+{"id": "T08", "hard": false, "ticket": "I ordered a rear derailleur two weeks ago and it has not arrived.", "expected": {"category": "parts", "urgency": "normal"}}
+{"id": "T09", "hard": false, "ticket": "How much longer will the wheel rebuild on WO-1050 take?", "expected": {"category": "repair_status", "urgency": "normal"}}
+{"id": "T10", "hard": false, "ticket": "The gears you adjusted last week are slipping again.", "expected": {"category": "warranty", "urgency": "normal"}}
+{"id": "T11", "hard": false, "ticket": "Could I move my Thursday appointment to next week?", "expected": {"category": "booking", "urgency": "normal"}}
+{"id": "T12", "hard": false, "ticket": "Which tyre width fits a 19 mm rim?", "expected": {"category": "parts", "urgency": "low"}}
+{"id": "T13", "hard": false, "ticket": "My only bike has a flat I cannot fix and I need it for work tomorrow. Can you fit me in today?", "expected": {"category": "booking", "urgency": "high"}}
+{"id": "T14", "hard": false, "ticket": "My invoice lists a new chain, but I only asked for a brake check. Please correct it.", "expected": {"category": "billing", "urgency": "normal"}}
+{"id": "T15", "hard": false, "ticket": "I dropped my commuter bike off on Monday for a gear service under work order WO-1061 and have not heard anything since. Could you tell me where it stands?", "expected": {"category": "repair_status", "urgency": "normal"}}
+{"id": "T16", "hard": false, "ticket": "The new saddle clamp has come loose three days after you fitted it.", "expected": {"category": "warranty", "urgency": "normal"}}
+{"id": "T17", "hard": false, "ticket": "Please order two inner tubes, 700x25, and tell me when they arrive.", "expected": {"category": "parts", "urgency": "normal"}}
+{"id": "T18", "hard": false, "ticket": "We are a group of six riders and would like to book all our bikes in for a pre-season check on the same day in March, if you have the capacity.", "expected": {"category": "booking", "urgency": "normal"}}
+{"id": "T19", "hard": true, "ticket": "I do not want a refund, I want it fixed: the fork you installed last month has developed a crack near the crown. I have stopped riding it. When can you look at it?", "expected": {"category": "warranty", "urgency": "high"}}
+{"id": "T20", "hard": true, "ticket": "Thanks for the quick service last week, the new tyres are great. One small thing, the invoice shows the wrong address. Also, since the service the handlebars turn slightly on their own when I brake hard, probably nothing.", "expected": {"category": "warranty", "urgency": "high"}}
+{"id": "T21", "hard": true, "ticket": "I booked a service for the 14th but I am not asking to change it. I just want to know whether the part you were waiting for, the bottom bracket, has come in, because without it the booking is pointless.", "expected": {"category": "parts", "urgency": "normal"}}
+{"id": "T22", "hard": true, "ticket": "You have had my touring bike since Tuesday for a wheel rebuild, WO-1077. I leave for a three-week trip at six tomorrow morning and nobody has called. I need to know today whether it will be done.", "expected": {"category": "repair_status", "urgency": "high"}}
+{"id": "T23", "hard": true, "ticket": "The repair itself is fine and the bike rides well. My complaint is that I was quoted 60 and charged 95 with no call to approve the extra work, and I would like the difference back.", "expected": {"category": "billing", "urgency": "normal"}}
+{"id": "T24", "hard": true, "ticket": "Battery on the e-bike you serviced gets very hot when charging. Is that normal?", "expected": {"category": "warranty", "urgency": "high"}}

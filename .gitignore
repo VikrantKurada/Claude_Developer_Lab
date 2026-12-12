@@ -1,0 +1,15 @@
+# secrets and local settings
+.env
+# ...except this one: a teaching file that holds only made-up placeholder values
+!sample_workspace/.env
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# files lessons create while they run
+.lab_output/
+# notebook autosaves
+.ipynb_checkpoints/
+# the voice-over scripts stay on this machine
+walkthrough/

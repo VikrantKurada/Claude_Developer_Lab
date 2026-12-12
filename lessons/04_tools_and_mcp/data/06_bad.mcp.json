@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "workshop": {
+      "command": "python",
+      "args": ["mcp_server/workshop_server.py"],
+      "env": {
+        "WORKSHOP_DB_PASSWORD": "FAKE-password-for-teaching-0000"
+      }
+    },
+    "suppliers": {
+      "type": "http",
+      "url": "https://suppliers.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer FAKE-key-for-teaching-0000-not-real"
+      }
+    },
+    "inventory": {
+      "url": "https://inventory.example.com/mcp"
+    },
+    "legacy-crm": {
+      "type": "sse",
+      "url": "https://crm.example.com/sse?api_key=FAKE-key-for-teaching-1111"
+    }
+  }
+}

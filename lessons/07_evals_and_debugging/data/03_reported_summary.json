@@ -1,0 +1,6 @@
+{
+ "about": "The summary a runner printed for the 40 attempts in 03_mixed_attempts.jsonl. It contains a planted counting bug.",
+ "metric": "pass_rate",
+ "value": 0.9,
+ "n": 20
+}

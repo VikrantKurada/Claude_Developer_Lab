@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "team-status": {
+      "type": "http",
+      "url": "${TEAM_STATUS_MCP_URL:-https://status.example.com/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${STATUS_API_TOKEN}",
+        "X-Team-Key": "abc123-not-a-real-key"
+      }
+    }
+  }
+}

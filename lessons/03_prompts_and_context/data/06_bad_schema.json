@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "properties": {
+    "customer_name": {"type": "string", "minLength": 1},
+    "bike_model": {"type": "string"},
+    "service": {"type": "string", "enum": ["tune_up", "Tune_up", "brake_service"]},
+    "drop_off_date": {"type": "string", "format": "date"},
+    "urgency": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "integer", "minimum": 1, "maximum": 5}
+      ]
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "Explain step by step how you chose each value."
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "phone": {"type": "string", "format": "phone"},
+        "email": {"type": "string", "format": "email"}
+      }
+    },
+    "extras": {"type": "object", "additionalProperties": {"type": "string"}},
+    "parts": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {"$ref": "#/$defs/part"}
+    }
+  },
+  "required": ["customer_name"],
+  "$defs": {
+    "part": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "sub_parts": {"type": "array", "items": {"$ref": "#/$defs/part"}}
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    }
+  }
+}

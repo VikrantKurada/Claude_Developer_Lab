@@ -1,0 +1,74 @@
+{
+  "about": "Scripted replies for lesson 5.3. The offline back end plays them back; a real model ignores them. An entry of the form {\"tool\": name, \"input\": {...}} is a scripted tool call, a plain string is a scripted text reply, and a list inside a script is one reply that holds several blocks.",
+
+  "question": "Which of our six supplier contracts renew automatically, and how much notice does each of those need to cancel? Answer with ONE table: supplier | renews automatically (yes / no / unclear) | notice to cancel | yearly fee in GBP.",
+
+  "final_table": "supplier | renews automatically | notice to cancel | yearly fee in GBP\nNorthgate Tyre Supply | yes | 60 days before the term ends (7.3) | 4,800 (minimum spend)\nBrakewell Components | no | - | 2,150\nSwiftCycle Couriers | yes | three months (5.3) | 1,320\nTapwise Terminals | yes | unclear: \"in reasonable time\", no number (8.2) | 468\nLedgerly Software | yes | 30 days before the renewal date (4.3) | not available: the fee is EUR 900 and no rate is given\nGreenSump Waste Services | no | - | 780\n\nTwo points need a person: the Tapwise notice period and the exchange rate for the Ledgerly fee.",
+
+  "lead_briefs": [
+    "Read these two supplier contracts of the Spoke & Sprocket cycle workshop:\n- contracts/01_northgate_tyres.txt\n- contracts/02_brakewell.txt\nFor each contract answer: (1) Does it renew automatically at the end of its term? (2) If it does, how much notice stops the renewal, and which clause says so? (3) What is the yearly fee? The final answer must be in GBP, so list a fee in any other currency as an obstacle and do not convert it.\nRead only these two files. You are done when both are read and every question has an answer or an obstacle.",
+    "Read these two supplier contracts of the Spoke & Sprocket cycle workshop:\n- contracts/03_swiftcycle_couriers.txt\n- contracts/04_tapwise_terminals.txt\nFor each contract answer: (1) Does it renew automatically at the end of its term? (2) If it does, how much notice stops the renewal, and which clause says so? (3) What is the yearly fee? The final answer must be in GBP, so list a fee in any other currency as an obstacle and do not convert it.\nRead only these two files. You are done when both are read and every question has an answer or an obstacle.",
+    "Read these two supplier contracts of the Spoke & Sprocket cycle workshop:\n- contracts/05_ledgerly_software.txt\n- contracts/06_greensump_waste.txt\nFor each contract answer: (1) Does it renew automatically at the end of its term? (2) If it does, how much notice stops the renewal, and which clause says so? (3) What is the yearly fee? The final answer must be in GBP, so list a fee in any other currency as an obstacle and do not convert it.\nRead only these two files. You are done when both are read and every question has an answer or an obstacle."
+  ],
+
+  "worker_scripts": [
+    [
+      [{"tool": "read_file", "input": {"path": "contracts/01_northgate_tyres.txt"}},
+       {"tool": "read_file", "input": {"path": "contracts/02_brakewell.txt"}}],
+      "## Findings\nNorthgate Tyre Supply renews automatically for 12 months; written notice at least 60 days before the term ends stops it; minimum spend GBP 4,800 a year. Brakewell Components does not renew automatically (fixed term of 24 months); account fee GBP 2,150 a year.\n\n## Evidence\ncontracts/01_northgate_tyres.txt 7.2 - \"renews automatically for a further 12 months\"\ncontracts/01_northgate_tyres.txt 7.3 - \"at least 60 days before the end of the current term\"\ncontracts/02_brakewell.txt 11 - \"It does not renew automatically.\"\n\n## Obstacles\nNone."
+    ],
+    [
+      [{"tool": "read_file", "input": {"path": "contracts/03_swiftcycle_couriers.txt"}},
+       {"tool": "read_file", "input": {"path": "contracts/04_tapwise_terminals.txt"}}],
+      "## Findings\nSwiftCycle Couriers continues for successive periods of 12 months; at least three months' written notice ends it; GBP 1,320 a year. Tapwise Terminals carries on for further periods of 12 months; the contract gives no notice period as a number; GBP 468 a year.\n\n## Evidence\ncontracts/03_swiftcycle_couriers.txt 5.2 - \"continues for successive periods of 12 months\"\ncontracts/03_swiftcycle_couriers.txt 5.3 - \"at least three months' written notice\"\ncontracts/04_tapwise_terminals.txt 8.2 - \"unless either party objects in reasonable time before the period ends\"\n\n## Obstacles\nTapwise 8.2 says \"in reasonable time\" and the contract does not define it. Someone has to ask Tapwise or take advice."
+    ],
+    [
+      [{"tool": "read_file", "input": {"path": "contracts/05_ledgerly_software.txt"}},
+       {"tool": "read_file", "input": {"path": "contracts/06_greensump_waste.txt"}}],
+      "## Findings\nLedgerly Software renews automatically each year; cancel no later than 30 days before the renewal date; fee EUR 900 a year. GreenSump Waste Services does not renew automatically (12 months, renewed only by a new signed order form); GBP 780 a year.\n\n## Evidence\ncontracts/05_ledgerly_software.txt 4.2 - \"It renews automatically for further periods of one year.\"\ncontracts/05_ledgerly_software.txt 4.3 - \"no later than 30 days before the renewal date\"\ncontracts/06_greensump_waste.txt 6 - \"It is renewed only by a new order form signed by both parties.\"\n\n## Obstacles\nThe Ledgerly fee is in EUR, not GBP. The documents give no exchange rate, so I did not convert it."
+    ]
+  ],
+
+  "vague_brief": "Check the remaining supplier contracts we discussed for automatic renewal and report back in the usual format.",
+
+  "vague_report": "## Findings\nNo answer. I was not given a contract to read.\n\n## Evidence\nNone.\n\n## Obstacles\nThe request says \"the remaining supplier contracts we discussed\", but I have no record of a discussion and the request names no file. Send the exact paths and the question to answer for each one.",
+
+  "bug_cases": [[20, 2400], [50, 4800], [45, 3600], [10, 2400]],
+
+  "bug_task": "A customer says the labour charge on an invoice was too high. The code is in services/labour_charge.py. The workshop bills every started 15 minutes, and at least 30 minutes. Find the wrong charge, fix the code and confirm that every billing case passes.",
+
+  "relay": [
+    {
+      "role": "reproducer",
+      "brief": "A customer says the labour charge on an invoice was too high. The code is in services/labour_charge.py. Run the billing cases and report whether you can reproduce a wrong charge.",
+      "script": [
+        {"tool": "run_cases", "input": {}},
+        "## Findings\nReproduced. One of the four billing cases fails: the charge comes out higher than expected.\n\n## Evidence\nrun_cases: 3 passed, 1 failed.\n\n## Obstacles\nNone."
+      ]
+    },
+    {
+      "role": "diagnoser",
+      "brief": "A wrong labour charge was reproduced in services/labour_charge.py. Read the file and name the cause and the fix.",
+      "script": [
+        {"tool": "read_file", "input": {"path": "services/labour_charge.py"}},
+        "## Findings\nThe charge is too high because of the minimum charge: MINIMUM_QUARTERS = 2 bills every job for at least 30 minutes, so short jobs pay too much. Change it to 1.\n\n## Evidence\nservices/labour_charge.py - \"MINIMUM_QUARTERS = 2\"\n\n## Obstacles\nThe report I was given does not say which input fails or by how much, so this is the most likely cause, not a confirmed one."
+      ]
+    },
+    {
+      "role": "fixer",
+      "brief": "Apply the fix described in the report below to services/labour_charge.py.",
+      "script": [
+        {"tool": "edit_file", "input": {"path": "services/labour_charge.py", "old": "MINIMUM_QUARTERS = 2", "new": "MINIMUM_QUARTERS = 1"}},
+        "## Findings\nFixed: MINIMUM_QUARTERS is now 1.\n\n## Evidence\nservices/labour_charge.py - \"MINIMUM_QUARTERS = 1\"\n\n## Obstacles\nI have no tool to run the billing cases, so the fix is not confirmed."
+      ]
+    }
+  ],
+
+  "one_thread_script": [
+    {"tool": "run_cases", "input": {}},
+    {"tool": "read_file", "input": {"path": "services/labour_charge.py"}},
+    {"tool": "edit_file", "input": {"path": "services/labour_charge.py", "old": "quarters = minutes // 15 + 1", "new": "quarters = (minutes + 14) // 15"}},
+    {"tool": "run_cases", "input": {}},
+    "Fixed. A job of exactly 45 minutes was billed four quarter hours instead of three, because `minutes // 15 + 1` adds a quarter even when the time is an exact multiple of 15. The line now rounds up with `(minutes + 14) // 15`, and all four billing cases pass."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "about": "Six tool_use inputs of the kind a model sends, written for this lesson to exercise the input validator against the v2 definitions. They are examples, not captured traffic.",
+  "inputs": [
+    {
+      "label": "well formed",
+      "tool": "parts_search",
+      "input": {"query": "rear derailleur", "in_stock_only": true}
+    },
+    {
+      "label": "required field missing",
+      "tool": "workorders_get",
+      "input": {"detail": "full"}
+    },
+    {
+      "label": "value outside the enum",
+      "tool": "parts_search",
+      "input": {"query": "brake pads", "category": "brake parts"}
+    },
+    {
+      "label": "wrong type",
+      "tool": "parts_search",
+      "input": {"query": "chain", "in_stock_only": "yes"}
+    },
+    {
+      "label": "unknown field",
+      "tool": "workorders_get",
+      "input": {"order_id": "WO-1042", "urgent": true}
+    },
+    {
+      "label": "right shape, wrong fact",
+      "tool": "workorders_get",
+      "input": {"order_id": "WO-9999"}
+    }
+  ]
+}

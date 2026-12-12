@@ -1,0 +1,49 @@
+{
+ "about": "Six diagnoses, as a context ledger (lesson 3.1) might report them. The flags are what choose_remedy() reads; several can be true at once.",
+ "scenarios": [
+  {
+   "name": "Refund desk agent, turn 30 of one case",
+   "situation": "Old order lookups fill most of the window; the same case continues.",
+   "flags": {
+    "stale_tool_output": true
+   }
+  },
+  {
+   "name": "Migration agent, mid-task",
+   "situation": "The window is nearly full of work that all still matters; more steps remain.",
+   "flags": {
+    "near_limit": true
+   }
+  },
+  {
+   "name": "Log hunt inside a bug fix",
+   "situation": "Finding one error line means reading thousands of log lines nobody needs afterwards.",
+   "flags": {
+    "noisy_side_task": true
+   }
+  },
+  {
+   "name": "Same chat, new topic",
+   "situation": "The invoice export is finished; the user now asks for help with a newsletter.",
+   "flags": {
+    "unrelated_next_task": true,
+    "stale_tool_output": true
+   }
+  },
+  {
+   "name": "Agent stuck on a wrong idea",
+   "situation": "Ten turns ago it decided the bug was in the cache. It is not. The window is nearly full.",
+   "flags": {
+    "wrong_path": true,
+    "near_limit": true
+   }
+  },
+  {
+   "name": "Daily assistant with injected history",
+   "situation": "Each short session starts by pasting in every earlier session; little room is left to work.",
+   "flags": {
+    "injected_history": true
+   }
+  }
+ ]
+}

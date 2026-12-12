@@ -1,0 +1,33 @@
+{
+  "_about": "Four made-up corpora for the full-context-or-retrieval calculator. Sizes and rates are example inputs, not measurements: replace them with your own numbers. Page-based sizes assume about 650 tokens per page, which is only a working assumption; count real documents with the token counting endpoint.",
+  "profiles": [
+    {
+      "name": "3 policy files",
+      "corpus_tokens": null,
+      "queries_per_day": 400,
+      "changes_per_day": 0.03,
+      "note": "The three files of this lesson (size estimated at run time). Edited about once a month."
+    },
+    {
+      "name": "60-page handbook",
+      "corpus_tokens": 39000,
+      "queries_per_day": 2000,
+      "changes_per_day": 0.15,
+      "note": "Staff handbook, revised about once a week."
+    },
+    {
+      "name": "2,000-page manuals",
+      "corpus_tokens": 1300000,
+      "queries_per_day": 300,
+      "changes_per_day": 1,
+      "note": "Every manufacturer service manual the workshop owns. One manual is added or replaced per day."
+    },
+    {
+      "name": "Ticket archive",
+      "corpus_tokens": 300000,
+      "queries_per_day": 20,
+      "changes_per_day": 24,
+      "note": "Past work orders. New ones are added every hour; staff look something up about 20 times a day."
+    }
+  ]
+}

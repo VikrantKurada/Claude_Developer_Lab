@@ -1,0 +1,308 @@
+{
+ "about": "A recorded service desk session in Claude Messages API shape. It ends on a finished assistant turn. Tool results are production-sized: each record is far larger than the one or two facts the agent needed, and the same order was read three times.",
+ "system": "You are the service desk assistant for Spoke & Sprocket, a bicycle workshop.\nRules:\n1. Quote order ids in the form LC-##### and repair tickets in the form RT-####.\n2. You may approve refunds up to 200.00 EUR yourself. Anything higher needs a supervisor.\n3. A refund for shipping damage needs an open carrier claim number.\n4. Keep replies under 80 words.",
+ "tools": [
+  {
+   "name": "lookup_order",
+   "description": "Return the full record of one order: lines, shipment events, payment, the linked repair ticket and any carrier claim. Use it when you need facts about an order.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order id such as LC-51907"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "get_repair_status",
+   "description": "Return the workshop log of one repair. Takes a repair ticket id such as RT-4410, not an order id.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Repair ticket id such as RT-4410"
+     }
+    },
+    "required": [
+     "ticket_id"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "search_policy",
+   "description": "Search the workshop policy handbook and return the matching sections in full.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "What to look for"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hello. My order LC-51907 arrived with a cracked rear rim. One corner of the box was crushed. What can you do about it?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s01",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-51907"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s01",
+     "content": "{\"order_id\": \"LC-51907\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-3184\", \"name\": \"Mara Lindqvist\", \"tier\": \"standard\", \"since\": \"2024-09-02\", \"newsletter\": false, \"preferred_contact\": \"email\"}, \"placed_at\": \"2026-05-04T08:41:00Z\", \"lines\": [{\"sku\": \"WHL-R-700-32\", \"name\": \"Handbuilt rear wheel, 700c, 32 spokes\", \"qty\": 1, \"unit_price\": \"214.00\"}, {\"sku\": \"RIM-R-700-DB\", \"name\": \"Rear rim, 700c, disc, double wall (part of WHL-R-700-32)\", \"qty\": 1, \"unit_price\": \"165.00\"}, {\"sku\": \"WHL-F-700-28\", \"name\": \"Handbuilt front wheel, 700c, 28 spokes\", \"qty\": 1, \"unit_price\": \"189.00\"}, {\"sku\": \"TPE-RIM-21\", \"name\": \"Tubeless rim tape, 21 mm\", \"qty\": 2, \"unit_price\": \"8.50\"}, {\"sku\": \"VLV-TL-44\", \"name\": \"Tubeless valve, 44 mm, pair\", \"qty\": 1, \"unit_price\": \"12.00\"}], \"totals\": {\"goods\": \"432.00\", \"shipping\": \"9.50\", \"shipping_method\": \"standard\", \"tax_included\": \"70.49\", \"grand_total\": \"441.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"brand\": \"Visa\", \"last4\": \"4471\", \"captured_at\": \"2026-05-04T08:41:09Z\", \"refunds\": []}, \"shipment\": {\"carrier\": \"NordLicht Freight\", \"tracking\": \"NLF-55120093-DE\", \"events\": [{\"at\": \"2026-05-05T06:10:00Z\", \"event\": \"picked up\", \"depot\": \"Leipzig\"}, {\"at\": \"2026-05-05T19:32:00Z\", \"event\": \"in transit\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-06T04:55:00Z\", \"event\": \"damage noted: carton crushed at one corner\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-07T10:21:00Z\", \"event\": \"delivered, signed for\", \"depot\": \"Bremen\"}]}, \"carrier_claim\": {\"number\": \"NLF-CLM-80342\", \"status\": \"open\", \"opened_at\": \"2026-05-06T05:02:00Z\", \"note\": \"Opened by the carrier at the hub; photos on file.\"}, \"repair_ticket\": \"RT-4410\", \"addresses\": {\"billing\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\", \"delivery\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\"}, \"internal\": {\"warehouse\": \"LEJ-2\", \"picker\": \"u-0417\", \"packed_by\": \"u-0388\", \"carton\": \"W2-reinforced\", \"weight_kg\": 4.6}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Order LC-51907 was delivered on 7 May and the carrier noted a crushed carton. I will check the damage policy."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_s02",
+     "name": "search_policy",
+     "input": {
+      "query": "transit damage refund"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s02",
+     "content": "Section 4.1 Reporting. Damage in transit must be reported within 14 days of delivery, with a photo of the carton and of the part. Section 4.2 Refunds. A part damaged in transit is refunded in full once a carrier claim is open; the claim number must be quoted in the refund note. The customer keeps the damaged part until the carrier has inspected it or released it in writing. Section 4.3 Replacement instead of refund. If the customer prefers a replacement, the part is reordered at no charge and the refund is not paid. Section 4.4 Labour. Workshop labour needed to fit a replaced part is free of charge when the damage happened in transit. Section 4.5 Exclusions. Cosmetic marks on packaging alone, damage reported after 14 days, and parts fitted by a third party before the report are excluded. Section 4.6 Timing. Refunds reach the original payment method in 3 to 5 working days."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "A part damaged in transit is refunded in full once a carrier claim is open. Your order already has claim NLF-CLM-80342. The rear rim cost 165.00 EUR. Shall I refund that amount?"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "Yes please. The shop was also going to rebuild the wheel. Where is that at?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s03",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "LC-51907"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s03",
+     "content": "Error: 'LC-51907' is an order id. get_repair_status needs a repair ticket id (RT-####). The linked ticket is in the order record under repair_ticket.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s04",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "RT-4410"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s04",
+     "content": "{\"ticket_id\": \"RT-4410\", \"order_id\": \"LC-51907\", \"job\": \"Rebuild rear wheel with a replacement rim\", \"status\": \"waiting for part\", \"bench\": 3, \"mechanic\": \"J. Okafor\", \"log\": [{\"at\": \"2026-05-08T09:02:00Z\", \"entry\": \"Ticket opened from damage report. Customer keeps the wheels until a drop-off slot is booked.\"}, {\"at\": \"2026-05-09T14:40:00Z\", \"entry\": \"Wheels received at the front desk. Rear rim cracked at the valve hole, about 30 mm. Hub and spokes reusable.\"}, {\"at\": \"2026-05-09T15:05:00Z\", \"entry\": \"Replacement rim RIM-R-700-DB ordered from the supplier. Supplier confirms delivery on Friday.\"}, {\"at\": \"2026-05-09T15:20:00Z\", \"entry\": \"Rear wheel unlaced. Spoke lengths recorded: 288 mm drive side, 290 mm non-drive side. Nipples to be replaced.\"}], \"parts\": [{\"sku\": \"RIM-R-700-DB\", \"state\": \"on order\", \"due\": \"Friday\"}, {\"sku\": \"NPL-BR-14\", \"state\": \"in stock\", \"qty\": 32}], \"promised_for\": \"Monday\", \"labour_minutes_booked\": 75, \"labour_minutes_used\": 20}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s05",
+     "name": "search_policy",
+     "input": {
+      "query": "refund approval limit"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s05",
+     "content": "Section 7.1 Approval limits. The service desk assistant may approve a refund of up to 200.00 EUR per order without a supervisor. A refund above 200.00 EUR, or a second refund on the same order, needs supervisor approval before it is promised to the customer. Section 7.2 Payment route. A refund always returns to the payment method used for the order; no cash, vouchers or other cards. Section 7.3 Records. Every approved refund is written to the order with the amount, the reason and, for transit damage, the carrier claim number. Section 7.4 Shipping charges. Shipping is refunded only when the whole order is returned. Section 7.5 Disputes. If the customer disagrees with the amount, hand the case to a supervisor and do not change the offer yourself."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "Refund approved: 165.00 EUR for the rear rim on order LC-51907, under carrier claim NLF-CLM-80342. It is within my 200.00 EUR limit and arrives in 3 to 5 working days. Please keep the cracked rim until the carrier releases it. Repair RT-4410 is waiting for the new rim, due Friday; the wheel is promised for Monday."
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "Thanks. Which card does the refund go to? And is the front wheel safe to ride in the meantime?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s06",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-51907"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s06",
+     "content": "{\"order_id\": \"LC-51907\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-3184\", \"name\": \"Mara Lindqvist\", \"tier\": \"standard\", \"since\": \"2024-09-02\", \"newsletter\": false, \"preferred_contact\": \"email\"}, \"placed_at\": \"2026-05-04T08:41:00Z\", \"lines\": [{\"sku\": \"WHL-R-700-32\", \"name\": \"Handbuilt rear wheel, 700c, 32 spokes\", \"qty\": 1, \"unit_price\": \"214.00\"}, {\"sku\": \"RIM-R-700-DB\", \"name\": \"Rear rim, 700c, disc, double wall (part of WHL-R-700-32)\", \"qty\": 1, \"unit_price\": \"165.00\"}, {\"sku\": \"WHL-F-700-28\", \"name\": \"Handbuilt front wheel, 700c, 28 spokes\", \"qty\": 1, \"unit_price\": \"189.00\"}, {\"sku\": \"TPE-RIM-21\", \"name\": \"Tubeless rim tape, 21 mm\", \"qty\": 2, \"unit_price\": \"8.50\"}, {\"sku\": \"VLV-TL-44\", \"name\": \"Tubeless valve, 44 mm, pair\", \"qty\": 1, \"unit_price\": \"12.00\"}], \"totals\": {\"goods\": \"432.00\", \"shipping\": \"9.50\", \"shipping_method\": \"standard\", \"tax_included\": \"70.49\", \"grand_total\": \"441.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"brand\": \"Visa\", \"last4\": \"4471\", \"captured_at\": \"2026-05-04T08:41:09Z\", \"refunds\": []}, \"shipment\": {\"carrier\": \"NordLicht Freight\", \"tracking\": \"NLF-55120093-DE\", \"events\": [{\"at\": \"2026-05-05T06:10:00Z\", \"event\": \"picked up\", \"depot\": \"Leipzig\"}, {\"at\": \"2026-05-05T19:32:00Z\", \"event\": \"in transit\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-06T04:55:00Z\", \"event\": \"damage noted: carton crushed at one corner\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-07T10:21:00Z\", \"event\": \"delivered, signed for\", \"depot\": \"Bremen\"}]}, \"carrier_claim\": {\"number\": \"NLF-CLM-80342\", \"status\": \"open\", \"opened_at\": \"2026-05-06T05:02:00Z\", \"note\": \"Opened by the carrier at the hub; photos on file.\"}, \"repair_ticket\": \"RT-4410\", \"addresses\": {\"billing\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\", \"delivery\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\"}, \"internal\": {\"warehouse\": \"LEJ-2\", \"picker\": \"u-0417\", \"packed_by\": \"u-0388\", \"carton\": \"W2-reinforced\", \"weight_kg\": 4.6}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s07",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "RT-4410"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s07",
+     "content": "{\"ticket_id\": \"RT-4410\", \"order_id\": \"LC-51907\", \"job\": \"Rebuild rear wheel with a replacement rim\", \"status\": \"waiting for part\", \"bench\": 3, \"mechanic\": \"J. Okafor\", \"log\": [{\"at\": \"2026-05-08T09:02:00Z\", \"entry\": \"Ticket opened from damage report. Customer keeps the wheels until a drop-off slot is booked.\"}, {\"at\": \"2026-05-09T14:40:00Z\", \"entry\": \"Wheels received at the front desk. Rear rim cracked at the valve hole, about 30 mm. Hub and spokes reusable.\"}, {\"at\": \"2026-05-09T15:05:00Z\", \"entry\": \"Replacement rim RIM-R-700-DB ordered from the supplier. Supplier confirms delivery on Friday.\"}, {\"at\": \"2026-05-09T15:20:00Z\", \"entry\": \"Rear wheel unlaced. Spoke lengths recorded: 288 mm drive side, 290 mm non-drive side. Nipples to be replaced.\"}, {\"at\": \"2026-05-10T08:15:00Z\", \"entry\": \"Front wheel inspected on request: true within 0.3 mm, spoke tension even, no damage. Safe to ride.\"}], \"parts\": [{\"sku\": \"RIM-R-700-DB\", \"state\": \"on order\", \"due\": \"Friday\"}, {\"sku\": \"NPL-BR-14\", \"state\": \"in stock\", \"qty\": 32}], \"promised_for\": \"Monday\", \"labour_minutes_booked\": 75, \"labour_minutes_used\": 30}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "The refund returns to the Visa card ending 4471 that paid for the order. The workshop inspected the front wheel this morning: it is true, the spoke tension is even, and it is safe to ride."
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": "One more thing: was I charged for express shipping? I chose standard."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s08",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-51907"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s08",
+     "content": "{\"order_id\": \"LC-51907\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-3184\", \"name\": \"Mara Lindqvist\", \"tier\": \"standard\", \"since\": \"2024-09-02\", \"newsletter\": false, \"preferred_contact\": \"email\"}, \"placed_at\": \"2026-05-04T08:41:00Z\", \"lines\": [{\"sku\": \"WHL-R-700-32\", \"name\": \"Handbuilt rear wheel, 700c, 32 spokes\", \"qty\": 1, \"unit_price\": \"214.00\"}, {\"sku\": \"RIM-R-700-DB\", \"name\": \"Rear rim, 700c, disc, double wall (part of WHL-R-700-32)\", \"qty\": 1, \"unit_price\": \"165.00\"}, {\"sku\": \"WHL-F-700-28\", \"name\": \"Handbuilt front wheel, 700c, 28 spokes\", \"qty\": 1, \"unit_price\": \"189.00\"}, {\"sku\": \"TPE-RIM-21\", \"name\": \"Tubeless rim tape, 21 mm\", \"qty\": 2, \"unit_price\": \"8.50\"}, {\"sku\": \"VLV-TL-44\", \"name\": \"Tubeless valve, 44 mm, pair\", \"qty\": 1, \"unit_price\": \"12.00\"}], \"totals\": {\"goods\": \"432.00\", \"shipping\": \"9.50\", \"shipping_method\": \"standard\", \"tax_included\": \"70.49\", \"grand_total\": \"441.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"brand\": \"Visa\", \"last4\": \"4471\", \"captured_at\": \"2026-05-04T08:41:09Z\", \"refunds\": []}, \"shipment\": {\"carrier\": \"NordLicht Freight\", \"tracking\": \"NLF-55120093-DE\", \"events\": [{\"at\": \"2026-05-05T06:10:00Z\", \"event\": \"picked up\", \"depot\": \"Leipzig\"}, {\"at\": \"2026-05-05T19:32:00Z\", \"event\": \"in transit\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-06T04:55:00Z\", \"event\": \"damage noted: carton crushed at one corner\", \"depot\": \"Kassel hub\"}, {\"at\": \"2026-05-07T10:21:00Z\", \"event\": \"delivered, signed for\", \"depot\": \"Bremen\"}]}, \"carrier_claim\": {\"number\": \"NLF-CLM-80342\", \"status\": \"open\", \"opened_at\": \"2026-05-06T05:02:00Z\", \"note\": \"Opened by the carrier at the hub; photos on file.\"}, \"repair_ticket\": \"RT-4410\", \"addresses\": {\"billing\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\", \"delivery\": \"Mara Lindqvist, Hafenweg 12, 28195 Bremen, DE\"}, \"internal\": {\"warehouse\": \"LEJ-2\", \"picker\": \"u-0417\", \"packed_by\": \"u-0388\", \"carton\": \"W2-reinforced\", \"weight_kg\": 4.6}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "No. Order LC-51907 was charged 9.50 EUR for standard shipping. Nothing needs correcting."
+    }
+   ]
+  }
+ ],
+ "next_question": "Before I go: remind me of the refund amount and the claim number, and tell me when my rear wheel will be ready.",
+ "follow_up": "Thanks. Please put all of that in one line I can save.",
+ "must_keep": [
+  "LC-51907",
+  "RT-4410",
+  "NLF-CLM-80342",
+  "165.00"
+ ]
+}

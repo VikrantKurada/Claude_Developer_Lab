@@ -1,0 +1,160 @@
+{
+  "_about": "Recorded examples of Claude Messages API reply content with citations, in the documented shape. They are illustrative, not captured measurements. Sentence boundaries follow the documented example, where a cited sentence keeps the space after it; where the real API puts a boundary next to a line break was not checked, so real replies may differ by a character or two. The indices point into the 07_policy_*.txt files exactly as they are stored; if you edit a policy file, these examples stop verifying (the first experiment at the end of the lesson uses that).",
+  "cited": [
+    {
+      "type": "text",
+      "text": "According to the warranty policy, "
+    },
+    {
+      "type": "text",
+      "text": "the frame is covered for five years from the date of purchase",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "Every new bicycle sold by Spoke & Sprocket carries a frame warranty of five years from the date of purchase. ",
+          "document_index": 0,
+          "document_title": "Warranty policy",
+          "start_char_index": 0,
+          "end_char_index": 109
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": ". "
+    },
+    {
+      "type": "text",
+      "text": "The warranty is void if the frame has been repainted, drilled or welded, or if the bicycle has been raced, used for stunt riding or crashed",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "The frame warranty is void if the frame has been repainted, drilled or welded. ",
+          "document_index": 0,
+          "document_title": "Warranty policy",
+          "start_char_index": 459,
+          "end_char_index": 538
+        },
+        {
+          "type": "char_location",
+          "cited_text": "It is also void if the bicycle has been used for racing or stunt riding, or if it has been in a crash.",
+          "document_index": 0,
+          "document_title": "Warranty policy",
+          "start_char_index": 538,
+          "end_char_index": 640
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "."
+    }
+  ],
+  "not_found": [
+    {
+      "type": "text",
+      "text": "I could not find that in the workshop documents."
+    }
+  ],
+  "bad": [
+    {
+      "type": "text",
+      "text": "A full service costs 85 euros and takes two days. "
+    },
+    {
+      "type": "text",
+      "text": "Truing one wheel costs 18 euros",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "Fixing a puncture costs 12 euros including the inner tube, and truing one wheel costs 18 euros.",
+          "document_index": 2,
+          "document_title": "Service price list",
+          "start_char_index": 267,
+          "end_char_index": 362
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "."
+    }
+  ],
+  "fields": [
+    {
+      "type": "text",
+      "text": "frame_warranty_years: "
+    },
+    {
+      "type": "text",
+      "text": "5",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "Every new bicycle sold by Spoke & Sprocket carries a frame warranty of five years from the date of purchase. ",
+          "document_index": 0,
+          "document_title": "Warranty policy",
+          "start_char_index": 0,
+          "end_char_index": 109
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "\naccessory_return_days: "
+    },
+    {
+      "type": "text",
+      "text": "30",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "Unused accessories and clothing can be returned within 30 days of purchase for a full refund. ",
+          "document_index": 1,
+          "document_title": "Returns policy",
+          "start_char_index": 0,
+          "end_char_index": 94
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "\nfull_service_price_euros: "
+    },
+    {
+      "type": "text",
+      "text": "95",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "A full service costs 95 euros and adds a drivetrain clean, wheel truing and new cables.",
+          "document_index": 2,
+          "document_title": "Service price list",
+          "start_char_index": 103,
+          "end_char_index": 190
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "\nrental_price_per_day: not stated"
+    }
+  ],
+  "search_result": [
+    {
+      "type": "text",
+      "text": "The frame warranty is void if the frame has been repainted, drilled or welded, if the bicycle has been used for racing or stunt riding, or if it has been in a crash.",
+      "citations": [
+        {
+          "type": "search_result_location",
+          "cited_text": "The frame warranty is void if the frame has been repainted, drilled or welded. It is also void if the bicycle has been used for racing or stunt riding, or if it has been in a crash.",
+          "source": "kb://warranty#3",
+          "title": "Warranty policy",
+          "search_result_index": 0,
+          "start_block_index": 0,
+          "end_block_index": 1
+        }
+      ]
+    }
+  ]
+}

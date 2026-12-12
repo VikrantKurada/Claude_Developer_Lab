@@ -1,0 +1,18 @@
+{
+  "what_this_is": "A snapshot of which Claude model ids reject a forced tool_choice ({\"type\": \"any\"} or {\"type\": \"tool\", \"name\": ...}) with a 400 invalid_request_error.",
+  "copied_on": "2026-12-11",
+  "copied_from": "Claude API reference, tool use: 'Tool Choice Options' and the Python 'Tool Choice' section",
+  "keep_it_current": "Model lists change with every release. Check the current tool use documentation and the Models API before relying on this file.",
+  "rejects_forced_tool_choice": [
+    "claude-fable-5-2",
+    "claude-mythos-5-2",
+    "claude-fable-5-1",
+    "claude-mythos-5-1",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "accepts_forced_tool_choice_examples": [
+    "claude-opus-5",
+    "claude-sonnet-5"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "about": "Per-model rules for thinking and effort on the Claude Messages API, used by lesson 1.3. A snapshot: rules change with every model release, so check the effort and thinking pages before relying on a row.",
+  "checked_on": "2026-12-11",
+  "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/effort (defaults, levels, per-model notes)",
+    "The per-model thinking table in the Claude API reference; confirm a row on the thinking pages of the documentation before relying on it"
+  ],
+  "field_guide": {
+    "thinking_when_omitted": "what happens when the request has no thinking field: 'adaptive' (the model thinks when it judges it useful) or 'off'",
+    "thinking_disabled": "what {\"type\": \"disabled\"} does: 'rejected' (HTTP 400), 'high_or_below' (accepted unless effort is xhigh or max) or 'accepted'",
+    "off_switch": "only where 'disabled' is rejected: what to do instead",
+    "between_tools": "only where it is documented: what {\"type\": \"between_tools\"} (answer without thinking first, no other field allowed) does; 'high_or_below' (HTTP 400 at xhigh or max)",
+    "budget_tokens": "what {\"type\": \"enabled\", \"budget_tokens\": N} does: 'rejected' (HTTP 400) or 'required' (the only way to turn thinking on)",
+    "effort_levels": "the values output_config.effort accepts; an empty list means the model has no effort parameter",
+    "default_effort": "the level that runs when effort is not sent",
+    "display_default": "what thinking.display is when it is not sent"
+  },
+  "models": {
+    "claude-fable-5-2": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "rejected",
+      "off_switch": "leave the thinking field out (thinking is always on) and lower the effort",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "high",
+      "display_default": "omitted"
+    },
+    "claude-opus-5-5": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "rejected",
+      "off_switch": "leave the thinking field out (thinking cannot be turned off) and lower the effort",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "medium",
+      "display_default": "omitted"
+    },
+    "claude-opus-5": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "high_or_below",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "high",
+      "display_default": "omitted"
+    },
+    "claude-sonnet-5-5": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "rejected",
+      "off_switch": "send {\"type\": \"between_tools\"} at effort high or below, or lower the effort",
+      "between_tools": "high_or_below",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "high",
+      "display_default": "omitted"
+    },
+    "claude-sonnet-5": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "accepted",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "high",
+      "display_default": "omitted"
+    },
+    "claude-haiku-5-5": {
+      "thinking_when_omitted": "adaptive",
+      "thinking_disabled": "high_or_below",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "medium",
+      "display_default": "omitted"
+    },
+    "claude-opus-4-8": {
+      "thinking_when_omitted": "off",
+      "thinking_disabled": "accepted",
+      "budget_tokens": "rejected",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "default_effort": "high",
+      "display_default": "omitted"
+    },
+    "claude-haiku-4-5": {
+      "thinking_when_omitted": "off",
+      "budget_tokens": "required",
+      "effort_levels": [],
+      "default_effort": null
+    }
+  }
+}

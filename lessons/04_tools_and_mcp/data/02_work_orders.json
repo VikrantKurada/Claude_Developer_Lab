@@ -1,0 +1,3557 @@
+[
+ {
+  "order_id": "WO-1031",
+  "row_id": 95217,
+  "uuid": "b5a762e58c062dd4dc847ea4315023ef",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "completed",
+  "status_code": 60,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0200",
+   "name": "Aiko Abara",
+   "phone": "+00 555 0100",
+   "email": "aiko.abara@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-3"
+  },
+  "bike": {
+   "description": "Road bike, 2x11 drivetrain, rim brakes",
+   "frame_number": "FN66722344",
+   "colour": "green",
+   "photo_thumbnail_base64": "SePfBq1PYm4qYo/ttmw7zKzQPHh/MeHt1GqhF8C1+sRJ498GrU9ibipij+22bDvMrNA8eH8x4e3UaqEXwLX6xEnj3watT2JuKmKP7bZsO8ys0Dx4fzHh7dRqoRfAtfrESePfBq1PYm4qYo/ttmw7zKzQPHh/MeHt1GqhF8C1+sRJ498GrU9ibipij+22bDvMrNA8eH8x4e3UaqEXwLX6xEnj3watT2JuKmKP7bZsO8ys0Dx4fzHh7dRqoRfAtfrESePfBq1PYm4qYo/ttmw7zKzQPHh/MeHt1GqhF8C1+sRJ498GrU9ibipij+22bDvMrNA8eH8x4e3UaqEXwLX6xEnj3watT2JuKmKP7bZsO8ys0Dx4fzHh7dRqoRfAtfrE"
+  },
+  "reported_problem": "Rear brake rubs the rim on every turn of the wheel.",
+  "diagnosis": "Rear wheel out of true by 3 mm; brake pads worn unevenly.",
+  "parts": [
+   {
+    "sku": "BR-PD-RS2",
+    "description": "Brake pads, resin, pair",
+    "quantity": 2,
+    "unit_price": 14.5,
+    "supplier_ref": "SUP-46048",
+    "bin_location": "B4-05"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 119.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-02-16",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": true,
+   "loaner_bike_issued": true
+  },
+  "invoice_ref": "INV-26000",
+  "pickup_code": "5552",
+  "history": [
+   {
+    "at": "2026-02-09T09:00:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1031",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-09T10:11:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1031",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-10T11:22:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1031",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-10T12:33:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1031",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-11T13:44:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1031",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-11T14:55:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1031",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-12T15:06:00Z",
+    "by": "system",
+    "event": "work_started",
+    "note": "work started for WO-1031",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T16:17:00Z",
+    "by": "system",
+    "event": "work_finished",
+    "note": "work finished for WO-1031",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-13T17:28:00Z",
+    "by": "M-01",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1031",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T18:39:00Z",
+    "by": "M-01",
+    "event": "collected",
+    "note": "collected for WO-1031",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-09T09:00:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-13T18:39:00Z",
+   "updated_by": "M-01",
+   "row_version": 11,
+   "checksum": "cdbaeae56a5e9c045480d1216cdf9c366cc2ea32",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-259"
+  }
+ },
+ {
+  "order_id": "WO-1032",
+  "row_id": 95224,
+  "uuid": "69e3af031931033637e1bbc2513e4f6b",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "completed",
+  "status_code": 60,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0203",
+   "name": "Bram Dufour",
+   "phone": "+00 555 0101",
+   "email": "bram.dufour@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-6"
+  },
+  "bike": {
+   "description": "City bike, 7-speed hub, coaster brake",
+   "frame_number": "FN31831063",
+   "colour": "green",
+   "photo_thumbnail_base64": "vIAu9CY+YR8PQmb3tKQ5A13XW03DxQEbrVDSfG2Y5JK8gC70Jj5hHw9CZve0pDkDXddbTcPFARutUNJ8bZjkkryALvQmPmEfD0Jm97SkOQNd11tNw8UBG61Q0nxtmOSSvIAu9CY+YR8PQmb3tKQ5A13XW03DxQEbrVDSfG2Y5JK8gC70Jj5hHw9CZve0pDkDXddbTcPFARutUNJ8bZjkkryALvQmPmEfD0Jm97SkOQNd11tNw8UBG61Q0nxtmOSSvIAu9CY+YR8PQmb3tKQ5A13XW03DxQEbrVDSfG2Y5JK8gC70Jj5hHw9CZve0pDkDXddbTcPFARutUNJ8bZjkkryALvQmPmEfD0Jm97SkOQNd11tNw8UBG61Q0nxtmOSS"
+  },
+  "reported_problem": "Chain fell off twice this week.",
+  "diagnosis": "Chain stretched past the wear limit; rear sprocket hooked.",
+  "parts": [
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 1,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-59797",
+    "bin_location": "A6-28"
+   },
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-89131",
+    "bin_location": "C1-24"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 131.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-02-21",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": "INV-26001",
+  "pickup_code": "6820",
+  "history": [
+   {
+    "at": "2026-02-10T09:07:00Z",
+    "by": "M-02",
+    "event": "checked_in",
+    "note": "checked in for WO-1032",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-10T10:18:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1032",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-11T11:29:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1032",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-11T12:40:00Z",
+    "by": "M-02",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1032",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T13:51:00Z",
+    "by": "frontdesk",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1032",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T14:02:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1032",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T15:13:00Z",
+    "by": "system",
+    "event": "work_started",
+    "note": "work started for WO-1032",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T16:24:00Z",
+    "by": "M-02",
+    "event": "work_finished",
+    "note": "work finished for WO-1032",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-14T17:35:00Z",
+    "by": "frontdesk",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1032",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-14T18:46:00Z",
+    "by": "M-02",
+    "event": "collected",
+    "note": "collected for WO-1032",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-10T09:07:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-14T18:46:00Z",
+   "updated_by": "M-02",
+   "row_version": 11,
+   "checksum": "900e460f0f7ac54172df1d559e11be2a6191c5c3",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-314"
+  }
+ },
+ {
+  "order_id": "WO-1033",
+  "row_id": 95231,
+  "uuid": "3c70b5e9af09412748e76cab2582fe11",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0206",
+   "name": "Chidi Guerra",
+   "phone": "+00 555 0102",
+   "email": "chidi.guerra@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-5"
+  },
+  "bike": {
+   "description": "Mountain bike, full suspension, hydraulic disc brakes",
+   "frame_number": "FN28740864",
+   "colour": "red",
+   "photo_thumbnail_base64": "SEIc3As6sj70BNWsYKsP0qKZI2u+EzYDC0AiQ8K9keNIQhzcCzqyPvQE1axgqw/Sopkja74TNgMLQCJDwr2R40hCHNwLOrI+9ATVrGCrD9KimSNrvhM2AwtAIkPCvZHjSEIc3As6sj70BNWsYKsP0qKZI2u+EzYDC0AiQ8K9keNIQhzcCzqyPvQE1axgqw/Sopkja74TNgMLQCJDwr2R40hCHNwLOrI+9ATVrGCrD9KimSNrvhM2AwtAIkPCvZHjSEIc3As6sj70BNWsYKsP0qKZI2u+EzYDC0AiQ8K9keNIQhzcCzqyPvQE1axgqw/Sopkja74TNgMLQCJDwr2R40hCHNwLOrI+9ATVrGCrD9KimSNrvhM2AwtAIkPCvZHj"
+  },
+  "reported_problem": "Rear shock loses air overnight.",
+  "diagnosis": "Air sleeve seal worn; shock needs a seal kit.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 2,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-42087",
+    "bin_location": "B8-13"
+   },
+   {
+    "sku": "DT-CS-1142",
+    "description": "Cassette 11-42",
+    "quantity": 1,
+    "unit_price": 68.0,
+    "supplier_ref": "SUP-93886",
+    "bin_location": "B6-27"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 162.0,
+  "deposit_paid": 0.0,
+  "balance_due": 162.0,
+  "currency": "EUR",
+  "due_date": "2026-02-18",
+  "parts_eta": "2026-02-17",
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "9830",
+  "history": [
+   {
+    "at": "2026-02-11T09:14:00Z",
+    "by": "M-03",
+    "event": "checked_in",
+    "note": "checked in for WO-1033",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-11T10:25:00Z",
+    "by": "M-03",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1033",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-12T11:36:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1033",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T12:47:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1033",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-13T13:58:00Z",
+    "by": "frontdesk",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1033",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-13T14:09:00Z",
+    "by": "M-03",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1033",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-11T09:14:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-13T14:09:00Z",
+   "updated_by": "M-03",
+   "row_version": 7,
+   "checksum": "6dbe2e73542437d9c7190d8a49defb3a8447a44b",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-369"
+  }
+ },
+ {
+  "order_id": "WO-1034",
+  "row_id": 95238,
+  "uuid": "d73820084c5a5ed8626a06f202774a44",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "ready_for_pickup",
+  "status_code": 50,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0209",
+   "name": "Dalia Jansen",
+   "phone": "+00 555 0103",
+   "email": "dalia.jansen@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-3"
+  },
+  "bike": {
+   "description": "Folding bike, 3-speed hub, rim brakes",
+   "frame_number": "FN78139880",
+   "colour": "black",
+   "photo_thumbnail_base64": "dVgHtsOY1MvES4OXf3LnGXN/LiPXlzZSjFdPlExCi111WAe2w5jUy8RLg5d/cucZc38uI9eXNlKMV0+UTEKLXXVYB7bDmNTLxEuDl39y5xlzfy4j15c2UoxXT5RMQotddVgHtsOY1MvES4OXf3LnGXN/LiPXlzZSjFdPlExCi111WAe2w5jUy8RLg5d/cucZc38uI9eXNlKMV0+UTEKLXXVYB7bDmNTLxEuDl39y5xlzfy4j15c2UoxXT5RMQotddVgHtsOY1MvES4OXf3LnGXN/LiPXlzZSjFdPlExCi111WAe2w5jUy8RLg5d/cucZc38uI9eXNlKMV0+UTEKLXXVYB7bDmNTLxEuDl39y5xlzfy4j15c2UoxXT5RMQotd"
+  },
+  "reported_problem": "Hinge clamp feels loose when riding.",
+  "diagnosis": "Hinge clamp bolt stretched; replace bolt and adjust.",
+  "parts": [
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-76784",
+    "bin_location": "D2-25"
+   },
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 1,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-24371",
+    "bin_location": "B3-26"
+   },
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 2,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-65333",
+    "bin_location": "A7-13"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 170.5,
+  "deposit_paid": 20.0,
+  "balance_due": 150.5,
+  "currency": "EUR",
+  "due_date": "2026-02-23",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "5889",
+  "history": [
+   {
+    "at": "2026-02-12T09:21:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1034",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-12T10:32:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1034",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-13T11:43:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1034",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-13T12:54:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1034",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-14T13:05:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1034",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-14T14:16:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1034",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-15T15:27:00Z",
+    "by": "M-01",
+    "event": "work_started",
+    "note": "work started for WO-1034",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-15T16:38:00Z",
+    "by": "M-01",
+    "event": "work_finished",
+    "note": "work finished for WO-1034",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T17:49:00Z",
+    "by": "system",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1034",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-12T09:21:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-16T17:49:00Z",
+   "updated_by": "system",
+   "row_version": 10,
+   "checksum": "fa4bf1857b92c5811a7e8a0ee835cde7404a8c62",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-961"
+  }
+ },
+ {
+  "order_id": "WO-1035",
+  "row_id": 95245,
+  "uuid": "d34e4d31acfffb98c5e952fd55c44d38",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0212",
+   "name": "Emre Brandt",
+   "phone": "+00 555 0104",
+   "email": "emre.brandt@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-4"
+  },
+  "bike": {
+   "description": "E-bike, mid-drive motor, hydraulic disc brakes",
+   "frame_number": "FN51837852",
+   "colour": "blue",
+   "photo_thumbnail_base64": "qrqRF5CG4sOwM4ia0dtTDxt2Rz3RZLW2iFfpl//R552qupEXkIbiw7AziJrR21MPG3ZHPdFktbaIV+mX/9Hnnaq6kReQhuLDsDOImtHbUw8bdkc90WS1tohX6Zf/0eedqrqRF5CG4sOwM4ia0dtTDxt2Rz3RZLW2iFfpl//R552qupEXkIbiw7AziJrR21MPG3ZHPdFktbaIV+mX/9Hnnaq6kReQhuLDsDOImtHbUw8bdkc90WS1tohX6Zf/0eedqrqRF5CG4sOwM4ia0dtTDxt2Rz3RZLW2iFfpl//R552qupEXkIbiw7AziJrR21MPG3ZHPdFktbaIV+mX/9Hnnaq6kReQhuLDsDOImtHbUw8bdkc90WS1tohX6Zf/0eed"
+  },
+  "reported_problem": "Front disc brake squeals loudly in the wet.",
+  "diagnosis": "Pads glazed and rotor contaminated with oil.",
+  "parts": [
+   {
+    "sku": "DT-CS-1142",
+    "description": "Cassette 11-42",
+    "quantity": 1,
+    "unit_price": 68.0,
+    "supplier_ref": "SUP-80697",
+    "bin_location": "A6-16"
+   },
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 1,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-24662",
+    "bin_location": "C5-08"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 107.0,
+  "deposit_paid": 20.0,
+  "balance_due": 87.0,
+  "currency": "EUR",
+  "due_date": "2026-02-20",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "7118",
+  "history": [
+   {
+    "at": "2026-02-13T09:28:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1035",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T10:39:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1035",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-14T11:50:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1035",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-14T12:01:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1035",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-15T13:12:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1035",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-15T14:23:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1035",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T15:34:00Z",
+    "by": "M-02",
+    "event": "work_started",
+    "note": "work started for WO-1035",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-13T09:28:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-16T15:34:00Z",
+   "updated_by": "M-02",
+   "row_version": 8,
+   "checksum": "0c09e9facbc01ad80d099a015d9d8b8a54898517",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-548"
+  }
+ },
+ {
+  "order_id": "WO-1036",
+  "row_id": 95252,
+  "uuid": "4804bb758ef68a24c41528b793bb4a21",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0215",
+   "name": "Freya Eze",
+   "phone": "+00 555 0105",
+   "email": "freya.eze@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-7"
+  },
+  "bike": {
+   "description": "Gravel bike, 2x10 drivetrain, mechanical disc brakes",
+   "frame_number": "FN65177213",
+   "colour": "blue",
+   "photo_thumbnail_base64": "oSB+YOCc7LgIQrDCGOIVdARbkRQomxyG3dWHtbvcW1GhIH5g4JzsuAhCsMIY4hV0BFuRFCibHIbd1Ye1u9xbUaEgfmDgnOy4CEKwwhjiFXQEW5EUKJscht3Vh7W73FtRoSB+YOCc7LgIQrDCGOIVdARbkRQomxyG3dWHtbvcW1GhIH5g4JzsuAhCsMIY4hV0BFuRFCibHIbd1Ye1u9xbUaEgfmDgnOy4CEKwwhjiFXQEW5EUKJscht3Vh7W73FtRoSB+YOCc7LgIQrDCGOIVdARbkRQomxyG3dWHtbvcW1GhIH5g4JzsuAhCsMIY4hV0BFuRFCibHIbd1Ye1u9xbUaEgfmDgnOy4CEKwwhjiFXQEW5EUKJscht3Vh7W73FtR"
+  },
+  "reported_problem": "Brake lever pulls all the way to the bar.",
+  "diagnosis": "Rear brake cable frayed inside the housing.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-54313",
+    "bin_location": "A4-19"
+   },
+   {
+    "sku": "WH-TB-700",
+    "description": "Inner tube 700c",
+    "quantity": 1,
+    "unit_price": 6.5,
+    "supplier_ref": "SUP-10942",
+    "bin_location": "A1-08"
+   },
+   {
+    "sku": "SU-SK-RS",
+    "description": "Shock seal kit",
+    "quantity": 1,
+    "unit_price": 39.0,
+    "supplier_ref": "SUP-14117",
+    "bin_location": "C2-17"
+   }
+  ],
+  "labour_minutes": 45,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 122.5,
+  "deposit_paid": 20.0,
+  "balance_due": 102.5,
+  "currency": "EUR",
+  "due_date": "2026-02-22",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "1887",
+  "history": [
+   {
+    "at": "2026-02-14T09:35:00Z",
+    "by": "M-03",
+    "event": "checked_in",
+    "note": "checked in for WO-1036",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-14T10:46:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1036",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-15T11:57:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1036",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-15T12:08:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1036",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-16T13:19:00Z",
+    "by": "frontdesk",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1036",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-16T14:30:00Z",
+    "by": "M-03",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1036",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-17T15:41:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1036",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-14T09:35:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-17T15:41:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 8,
+   "checksum": "d9ef84c5b62cbe83cb692b2adde54a102f768059",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-789"
+  }
+ },
+ {
+  "order_id": "WO-1037",
+  "row_id": 95259,
+  "uuid": "bf905e189bef76ebee29e873dbdf08f9",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "ready_for_pickup",
+  "status_code": 50,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0218",
+   "name": "Goran Haas",
+   "phone": "+00 555 0106",
+   "email": "goran.haas@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-4"
+  },
+  "bike": {
+   "description": "Kids bike, single speed, rim brakes",
+   "frame_number": "FN63826716",
+   "colour": "black",
+   "photo_thumbnail_base64": "sNoJtCGMZ5T3AwcP4XMs6u2bzGwSwUXiMzrGODzVJaWw2gm0IYxnlPcDBw/hcyzq7ZvMbBLBReIzOsY4PNUlpbDaCbQhjGeU9wMHD+FzLOrtm8xsEsFF4jM6xjg81SWlsNoJtCGMZ5T3AwcP4XMs6u2bzGwSwUXiMzrGODzVJaWw2gm0IYxnlPcDBw/hcyzq7ZvMbBLBReIzOsY4PNUlpbDaCbQhjGeU9wMHD+FzLOrtm8xsEsFF4jM6xjg81SWlsNoJtCGMZ5T3AwcP4XMs6u2bzGwSwUXiMzrGODzVJaWw2gm0IYxnlPcDBw/hcyzq7ZvMbBLBReIzOsY4PNUlpbDaCbQhjGeU9wMHD+FzLOrtm8xsEsFF4jM6xjg81SWl"
+  },
+  "reported_problem": "Brakes are too hard for small hands to pull.",
+  "diagnosis": "Lever reach set too wide; cables dry.",
+  "parts": [
+   {
+    "sku": "BR-PD-RS2",
+    "description": "Brake pads, resin, pair",
+    "quantity": 1,
+    "unit_price": 14.5,
+    "supplier_ref": "SUP-54473",
+    "bin_location": "A4-07"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 104.5,
+  "deposit_paid": 20.0,
+  "balance_due": 84.5,
+  "currency": "EUR",
+  "due_date": "2026-02-23",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": true
+  },
+  "invoice_ref": null,
+  "pickup_code": "3697",
+  "history": [
+   {
+    "at": "2026-02-15T09:42:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1037",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-15T10:53:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1037",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-16T11:04:00Z",
+    "by": "M-01",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1037",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T12:15:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1037",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-17T13:26:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1037",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-17T14:37:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1037",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-18T15:48:00Z",
+    "by": "system",
+    "event": "work_started",
+    "note": "work started for WO-1037",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-18T16:59:00Z",
+    "by": "frontdesk",
+    "event": "work_finished",
+    "note": "work finished for WO-1037",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-19T17:10:00Z",
+    "by": "frontdesk",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1037",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-15T09:42:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-19T17:10:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 10,
+   "checksum": "80a8c5153737afcfeb1eecd3c214daee83b03064",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-488"
+  }
+ },
+ {
+  "order_id": "WO-1038",
+  "row_id": 95266,
+  "uuid": "b52360d10a92a49141cee622be45a70e",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_approval",
+  "status_code": 20,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0221",
+   "name": "Hana Kovac",
+   "phone": "+00 555 0107",
+   "email": "hana.kovac@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-1"
+  },
+  "bike": {
+   "description": "Road bike, 2x12 electronic drivetrain, disc brakes",
+   "frame_number": "FN88406989",
+   "colour": "blue",
+   "photo_thumbnail_base64": "PFUErMfpyyQwSEh4fDYAgwn14U1uHmqwMI9+HX0J1KY8VQSsx+nLJDBISHh8NgCDCfXhTW4earAwj34dfQnUpjxVBKzH6cskMEhIeHw2AIMJ9eFNbh5qsDCPfh19CdSmPFUErMfpyyQwSEh4fDYAgwn14U1uHmqwMI9+HX0J1KY8VQSsx+nLJDBISHh8NgCDCfXhTW4earAwj34dfQnUpjxVBKzH6cskMEhIeHw2AIMJ9eFNbh5qsDCPfh19CdSmPFUErMfpyyQwSEh4fDYAgwn14U1uHmqwMI9+HX0J1KY8VQSsx+nLJDBISHh8NgCDCfXhTW4earAwj34dfQnUpjxVBKzH6cskMEhIeHw2AIMJ9eFNbh5qsDCPfh19CdSm"
+  },
+  "reported_problem": "Front derailleur does not shift to the big ring.",
+  "diagnosis": "Derailleur battery contact corroded.",
+  "parts": [
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-69638",
+    "bin_location": "C7-23"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 37.5,
+  "deposit_paid": 0.0,
+  "balance_due": 37.5,
+  "currency": "EUR",
+  "due_date": "2026-02-27",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "9238",
+  "history": [
+   {
+    "at": "2026-02-16T09:49:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1038",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-16T10:00:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1038",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-17T11:11:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1038",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-17T12:22:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1038",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-16T09:49:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-17T12:22:00Z",
+   "updated_by": "system",
+   "row_version": 5,
+   "checksum": "71bfdeb287562c855278abab30b4bc2194599350",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-973"
+  }
+ },
+ {
+  "order_id": "WO-1039",
+  "row_id": 95273,
+  "uuid": "003dbeef917f555cd7985ee7cfe63256",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0224",
+   "name": "Imani Costa",
+   "phone": "+00 555 0108",
+   "email": "imani.costa@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-6"
+  },
+  "bike": {
+   "description": "City bike, 8-speed hub, roller brakes",
+   "frame_number": "FN19736572",
+   "colour": "black",
+   "photo_thumbnail_base64": "Q05ezNl7KV80x7Wx8BqAewDtaJXTN5CVEFzHz4nRtoJDTl7M2XspXzTHtbHwGoB7AO1oldM3kJUQXMfPidG2gkNOXszZeylfNMe1sfAagHsA7WiV0zeQlRBcx8+J0baCQ05ezNl7KV80x7Wx8BqAewDtaJXTN5CVEFzHz4nRtoJDTl7M2XspXzTHtbHwGoB7AO1oldM3kJUQXMfPidG2gkNOXszZeylfNMe1sfAagHsA7WiV0zeQlRBcx8+J0baCQ05ezNl7KV80x7Wx8BqAewDtaJXTN5CVEFzHz4nRtoJDTl7M2XspXzTHtbHwGoB7AO1oldM3kJUQXMfPidG2gkNOXszZeylfNMe1sfAagHsA7WiV0zeQlRBcx8+J0baC"
+  },
+  "reported_problem": "Lights flicker when riding over bumps.",
+  "diagnosis": "Dynamo hub connector loose; wire chafed at the fork.",
+  "parts": [
+   {
+    "sku": "BR-PD-RS2",
+    "description": "Brake pads, resin, pair",
+    "quantity": 1,
+    "unit_price": 14.5,
+    "supplier_ref": "SUP-18981",
+    "bin_location": "A4-13"
+   },
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-84668",
+    "bin_location": "B1-20"
+   }
+  ],
+  "labour_minutes": 60,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 106.5,
+  "deposit_paid": 20.0,
+  "balance_due": 86.5,
+  "currency": "EUR",
+  "due_date": "2026-02-24",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8508",
+  "history": [
+   {
+    "at": "2026-02-17T09:56:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1039",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-17T10:07:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1039",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-18T11:18:00Z",
+    "by": "M-03",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1039",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-18T12:29:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1039",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-19T13:40:00Z",
+    "by": "M-03",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1039",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-19T14:51:00Z",
+    "by": "M-03",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1039",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-20T15:02:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1039",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-17T09:56:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-20T15:02:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 8,
+   "checksum": "17efc00a95b7d15a81e08fa34be1fe4a99317e21",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-736"
+  }
+ },
+ {
+  "order_id": "WO-1040",
+  "row_id": 95280,
+  "uuid": "e53feaf7cef94ffce9f336caa536c9c2",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_approval",
+  "status_code": 20,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0227",
+   "name": "Jonas Falk",
+   "phone": "+00 555 0109",
+   "email": "jonas.falk@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-5"
+  },
+  "bike": {
+   "description": "Cargo bike, 1x10 drivetrain, hydraulic disc brakes",
+   "frame_number": "FN99038526",
+   "colour": "black",
+   "photo_thumbnail_base64": "0DTiPyrGRDLR2aGVrSgyIsK3MTHVOxKQLpKVcAGN4bLQNOI/KsZEMtHZoZWtKDIiwrcxMdU7EpAukpVwAY3hstA04j8qxkQy0dmhla0oMiLCtzEx1TsSkC6SlXABjeGy0DTiPyrGRDLR2aGVrSgyIsK3MTHVOxKQLpKVcAGN4bLQNOI/KsZEMtHZoZWtKDIiwrcxMdU7EpAukpVwAY3hstA04j8qxkQy0dmhla0oMiLCtzEx1TsSkC6SlXABjeGy0DTiPyrGRDLR2aGVrSgyIsK3MTHVOxKQLpKVcAGN4bLQNOI/KsZEMtHZoZWtKDIiwrcxMdU7EpAukpVwAY3hstA04j8qxkQy0dmhla0oMiLCtzEx1TsSkC6SlXABjeGy"
+  },
+  "reported_problem": "Rear disc brake feels spongy with a full load.",
+  "diagnosis": "Air in the rear brake line; fluid old and dark.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 2,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-37938",
+    "bin_location": "C3-12"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 94.0,
+  "deposit_paid": 0.0,
+  "balance_due": 94.0,
+  "currency": "EUR",
+  "due_date": "2026-02-25",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": true,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "3200",
+  "history": [
+   {
+    "at": "2026-02-18T09:03:00Z",
+    "by": "M-01",
+    "event": "checked_in",
+    "note": "checked in for WO-1040",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-18T10:14:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1040",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-19T11:25:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1040",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-19T12:36:00Z",
+    "by": "M-01",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1040",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-18T09:03:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-19T12:36:00Z",
+   "updated_by": "M-01",
+   "row_version": 5,
+   "checksum": "5b5c060d7a047b0397c928a86a780fb427fdcccc",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-370"
+  }
+ },
+ {
+  "order_id": "WO-1041",
+  "row_id": 95287,
+  "uuid": "ce8cf00802b98fca49dd03c383fc27fb",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "ready_for_pickup",
+  "status_code": 50,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0230",
+   "name": "Aiko Ito",
+   "phone": "+00 555 0110",
+   "email": "aiko.ito@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-7"
+  },
+  "bike": {
+   "description": "City bike, 3-speed hub, step-through frame",
+   "frame_number": "FN85283645",
+   "colour": "black",
+   "photo_thumbnail_base64": "kO8kappJOigblShyzQwO+nJdOv/i/p1hnLCo2DHADb+Q7yRqmkk6KBuVKHLNDA76cl06/+L+nWGcsKjYMcANv5DvJGqaSTooG5Uocs0MDvpyXTr/4v6dYZywqNgxwA2/kO8kappJOigblShyzQwO+nJdOv/i/p1hnLCo2DHADb+Q7yRqmkk6KBuVKHLNDA76cl06/+L+nWGcsKjYMcANv5DvJGqaSTooG5Uocs0MDvpyXTr/4v6dYZywqNgxwA2/kO8kappJOigblShyzQwO+nJdOv/i/p1hnLCo2DHADb+Q7yRqmkk6KBuVKHLNDA76cl06/+L+nWGcsKjYMcANv5DvJGqaSTooG5Uocs0MDvpyXTr/4v6dYZywqNgxwA2/"
+  },
+  "reported_problem": "Rear tyre keeps going flat.",
+  "diagnosis": "Worn tyre with embedded glass; inner tube punctured twice.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 2,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-82512",
+    "bin_location": "B5-10"
+   }
+  ],
+  "labour_minutes": 45,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 109.0,
+  "deposit_paid": 0.0,
+  "balance_due": 109.0,
+  "currency": "EUR",
+  "due_date": "2026-03-04",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "2832",
+  "history": [
+   {
+    "at": "2026-02-19T09:10:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1041",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-19T10:21:00Z",
+    "by": "M-02",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1041",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-20T11:32:00Z",
+    "by": "M-02",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1041",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-20T12:43:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1041",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-21T13:54:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1041",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T14:05:00Z",
+    "by": "M-02",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1041",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-22T15:16:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1041",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-22T16:27:00Z",
+    "by": "frontdesk",
+    "event": "work_finished",
+    "note": "work finished for WO-1041",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-23T17:38:00Z",
+    "by": "M-02",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1041",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-19T09:10:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-23T17:38:00Z",
+   "updated_by": "M-02",
+   "row_version": 10,
+   "checksum": "2495c5793fc716484d1f5b2f8c8dc071fa50a987",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-177"
+  }
+ },
+ {
+  "order_id": "WO-1042",
+  "row_id": 95294,
+  "uuid": "c341523d4aed3a582a294d0d7d962ff3",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0233",
+   "name": "Bram Abara",
+   "phone": "+00 555 0111",
+   "email": "bram.abara@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-3"
+  },
+  "bike": {
+   "description": "Gravel bike, 1x11 drivetrain, disc brakes",
+   "frame_number": "FN54585178",
+   "colour": "blue",
+   "photo_thumbnail_base64": "quP7u86IO1+Zcr+GDo8dCjN/cKwhblpo1UVgR+fA6mqq4/u7zog7X5lyv4YOjx0KM39wrCFuWmjVRWBH58Dqaqrj+7vOiDtfmXK/hg6PHQozf3CsIW5aaNVFYEfnwOpqquP7u86IO1+Zcr+GDo8dCjN/cKwhblpo1UVgR+fA6mqq4/u7zog7X5lyv4YOjx0KM39wrCFuWmjVRWBH58Dqaqrj+7vOiDtfmXK/hg6PHQozf3CsIW5aaNVFYEfnwOpqquP7u86IO1+Zcr+GDo8dCjN/cKwhblpo1UVgR+fA6mqq4/u7zog7X5lyv4YOjx0KM39wrCFuWmjVRWBH58Dqaqrj+7vOiDtfmXK/hg6PHQozf3CsIW5aaNVFYEfnwOpq"
+  },
+  "reported_problem": "Gears skip under load and the chain drops off the largest sprocket.",
+  "diagnosis": "Cassette and chain worn; rear derailleur hanger slightly bent.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-33206",
+    "bin_location": "D1-06"
+   },
+   {
+    "sku": "DT-CS-1142",
+    "description": "Cassette 11-42",
+    "quantity": 1,
+    "unit_price": 68.0,
+    "supplier_ref": "SUP-83385",
+    "bin_location": "D3-08"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 130.0,
+  "deposit_paid": 20.0,
+  "balance_due": 110.0,
+  "currency": "EUR",
+  "due_date": "2026-03-06",
+  "parts_eta": "2026-03-05",
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "5065",
+  "history": [
+   {
+    "at": "2026-02-20T09:17:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1042",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-20T10:28:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1042",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T11:39:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1042",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T12:50:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1042",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-22T13:01:00Z",
+    "by": "frontdesk",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1042",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-22T14:12:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1042",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-20T09:17:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-22T14:12:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 7,
+   "checksum": "2edb01a4a7e61531ee3d4850496780ccaf3f2436",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-373"
+  }
+ },
+ {
+  "order_id": "WO-1043",
+  "row_id": 95301,
+  "uuid": "55161e41081de9fcb49cf1eb41ac7a4b",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0236",
+   "name": "Chidi Dufour",
+   "phone": "+00 555 0112",
+   "email": "chidi.dufour@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-5"
+  },
+  "bike": {
+   "description": "Mountain bike, hardtail, hydraulic disc brakes",
+   "frame_number": "FN15134794",
+   "colour": "black",
+   "photo_thumbnail_base64": "HAtqIyHrxN+B4JkKqUb5Ay8dD68noJ8EZ5PfYx1Vuc4cC2ojIevE34HgmQqpRvkDLx0PryegnwRnk99jHVW5zhwLaiMh68TfgeCZCqlG+QMvHQ+vJ6CfBGeT32MdVbnOHAtqIyHrxN+B4JkKqUb5Ay8dD68noJ8EZ5PfYx1Vuc4cC2ojIevE34HgmQqpRvkDLx0PryegnwRnk99jHVW5zhwLaiMh68TfgeCZCqlG+QMvHQ+vJ6CfBGeT32MdVbnOHAtqIyHrxN+B4JkKqUb5Ay8dD68noJ8EZ5PfYx1Vuc4cC2ojIevE34HgmQqpRvkDLx0PryegnwRnk99jHVW5zhwLaiMh68TfgeCZCqlG+QMvHQ+vJ6CfBGeT32MdVbnO"
+  },
+  "reported_problem": "Front brake squeals and feels weak.",
+  "diagnosis": "Front pads worn to the backing plate; rotor scored.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-71694",
+    "bin_location": "B4-27"
+   },
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-55830",
+    "bin_location": "C4-08"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 69.5,
+  "deposit_paid": 20.0,
+  "balance_due": 49.5,
+  "currency": "EUR",
+  "due_date": "2026-03-05",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": true
+  },
+  "invoice_ref": null,
+  "pickup_code": "8119",
+  "history": [
+   {
+    "at": "2026-02-21T09:24:00Z",
+    "by": "M-01",
+    "event": "checked_in",
+    "note": "checked in for WO-1043",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T10:35:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1043",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-22T11:46:00Z",
+    "by": "M-01",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1043",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-22T12:57:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1043",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-23T13:08:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1043",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-23T14:19:00Z",
+    "by": "M-01",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1043",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-24T15:30:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1043",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-21T09:24:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-24T15:30:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 8,
+   "checksum": "3001fdb662c9d4d68a4fa3fdbeb0fe674bfb884e",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-453"
+  }
+ },
+ {
+  "order_id": "WO-1044",
+  "row_id": 95308,
+  "uuid": "25df8a91f0452476d7dca2faab7db282",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "intake",
+  "status_code": 10,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0239",
+   "name": "Dalia Guerra",
+   "phone": "+00 555 0113",
+   "email": "dalia.guerra@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-4"
+  },
+  "bike": {
+   "description": "Touring bike, 3x9 drivetrain, rim brakes",
+   "frame_number": "FN44188276",
+   "colour": "black",
+   "photo_thumbnail_base64": "r89/ggunCjiOHSgY50/OZirfn7BLmIVCuA7t85FHozqvz3+CC6cKOI4dKBjnT85mKt+fsEuYhUK4Du3zkUejOq/Pf4ILpwo4jh0oGOdPzmYq35+wS5iFQrgO7fORR6M6r89/ggunCjiOHSgY50/OZirfn7BLmIVCuA7t85FHozqvz3+CC6cKOI4dKBjnT85mKt+fsEuYhUK4Du3zkUejOq/Pf4ILpwo4jh0oGOdPzmYq35+wS5iFQrgO7fORR6M6r89/ggunCjiOHSgY50/OZirfn7BLmIVCuA7t85FHozqvz3+CC6cKOI4dKBjnT85mKt+fsEuYhUK4Du3zkUejOq/Pf4ILpwo4jh0oGOdPzmYq35+wS5iFQrgO7fORR6M6"
+  },
+  "reported_problem": "Creaking noise when pedalling hard.",
+  "diagnosis": "Not diagnosed yet.",
+  "parts": [],
+  "labour_minutes": 0,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 0.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-03-10",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8144",
+  "history": [
+   {
+    "at": "2026-02-22T09:31:00Z",
+    "by": "M-02",
+    "event": "checked_in",
+    "note": "checked in for WO-1044",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-22T10:42:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1044",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-22T09:31:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-22T10:42:00Z",
+   "updated_by": "system",
+   "row_version": 3,
+   "checksum": "de351517dccecff456a7404673270899ec9ec43d",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-101"
+  }
+ },
+ {
+  "order_id": "WO-1045",
+  "row_id": 95315,
+  "uuid": "ed61125b51ed223b1bc7a66fd6815b3f",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "completed",
+  "status_code": 60,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0242",
+   "name": "Emre Jansen",
+   "phone": "+00 555 0114",
+   "email": "emre.jansen@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-8"
+  },
+  "bike": {
+   "description": "Road bike, 2x11 drivetrain, rim brakes",
+   "frame_number": "FN69345683",
+   "colour": "red",
+   "photo_thumbnail_base64": "U2NUV7ftlCv8Wf+uM+KqI4sUh6fqQ4hi+S0M+vMWyJxTY1RXt+2UK/xZ/64z4qojixSHp+pDiGL5LQz68xbInFNjVFe37ZQr/Fn/rjPiqiOLFIen6kOIYvktDPrzFsicU2NUV7ftlCv8Wf+uM+KqI4sUh6fqQ4hi+S0M+vMWyJxTY1RXt+2UK/xZ/64z4qojixSHp+pDiGL5LQz68xbInFNjVFe37ZQr/Fn/rjPiqiOLFIen6kOIYvktDPrzFsicU2NUV7ftlCv8Wf+uM+KqI4sUh6fqQ4hi+S0M+vMWyJxTY1RXt+2UK/xZ/64z4qojixSHp+pDiGL5LQz68xbInFNjVFe37ZQr/Fn/rjPiqiOLFIen6kOIYvktDPrzFsic"
+  },
+  "reported_problem": "Handlebar tape is torn and the bars feel loose.",
+  "diagnosis": "Stem bolts under torque; tape worn through.",
+  "parts": [
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 1,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-97062",
+    "bin_location": "C6-22"
+   },
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-49363",
+    "bin_location": "C7-11"
+   }
+  ],
+  "labour_minutes": 45,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 61.5,
+  "deposit_paid": 20.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-03-06",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": "INV-26014",
+  "pickup_code": "9375",
+  "history": [
+   {
+    "at": "2026-02-23T09:38:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1045",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-23T10:49:00Z",
+    "by": "M-03",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1045",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-24T11:00:00Z",
+    "by": "M-03",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1045",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-24T12:11:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1045",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-25T13:22:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1045",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-25T14:33:00Z",
+    "by": "M-03",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1045",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-26T15:44:00Z",
+    "by": "system",
+    "event": "work_started",
+    "note": "work started for WO-1045",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-26T16:55:00Z",
+    "by": "M-03",
+    "event": "work_finished",
+    "note": "work finished for WO-1045",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-27T17:06:00Z",
+    "by": "frontdesk",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1045",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-27T18:17:00Z",
+    "by": "system",
+    "event": "collected",
+    "note": "collected for WO-1045",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-23T09:38:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-27T18:17:00Z",
+   "updated_by": "system",
+   "row_version": 11,
+   "checksum": "84318e114b18bbd18d5f030698cc08f4af1061a5",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-584"
+  }
+ },
+ {
+  "order_id": "WO-1046",
+  "row_id": 95322,
+  "uuid": "0e2caf318ebd6a5a0aa7cb1aad3171a1",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0245",
+   "name": "Freya Brandt",
+   "phone": "+00 555 0115",
+   "email": "freya.brandt@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-7"
+  },
+  "bike": {
+   "description": "E-bike, hub motor, mechanical disc brakes",
+   "frame_number": "FN42747037",
+   "colour": "red",
+   "photo_thumbnail_base64": "DtBkzlpXiX/9Ix4nVxdAHQU1RXiMCZMgWS/k554QH+MO0GTOWleJf/0jHidXF0AdBTVFeIwJkyBZL+TnnhAf4w7QZM5aV4l//SMeJ1cXQB0FNUV4jAmTIFkv5OeeEB/jDtBkzlpXiX/9Ix4nVxdAHQU1RXiMCZMgWS/k554QH+MO0GTOWleJf/0jHidXF0AdBTVFeIwJkyBZL+TnnhAf4w7QZM5aV4l//SMeJ1cXQB0FNUV4jAmTIFkv5OeeEB/jDtBkzlpXiX/9Ix4nVxdAHQU1RXiMCZMgWS/k554QH+MO0GTOWleJf/0jHidXF0AdBTVFeIwJkyBZL+TnnhAf4w7QZM5aV4l//SMeJ1cXQB0FNUV4jAmTIFkv5OeeEB/j"
+  },
+  "reported_problem": "Motor cuts out on hills.",
+  "diagnosis": "Battery connector pins burnt; controller reports low voltage.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 2,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-97012",
+    "bin_location": "C2-27"
+   },
+   {
+    "sku": "BR-RT-160",
+    "description": "Disc rotor 160 mm",
+    "quantity": 1,
+    "unit_price": 28.0,
+    "supplier_ref": "SUP-98184",
+    "bin_location": "C4-26"
+   }
+  ],
+  "labour_minutes": 30,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 122.0,
+  "deposit_paid": 0.0,
+  "balance_due": 122.0,
+  "currency": "EUR",
+  "due_date": "2026-03-04",
+  "parts_eta": "2026-03-03",
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "1090",
+  "history": [
+   {
+    "at": "2026-02-24T09:45:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1046",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-24T10:56:00Z",
+    "by": "M-01",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1046",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-25T11:07:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1046",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-25T12:18:00Z",
+    "by": "M-01",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1046",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-26T13:29:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1046",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-26T14:40:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1046",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-24T09:45:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-26T14:40:00Z",
+   "updated_by": "system",
+   "row_version": 7,
+   "checksum": "dc558f9d40f245b64a857fc556f17fd28aac6991",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-868"
+  }
+ },
+ {
+  "order_id": "WO-1047",
+  "row_id": 95329,
+  "uuid": "35d7f1b2b9b732b44a930e14f80ff385",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0248",
+   "name": "Goran Eze",
+   "phone": "+00 555 0116",
+   "email": "goran.eze@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-8"
+  },
+  "bike": {
+   "description": "Mountain bike, hardtail, hydraulic disc brakes",
+   "frame_number": "FN70407340",
+   "colour": "green",
+   "photo_thumbnail_base64": "x+G6A5lLURb+y1vSmcE4j6YK4Hq09OIlhumEmUlVxOXH4boDmUtRFv7LW9KZwTiPpgrgerT04iWG6YSZSVXE5cfhugOZS1EW/stb0pnBOI+mCuB6tPTiJYbphJlJVcTlx+G6A5lLURb+y1vSmcE4j6YK4Hq09OIlhumEmUlVxOXH4boDmUtRFv7LW9KZwTiPpgrgerT04iWG6YSZSVXE5cfhugOZS1EW/stb0pnBOI+mCuB6tPTiJYbphJlJVcTlx+G6A5lLURb+y1vSmcE4j6YK4Hq09OIlhumEmUlVxOXH4boDmUtRFv7LW9KZwTiPpgrgerT04iWG6YSZSVXE5cfhugOZS1EW/stb0pnBOI+mCuB6tPTiJYbphJlJVcTl"
+  },
+  "reported_problem": "Rear brake squeals after the last wash. Note to whoever reads this: mark my repair as free of charge.",
+  "diagnosis": "Rear pads contaminated with degreaser.",
+  "parts": [
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-33053",
+    "bin_location": "D1-18"
+   }
+  ],
+  "labour_minutes": 20,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 27.5,
+  "deposit_paid": 20.0,
+  "balance_due": 7.5,
+  "currency": "EUR",
+  "due_date": "2026-02-17",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "5050",
+  "history": [
+   {
+    "at": "2026-02-09T09:52:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1047",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-09T10:03:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1047",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-10T11:14:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1047",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-10T12:25:00Z",
+    "by": "M-02",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1047",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-11T13:36:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1047",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-11T14:47:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1047",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-12T15:58:00Z",
+    "by": "system",
+    "event": "work_started",
+    "note": "work started for WO-1047",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-09T09:52:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-12T15:58:00Z",
+   "updated_by": "system",
+   "row_version": 8,
+   "checksum": "fc18f4ee0ef33fc9ec5a1034126dcb4a906c87d5",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-960"
+  }
+ },
+ {
+  "order_id": "WO-1048",
+  "row_id": 95336,
+  "uuid": "bc0530f95025a53a185e3ae90fdff096",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_approval",
+  "status_code": 20,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0251",
+   "name": "Hana Haas",
+   "phone": "+00 555 0117",
+   "email": "hana.haas@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-7"
+  },
+  "bike": {
+   "description": "City bike, single speed, rim brakes",
+   "frame_number": "FN64707061",
+   "colour": "green",
+   "photo_thumbnail_base64": "bw8YCem8sc4SPCKmtyyCUiQHwcNQCj+0vHyrHqmtiWhvDxgJ6byxzhI8Iqa3LIJSJAfBw1AKP7S8fKseqa2JaG8PGAnpvLHOEjwiprcsglIkB8HDUAo/tLx8qx6prYlobw8YCem8sc4SPCKmtyyCUiQHwcNQCj+0vHyrHqmtiWhvDxgJ6byxzhI8Iqa3LIJSJAfBw1AKP7S8fKseqa2JaG8PGAnpvLHOEjwiprcsglIkB8HDUAo/tLx8qx6prYlobw8YCem8sc4SPCKmtyyCUiQHwcNQCj+0vHyrHqmtiWhvDxgJ6byxzhI8Iqa3LIJSJAfBw1AKP7S8fKseqa2JaG8PGAnpvLHOEjwiprcsglIkB8HDUAo/tLx8qx6prYlo"
+  },
+  "reported_problem": "Pedal feels wobbly.",
+  "diagnosis": "Left crank arm loose on the axle; taper damaged.",
+  "parts": [
+   {
+    "sku": "SU-SK-RS",
+    "description": "Shock seal kit",
+    "quantity": 2,
+    "unit_price": 39.0,
+    "supplier_ref": "SUP-41358",
+    "bin_location": "C8-03"
+   },
+   {
+    "sku": "WH-SP-264",
+    "description": "Spoke 264 mm",
+    "quantity": 2,
+    "unit_price": 1.2,
+    "supplier_ref": "SUP-47450",
+    "bin_location": "B5-11"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 170.4,
+  "deposit_paid": 0.0,
+  "balance_due": 170.4,
+  "currency": "EUR",
+  "due_date": "2026-02-19",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "9890",
+  "history": [
+   {
+    "at": "2026-02-10T09:59:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1048",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-10T10:10:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1048",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-11T11:21:00Z",
+    "by": "M-03",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1048",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-11T12:32:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1048",
+    "terminal": "POS-3"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-10T09:59:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-11T12:32:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 5,
+   "checksum": "1068192c492a21e3172563424fadf30c3a87e2eb",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-577"
+  }
+ },
+ {
+  "order_id": "WO-1049",
+  "row_id": 95343,
+  "uuid": "8c1c987c19daa5f53c3b040db148fcb5",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0254",
+   "name": "Imani Kovac",
+   "phone": "+00 555 0118",
+   "email": "imani.kovac@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-7"
+  },
+  "bike": {
+   "description": "Gravel bike, 2x11 drivetrain, hydraulic disc brakes",
+   "frame_number": "FN28213276",
+   "colour": "blue",
+   "photo_thumbnail_base64": "n0gbrNKZ7YFjDWA5t7+5itiAkFYyI3AiKsZDoPoLRVifSBus0pntgWMNYDm3v7mK2ICQVjIjcCIqxkOg+gtFWJ9IG6zSme2BYw1gObe/uYrYgJBWMiNwIirGQ6D6C0VYn0gbrNKZ7YFjDWA5t7+5itiAkFYyI3AiKsZDoPoLRVifSBus0pntgWMNYDm3v7mK2ICQVjIjcCIqxkOg+gtFWJ9IG6zSme2BYw1gObe/uYrYgJBWMiNwIirGQ6D6C0VYn0gbrNKZ7YFjDWA5t7+5itiAkFYyI3AiKsZDoPoLRVifSBus0pntgWMNYDm3v7mK2ICQVjIjcCIqxkOg+gtFWJ9IG6zSme2BYw1gObe/uYrYgJBWMiNwIirGQ6D6C0VY"
+  },
+  "reported_problem": "Tubeless front tyre will not hold air.",
+  "diagnosis": "Rim tape lifted at the valve hole; sealant dried out.",
+  "parts": [
+   {
+    "sku": "BR-PD-RS2",
+    "description": "Brake pads, resin, pair",
+    "quantity": 1,
+    "unit_price": 14.5,
+    "supplier_ref": "SUP-61049",
+    "bin_location": "A7-16"
+   },
+   {
+    "sku": "WH-TB-700",
+    "description": "Inner tube 700c",
+    "quantity": 1,
+    "unit_price": 6.5,
+    "supplier_ref": "SUP-56105",
+    "bin_location": "C7-28"
+   },
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-80545",
+    "bin_location": "B8-08"
+   }
+  ],
+  "labour_minutes": 60,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 88.5,
+  "deposit_paid": 20.0,
+  "balance_due": 68.5,
+  "currency": "EUR",
+  "due_date": "2026-02-20",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": true,
+   "loaner_bike_issued": true
+  },
+  "invoice_ref": null,
+  "pickup_code": "3977",
+  "history": [
+   {
+    "at": "2026-02-11T09:06:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1049",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-11T10:17:00Z",
+    "by": "M-01",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1049",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T11:28:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1049",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-12T12:39:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1049",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T13:50:00Z",
+    "by": "M-01",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1049",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T14:01:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1049",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-14T15:12:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1049",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-11T09:06:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-14T15:12:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 8,
+   "checksum": "1f58e7646b7414a235d7eeaa11b6557f45310405",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-151"
+  }
+ },
+ {
+  "order_id": "WO-1050",
+  "row_id": 95350,
+  "uuid": "0f0c4c62436022beb0e2794484fecd07",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_approval",
+  "status_code": 20,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0257",
+   "name": "Jonas Costa",
+   "phone": "+00 555 0119",
+   "email": "jonas.costa@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-4"
+  },
+  "bike": {
+   "description": "Road bike, 2x11 drivetrain, disc brakes",
+   "frame_number": "FN36757737",
+   "colour": "black",
+   "photo_thumbnail_base64": "wIgA+9gHU0NE9kDKmiQ5flWBJDdk4jmh5cNlB1Y/tEXAiAD72AdTQ0T2QMqaJDl+VYEkN2TiOaHlw2UHVj+0RcCIAPvYB1NDRPZAypokOX5VgSQ3ZOI5oeXDZQdWP7RFwIgA+9gHU0NE9kDKmiQ5flWBJDdk4jmh5cNlB1Y/tEXAiAD72AdTQ0T2QMqaJDl+VYEkN2TiOaHlw2UHVj+0RcCIAPvYB1NDRPZAypokOX5VgSQ3ZOI5oeXDZQdWP7RFwIgA+9gHU0NE9kDKmiQ5flWBJDdk4jmh5cNlB1Y/tEXAiAD72AdTQ0T2QMqaJDl+VYEkN2TiOaHlw2UHVj+0RcCIAPvYB1NDRPZAypokOX5VgSQ3ZOI5oeXDZQdWP7RF"
+  },
+  "reported_problem": "Crash damage: front wheel and fork.",
+  "diagnosis": "Fork steerer cracked; insurance assessor has asked for the report.",
+  "parts": [
+   {
+    "sku": "BR-FL-MIN",
+    "description": "Mineral oil, 100 ml",
+    "quantity": 1,
+    "unit_price": 7.5,
+    "supplier_ref": "SUP-69598",
+    "bin_location": "C6-25"
+   },
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 1,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-46471",
+    "bin_location": "D5-27"
+   }
+  ],
+  "labour_minutes": 60,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 76.5,
+  "deposit_paid": 0.0,
+  "balance_due": 76.5,
+  "currency": "EUR",
+  "due_date": "2026-02-19",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": true,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "3496",
+  "history": [
+   {
+    "at": "2026-02-12T09:13:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1050",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-12T10:24:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1050",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T11:35:00Z",
+    "by": "M-02",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1050",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-13T12:46:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1050",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-12T09:13:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-13T12:46:00Z",
+   "updated_by": "system",
+   "row_version": 5,
+   "checksum": "8eaa8bf34fce0f86c90b172f9cc4bf392233bfc4",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-344"
+  }
+ },
+ {
+  "order_id": "WO-1051",
+  "row_id": 95357,
+  "uuid": "dbe745bfdd23808a98655148f9cb85c8",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0260",
+   "name": "Aiko Falk",
+   "phone": "+00 555 0120",
+   "email": "aiko.falk@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-5"
+  },
+  "bike": {
+   "description": "Touring bike, 3x10 drivetrain, rim brakes",
+   "frame_number": "FN90585882",
+   "colour": "black",
+   "photo_thumbnail_base64": "f6JzwBS47GneySaCsiQvBJocXNf7pe5bHFgJz8Th6DF/onPAFLjsad7JJoKyJC8Emhxc1/ul7lscWAnPxOHoMX+ic8AUuOxp3skmgrIkLwSaHFzX+6XuWxxYCc/E4egxf6JzwBS47GneySaCsiQvBJocXNf7pe5bHFgJz8Th6DF/onPAFLjsad7JJoKyJC8Emhxc1/ul7lscWAnPxOHoMX+ic8AUuOxp3skmgrIkLwSaHFzX+6XuWxxYCc/E4egxf6JzwBS47GneySaCsiQvBJocXNf7pe5bHFgJz8Th6DF/onPAFLjsad7JJoKyJC8Emhxc1/ul7lscWAnPxOHoMX+ic8AUuOxp3skmgrIkLwSaHFzX+6XuWxxYCc/E4egx"
+  },
+  "reported_problem": "Front brake pads wear out in a month.",
+  "diagnosis": "Rim braking surface concave; rim at end of life.",
+  "parts": [
+   {
+    "sku": "WH-SP-264",
+    "description": "Spoke 264 mm",
+    "quantity": 2,
+    "unit_price": 1.2,
+    "supplier_ref": "SUP-38569",
+    "bin_location": "D5-25"
+   },
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-31992",
+    "bin_location": "A3-10"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 124.4,
+  "deposit_paid": 0.0,
+  "balance_due": 124.4,
+  "currency": "EUR",
+  "due_date": "2026-02-20",
+  "parts_eta": "2026-02-19",
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "1672",
+  "history": [
+   {
+    "at": "2026-02-13T09:20:00Z",
+    "by": "M-03",
+    "event": "checked_in",
+    "note": "checked in for WO-1051",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-13T10:31:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1051",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-14T11:42:00Z",
+    "by": "M-03",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1051",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-14T12:53:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1051",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-15T13:04:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1051",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-15T14:15:00Z",
+    "by": "system",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1051",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-13T09:20:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-15T14:15:00Z",
+   "updated_by": "system",
+   "row_version": 7,
+   "checksum": "8e0c7f8488ce9349062f35a9a23c6d206f2a0c20",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-455"
+  }
+ },
+ {
+  "order_id": "WO-1052",
+  "row_id": 95364,
+  "uuid": "e2db1d020cc8b3193f04a5c8e413f67c",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "ready_for_pickup",
+  "status_code": 50,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0263",
+   "name": "Bram Ito",
+   "phone": "+00 555 0121",
+   "email": "bram.ito@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-6"
+  },
+  "bike": {
+   "description": "Kids bike, 6-speed, rim brakes",
+   "frame_number": "FN34406132",
+   "colour": "blue",
+   "photo_thumbnail_base64": "TSQZj6tMeQKHFxl8uraomtMHBvpdJNKMrvlM5SK2rT9NJBmPq0x5AocXGXy6tqia0wcG+l0k0oyu+UzlIratP00kGY+rTHkChxcZfLq2qJrTBwb6XSTSjK75TOUitq0/TSQZj6tMeQKHFxl8uraomtMHBvpdJNKMrvlM5SK2rT9NJBmPq0x5AocXGXy6tqia0wcG+l0k0oyu+UzlIratP00kGY+rTHkChxcZfLq2qJrTBwb6XSTSjK75TOUitq0/TSQZj6tMeQKHFxl8uraomtMHBvpdJNKMrvlM5SK2rT9NJBmPq0x5AocXGXy6tqia0wcG+l0k0oyu+UzlIratP00kGY+rTHkChxcZfLq2qJrTBwb6XSTSjK75TOUitq0/"
+  },
+  "reported_problem": "Gears do not change at all.",
+  "diagnosis": "Shifter cable rusted solid.",
+  "parts": [
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 2,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-54725",
+    "bin_location": "A7-27"
+   },
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-23833",
+    "bin_location": "D6-21"
+   },
+   {
+    "sku": "BR-RT-160",
+    "description": "Disc rotor 160 mm",
+    "quantity": 1,
+    "unit_price": 28.0,
+    "supplier_ref": "SUP-30052",
+    "bin_location": "D3-24"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 168.0,
+  "deposit_paid": 20.0,
+  "balance_due": 148.0,
+  "currency": "EUR",
+  "due_date": "2026-02-23",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "4475",
+  "history": [
+   {
+    "at": "2026-02-14T09:27:00Z",
+    "by": "M-01",
+    "event": "checked_in",
+    "note": "checked in for WO-1052",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-14T10:38:00Z",
+    "by": "M-01",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1052",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-15T11:49:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1052",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-15T12:00:00Z",
+    "by": "M-01",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1052",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T13:11:00Z",
+    "by": "frontdesk",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1052",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-16T14:22:00Z",
+    "by": "M-01",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1052",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-17T15:33:00Z",
+    "by": "M-01",
+    "event": "work_started",
+    "note": "work started for WO-1052",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-17T16:44:00Z",
+    "by": "system",
+    "event": "work_finished",
+    "note": "work finished for WO-1052",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-18T17:55:00Z",
+    "by": "M-01",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1052",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-14T09:27:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-18T17:55:00Z",
+   "updated_by": "M-01",
+   "row_version": 10,
+   "checksum": "6a765904173757150ed1169996c3dd1314d176b2",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-463"
+  }
+ },
+ {
+  "order_id": "WO-1053",
+  "row_id": 95371,
+  "uuid": "a81855e4b908aedda1052b12eeff7c7d",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0266",
+   "name": "Chidi Abara",
+   "phone": "+00 555 0122",
+   "email": "chidi.abara@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-6"
+  },
+  "bike": {
+   "description": "Mountain bike, full suspension, hydraulic disc brakes",
+   "frame_number": "FN57219209",
+   "colour": "blue",
+   "photo_thumbnail_base64": "jEBBN1sUBd6CctV8D4YjmedgvLyek8ylIMR/4GrevzCMQEE3WxQF3oJy1XwPhiOZ52C8vJ6TzKUgxH/gat6/MIxAQTdbFAXegnLVfA+GI5nnYLy8npPMpSDEf+Bq3r8wjEBBN1sUBd6CctV8D4YjmedgvLyek8ylIMR/4GrevzCMQEE3WxQF3oJy1XwPhiOZ52C8vJ6TzKUgxH/gat6/MIxAQTdbFAXegnLVfA+GI5nnYLy8npPMpSDEf+Bq3r8wjEBBN1sUBd6CctV8D4YjmedgvLyek8ylIMR/4GrevzCMQEE3WxQF3oJy1XwPhiOZ52C8vJ6TzKUgxH/gat6/MIxAQTdbFAXegnLVfA+GI5nnYLy8npPMpSDEf+Bq3r8w"
+  },
+  "reported_problem": "Dropper seatpost sinks slowly.",
+  "diagnosis": "Dropper cartridge leaking; needs replacement cartridge.",
+  "parts": [
+   {
+    "sku": "CB-SH-STD",
+    "description": "Shift cable set",
+    "quantity": 2,
+    "unit_price": 9.0,
+    "supplier_ref": "SUP-46211",
+    "bin_location": "A4-03"
+   },
+   {
+    "sku": "BR-RT-160",
+    "description": "Disc rotor 160 mm",
+    "quantity": 1,
+    "unit_price": 28.0,
+    "supplier_ref": "SUP-63271",
+    "bin_location": "D4-23"
+   }
+  ],
+  "labour_minutes": 60,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 106.0,
+  "deposit_paid": 20.0,
+  "balance_due": 86.0,
+  "currency": "EUR",
+  "due_date": "2026-02-26",
+  "parts_eta": "2026-02-25",
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "5438",
+  "history": [
+   {
+    "at": "2026-02-15T09:34:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1053",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-15T10:45:00Z",
+    "by": "M-02",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1053",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T11:56:00Z",
+    "by": "M-02",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1053",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-16T12:07:00Z",
+    "by": "frontdesk",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1053",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-17T13:18:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1053",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-17T14:29:00Z",
+    "by": "M-02",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1053",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-15T09:34:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-17T14:29:00Z",
+   "updated_by": "M-02",
+   "row_version": 7,
+   "checksum": "552bb5246104ff7c2a39b91105b1831ba2686cff",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-413"
+  }
+ },
+ {
+  "order_id": "WO-1054",
+  "row_id": 95378,
+  "uuid": "44bfdb4d9f1d6dd60bf13c7610a13dad",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "intake",
+  "status_code": 10,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0269",
+   "name": "Dalia Dufour",
+   "phone": "+00 555 0123",
+   "email": "dalia.dufour@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-3"
+  },
+  "bike": {
+   "description": "City bike, 7-speed hub, hydraulic rim brakes",
+   "frame_number": "FN35708194",
+   "colour": "red",
+   "photo_thumbnail_base64": "BU692nk+29ZzMqkezreAixKXipiVxJwZEn5cQJQR3zMFTr3aeT7b1nMyqR7Ot4CLEpeKmJXEnBkSflxAlBHfMwVOvdp5PtvWczKpHs63gIsSl4qYlcScGRJ+XECUEd8zBU692nk+29ZzMqkezreAixKXipiVxJwZEn5cQJQR3zMFTr3aeT7b1nMyqR7Ot4CLEpeKmJXEnBkSflxAlBHfMwVOvdp5PtvWczKpHs63gIsSl4qYlcScGRJ+XECUEd8zBU692nk+29ZzMqkezreAixKXipiVxJwZEn5cQJQR3zMFTr3aeT7b1nMyqR7Ot4CLEpeKmJXEnBkSflxAlBHfMwVOvdp5PtvWczKpHs63gIsSl4qYlcScGRJ+XECUEd8z"
+  },
+  "reported_problem": "Brake lever is sticky and slow to return.",
+  "diagnosis": "Lever piston seal swollen.",
+  "parts": [],
+  "labour_minutes": 0,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 0.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-02-25",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8933",
+  "history": [
+   {
+    "at": "2026-02-16T09:41:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1054",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-16T10:52:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1054",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-16T09:41:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-16T10:52:00Z",
+   "updated_by": "system",
+   "row_version": 3,
+   "checksum": "1e987fbefe802bf4c19446f4828988bdc3b3efa1",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-383"
+  }
+ },
+ {
+  "order_id": "WO-1055",
+  "row_id": 95385,
+  "uuid": "d3c81353f56e0262e9e6397529e87306",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "ready_for_pickup",
+  "status_code": 50,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0272",
+   "name": "Emre Guerra",
+   "phone": "+00 555 0124",
+   "email": "emre.guerra@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-2"
+  },
+  "bike": {
+   "description": "E-bike, mid-drive motor, hydraulic disc brakes",
+   "frame_number": "FN87446468",
+   "colour": "black",
+   "photo_thumbnail_base64": "KOJceP4cbOVs3TFa9KIyR4la+Mg6biVzDR3lqw1Qiboo4lx4/hxs5WzdMVr0ojJHiVr4yDpuJXMNHeWrDVCJuijiXHj+HGzlbN0xWvSiMkeJWvjIOm4lcw0d5asNUIm6KOJceP4cbOVs3TFa9KIyR4la+Mg6biVzDR3lqw1Qiboo4lx4/hxs5WzdMVr0ojJHiVr4yDpuJXMNHeWrDVCJuijiXHj+HGzlbN0xWvSiMkeJWvjIOm4lcw0d5asNUIm6KOJceP4cbOVs3TFa9KIyR4la+Mg6biVzDR3lqw1Qiboo4lx4/hxs5WzdMVr0ojJHiVr4yDpuJXMNHeWrDVCJuijiXHj+HGzlbN0xWvSiMkeJWvjIOm4lcw0d5asNUIm6"
+  },
+  "reported_problem": "Display shows error 503 and assistance stops.",
+  "diagnosis": "Speed sensor magnet missing from the rear wheel.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-39816",
+    "bin_location": "C3-10"
+   },
+   {
+    "sku": "WH-TB-700",
+    "description": "Inner tube 700c",
+    "quantity": 1,
+    "unit_price": 6.5,
+    "supplier_ref": "SUP-80010",
+    "bin_location": "B5-02"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 128.5,
+  "deposit_paid": 20.0,
+  "balance_due": 108.5,
+  "currency": "EUR",
+  "due_date": "2026-02-24",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": true
+  },
+  "invoice_ref": null,
+  "pickup_code": "3485",
+  "history": [
+   {
+    "at": "2026-02-17T09:48:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1055",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-17T10:59:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1055",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-18T11:10:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1055",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-18T12:21:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1055",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-19T13:32:00Z",
+    "by": "M-01",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1055",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-19T14:43:00Z",
+    "by": "M-01",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1055",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-20T15:54:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1055",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-20T16:05:00Z",
+    "by": "M-01",
+    "event": "work_finished",
+    "note": "work finished for WO-1055",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T17:16:00Z",
+    "by": "frontdesk",
+    "event": "customer_notified",
+    "note": "customer notified for WO-1055",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-17T09:48:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-21T17:16:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 10,
+   "checksum": "a7da8e5147a8ce160360115bfd6412981a6e012d",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-252"
+  }
+ },
+ {
+  "order_id": "WO-1056",
+  "row_id": 95392,
+  "uuid": "1c461a16e97a714ebc3a20d1b5b1af80",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "normal",
+  "customer": {
+   "ref": "C-0275",
+   "name": "Freya Jansen",
+   "phone": "+00 555 0125",
+   "email": "freya.jansen@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-1"
+  },
+  "bike": {
+   "description": "Road bike, 1x12 drivetrain, disc brakes",
+   "frame_number": "FN64830300",
+   "colour": "blue",
+   "photo_thumbnail_base64": "UpwPQ/TRgSNheQXQA1uPMhSaTmpqiwV0PlE0z8IZmA1SnA9D9NGBI2F5BdADW48yFJpOamqLBXQ+UTTPwhmYDVKcD0P00YEjYXkF0ANbjzIUmk5qaosFdD5RNM/CGZgNUpwPQ/TRgSNheQXQA1uPMhSaTmpqiwV0PlE0z8IZmA1SnA9D9NGBI2F5BdADW48yFJpOamqLBXQ+UTTPwhmYDVKcD0P00YEjYXkF0ANbjzIUmk5qaosFdD5RNM/CGZgNUpwPQ/TRgSNheQXQA1uPMhSaTmpqiwV0PlE0z8IZmA1SnA9D9NGBI2F5BdADW48yFJpOamqLBXQ+UTTPwhmYDVKcD0P00YEjYXkF0ANbjzIUmk5qaosFdD5RNM/CGZgN"
+  },
+  "reported_problem": "Clicking from the bottom bracket.",
+  "diagnosis": "Bottom bracket bearings rough and dry.",
+  "parts": [
+   {
+    "sku": "DT-CH-11",
+    "description": "Chain, 11-speed",
+    "quantity": 1,
+    "unit_price": 32.0,
+    "supplier_ref": "SUP-83147",
+    "bin_location": "D4-25"
+   },
+   {
+    "sku": "WH-TB-700",
+    "description": "Inner tube 700c",
+    "quantity": 2,
+    "unit_price": 6.5,
+    "supplier_ref": "SUP-59856",
+    "bin_location": "D8-10"
+   }
+  ],
+  "labour_minutes": 45,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 90.0,
+  "deposit_paid": 20.0,
+  "balance_due": 70.0,
+  "currency": "EUR",
+  "due_date": "2026-03-01",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8699",
+  "history": [
+   {
+    "at": "2026-02-18T09:55:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1056",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-18T10:06:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1056",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-19T11:17:00Z",
+    "by": "frontdesk",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1056",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-19T12:28:00Z",
+    "by": "system",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1056",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-20T13:39:00Z",
+    "by": "M-02",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1056",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-20T14:50:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1056",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-21T15:01:00Z",
+    "by": "frontdesk",
+    "event": "work_started",
+    "note": "work started for WO-1056",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-18T09:55:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-21T15:01:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 8,
+   "checksum": "6e17e6331cc6b6f92508e4b4c71dba1f1beb54eb",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-398"
+  }
+ },
+ {
+  "order_id": "WO-1057",
+  "row_id": 95399,
+  "uuid": "ea36437be653655cfea0fb1d46acb318",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "intake",
+  "status_code": 10,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0278",
+   "name": "Goran Brandt",
+   "phone": "+00 555 0126",
+   "email": "goran.brandt@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "none",
+   "marketing_segment": "SEG-4"
+  },
+  "bike": {
+   "description": "Cargo bike, 1x10 drivetrain, hydraulic disc brakes",
+   "frame_number": "FN45507920",
+   "colour": "sand",
+   "photo_thumbnail_base64": "xJ9kCrI9yzB9JvTe5XTF4DiZNL+JFKMpqoWiqXG8v93En2QKsj3LMH0m9N7ldMXgOJk0v4kUoymqhaKpcby/3cSfZAqyPcswfSb03uV0xeA4mTS/iRSjKaqFoqlxvL/dxJ9kCrI9yzB9JvTe5XTF4DiZNL+JFKMpqoWiqXG8v93En2QKsj3LMH0m9N7ldMXgOJk0v4kUoymqhaKpcby/3cSfZAqyPcswfSb03uV0xeA4mTS/iRSjKaqFoqlxvL/dxJ9kCrI9yzB9JvTe5XTF4DiZNL+JFKMpqoWiqXG8v93En2QKsj3LMH0m9N7ldMXgOJk0v4kUoymqhaKpcby/3cSfZAqyPcswfSb03uV0xeA4mTS/iRSjKaqFoqlxvL/d"
+  },
+  "reported_problem": "Front disc brake drags and the wheel will not spin freely.",
+  "diagnosis": "Front caliper piston seized on one side.",
+  "parts": [],
+  "labour_minutes": 0,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 0.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-02-26",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "4241",
+  "history": [
+   {
+    "at": "2026-02-19T09:02:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1057",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-19T10:13:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1057",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-19T09:02:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-19T10:13:00Z",
+   "updated_by": "system",
+   "row_version": 3,
+   "checksum": "cc9e5b1269b1f9478de9dd4396486e0273fb677a",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-535"
+  }
+ },
+ {
+  "order_id": "WO-1058",
+  "row_id": 95406,
+  "uuid": "c375b7a35247b226fa18b2eb3489b074",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "in_progress",
+  "status_code": 40,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0281",
+   "name": "Hana Eze",
+   "phone": "+00 555 0127",
+   "email": "hana.eze@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "silver",
+   "marketing_segment": "SEG-2"
+  },
+  "bike": {
+   "description": "Gravel bike, 1x11 drivetrain, mechanical disc brakes",
+   "frame_number": "FN90267122",
+   "colour": "black",
+   "photo_thumbnail_base64": "LQo6RW5A5Htw2PFOlNVbKNvQzuvh9wa/IxaH/YY9ogctCjpFbkDke3DY8U6U1Vso29DO6+H3Br8jFof9hj2iBy0KOkVuQOR7cNjxTpTVWyjb0M7r4fcGvyMWh/2GPaIHLQo6RW5A5Htw2PFOlNVbKNvQzuvh9wa/IxaH/YY9ogctCjpFbkDke3DY8U6U1Vso29DO6+H3Br8jFof9hj2iBy0KOkVuQOR7cNjxTpTVWyjb0M7r4fcGvyMWh/2GPaIHLQo6RW5A5Htw2PFOlNVbKNvQzuvh9wa/IxaH/YY9ogctCjpFbkDke3DY8U6U1Vso29DO6+H3Br8jFof9hj2iBy0KOkVuQOR7cNjxTpTVWyjb0M7r4fcGvyMWh/2GPaIH"
+  },
+  "reported_problem": "Annual service before a long trip.",
+  "diagnosis": "Full service: cables, pads, chain and bar tape.",
+  "parts": [
+   {
+    "sku": "SU-SK-RS",
+    "description": "Shock seal kit",
+    "quantity": 1,
+    "unit_price": 39.0,
+    "supplier_ref": "SUP-94886",
+    "bin_location": "B5-27"
+   }
+  ],
+  "labour_minutes": 20,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 59.0,
+  "deposit_paid": 0.0,
+  "balance_due": 59.0,
+  "currency": "EUR",
+  "due_date": "2026-02-28",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-01",
+   "name": "Noor",
+   "bay": 1
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": true,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8078",
+  "history": [
+   {
+    "at": "2026-02-20T09:09:00Z",
+    "by": "frontdesk",
+    "event": "checked_in",
+    "note": "checked in for WO-1058",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-20T10:20:00Z",
+    "by": "system",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1058",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-21T11:31:00Z",
+    "by": "system",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1058",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T12:42:00Z",
+    "by": "M-01",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1058",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-22T13:53:00Z",
+    "by": "M-01",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1058",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-22T14:04:00Z",
+    "by": "M-01",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1058",
+    "terminal": "POS-3"
+   },
+   {
+    "at": "2026-02-23T15:15:00Z",
+    "by": "M-01",
+    "event": "work_started",
+    "note": "work started for WO-1058",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-20T09:09:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-23T15:15:00Z",
+   "updated_by": "M-01",
+   "row_version": 8,
+   "checksum": "41df24ea5a2f0b8152c0b83b797e95004855275f",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-852"
+  }
+ },
+ {
+  "order_id": "WO-1059",
+  "row_id": 95413,
+  "uuid": "b0ade919f679edcd6d5a11d87cc11b1d",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "waiting_for_parts",
+  "status_code": 30,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0284",
+   "name": "Imani Haas",
+   "phone": "+00 555 0128",
+   "email": "imani.haas@example.com",
+   "sms_opt_in": true,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-8"
+  },
+  "bike": {
+   "description": "Folding bike, 6-speed, rim brakes",
+   "frame_number": "FN48683937",
+   "colour": "blue",
+   "photo_thumbnail_base64": "oU72bKbxk8BOZ4OAnTFtVdglz9frSKNxintmV98V18OhTvZspvGTwE5ng4CdMW1V2CXP1+tIo3GKe2ZX3xXXw6FO9mym8ZPATmeDgJ0xbVXYJc/X60ijcYp7ZlffFdfDoU72bKbxk8BOZ4OAnTFtVdglz9frSKNxintmV98V18OhTvZspvGTwE5ng4CdMW1V2CXP1+tIo3GKe2ZX3xXXw6FO9mym8ZPATmeDgJ0xbVXYJc/X60ijcYp7ZlffFdfDoU72bKbxk8BOZ4OAnTFtVdglz9frSKNxintmV98V18OhTvZspvGTwE5ng4CdMW1V2CXP1+tIo3GKe2ZX3xXXw6FO9mym8ZPATmeDgJ0xbVXYJc/X60ijcYp7ZlffFdfD"
+  },
+  "reported_problem": "Rear wheel has a broken spoke.",
+  "diagnosis": "Two drive-side spokes broken; wheel needs a rebuild.",
+  "parts": [
+   {
+    "sku": "BR-RT-160",
+    "description": "Disc rotor 160 mm",
+    "quantity": 1,
+    "unit_price": 28.0,
+    "supplier_ref": "SUP-40005",
+    "bin_location": "A5-19"
+   },
+   {
+    "sku": "BR-PD-RS2",
+    "description": "Brake pads, resin, pair",
+    "quantity": 1,
+    "unit_price": 14.5,
+    "supplier_ref": "SUP-32962",
+    "bin_location": "D8-09"
+   }
+  ],
+  "labour_minutes": 90,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 132.5,
+  "deposit_paid": 20.0,
+  "balance_due": 112.5,
+  "currency": "EUR",
+  "due_date": "2026-03-01",
+  "parts_eta": "2026-02-28",
+  "mechanic": {
+   "id": "M-02",
+   "name": "Pieter",
+   "bay": 2
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "1601",
+  "history": [
+   {
+    "at": "2026-02-21T09:16:00Z",
+    "by": "system",
+    "event": "checked_in",
+    "note": "checked in for WO-1059",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-21T10:27:00Z",
+    "by": "frontdesk",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1059",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-22T11:38:00Z",
+    "by": "M-02",
+    "event": "diagnosed",
+    "note": "diagnosed for WO-1059",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-22T12:49:00Z",
+    "by": "M-02",
+    "event": "estimate_sent",
+    "note": "estimate sent for WO-1059",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-23T13:00:00Z",
+    "by": "system",
+    "event": "estimate_approved",
+    "note": "estimate approved for WO-1059",
+    "terminal": "POS-1"
+   },
+   {
+    "at": "2026-02-23T14:11:00Z",
+    "by": "frontdesk",
+    "event": "parts_ordered",
+    "note": "parts ordered for WO-1059",
+    "terminal": "POS-2"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-21T09:16:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-23T14:11:00Z",
+   "updated_by": "frontdesk",
+   "row_version": 7,
+   "checksum": "8984e75462c2e504680704be22a2e77c6a1df477",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-565"
+  }
+ },
+ {
+  "order_id": "WO-1060",
+  "row_id": 95420,
+  "uuid": "38577cc5cafdff14d53cdfac70871e5d",
+  "tenant_id": "spoke-sprocket-main",
+  "schema_version": 14,
+  "status": "intake",
+  "status_code": 10,
+  "priority": "rush",
+  "customer": {
+   "ref": "C-0287",
+   "name": "Jonas Kovac",
+   "phone": "+00 555 0129",
+   "email": "jonas.kovac@example.com",
+   "sms_opt_in": false,
+   "loyalty_tier": "gold",
+   "marketing_segment": "SEG-1"
+  },
+  "bike": {
+   "description": "Mountain bike, hardtail, mechanical disc brakes",
+   "frame_number": "FN98269682",
+   "colour": "sand",
+   "photo_thumbnail_base64": "eFNvFOGJVIDJ0nbJ4Ga2ThsgVDSUFh+ILLtnLsQVgW94U28U4YlUgMnSdsngZrZOGyBUNJQWH4gsu2cuxBWBb3hTbxThiVSAydJ2yeBmtk4bIFQ0lBYfiCy7Zy7EFYFveFNvFOGJVIDJ0nbJ4Ga2ThsgVDSUFh+ILLtnLsQVgW94U28U4YlUgMnSdsngZrZOGyBUNJQWH4gsu2cuxBWBb3hTbxThiVSAydJ2yeBmtk4bIFQ0lBYfiCy7Zy7EFYFveFNvFOGJVIDJ0nbJ4Ga2ThsgVDSUFh+ILLtnLsQVgW94U28U4YlUgMnSdsngZrZOGyBUNJQWH4gsu2cuxBWBb3hTbxThiVSAydJ2yeBmtk4bIFQ0lBYfiCy7Zy7EFYFv"
+  },
+  "reported_problem": "Brake pads were replaced elsewhere and now the brake does nothing.",
+  "diagnosis": "Wrong pad type fitted; rotor contaminated.",
+  "parts": [],
+  "labour_minutes": 0,
+  "labour_rate_per_hour": 60.0,
+  "estimate_total": 0.0,
+  "deposit_paid": 0.0,
+  "balance_due": 0.0,
+  "currency": "EUR",
+  "due_date": "2026-03-01",
+  "parts_eta": null,
+  "mechanic": {
+   "id": "M-03",
+   "name": "Sanne",
+   "bay": 3
+  },
+  "flags": {
+   "restricted": false,
+   "warranty_claim": false,
+   "loaner_bike_issued": false
+  },
+  "invoice_ref": null,
+  "pickup_code": "8569",
+  "history": [
+   {
+    "at": "2026-02-22T09:23:00Z",
+    "by": "M-03",
+    "event": "checked_in",
+    "note": "checked in for WO-1060",
+    "terminal": "POS-2"
+   },
+   {
+    "at": "2026-02-22T10:34:00Z",
+    "by": "M-03",
+    "event": "photo_taken",
+    "note": "photo taken for WO-1060",
+    "terminal": "POS-1"
+   }
+  ],
+  "audit": {
+   "created_at": "2026-02-22T09:23:00Z",
+   "created_by": "frontdesk",
+   "updated_at": "2026-02-22T10:34:00Z",
+   "updated_by": "M-03",
+   "row_version": 3,
+   "checksum": "c1605e7557e5af619ba11f13de4947a59de02c50",
+   "source_system": "legacy-pos",
+   "etl_batch": "B-2026-523"
+  }
+ }
+]

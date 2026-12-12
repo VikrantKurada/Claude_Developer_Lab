@@ -1,0 +1,14 @@
+# Personal Claude Code files: each person has their own, never shared.
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Written by the hooks (audit log, tests-passed marker).
+.claude/hook_state/
+
+# Real secrets. (The .env in this teaching workspace is a fake placeholder
+# file that is kept on purpose; in a real repository this line protects it.)
+.env.*
+secrets/
+
+__pycache__/
+node_modules/

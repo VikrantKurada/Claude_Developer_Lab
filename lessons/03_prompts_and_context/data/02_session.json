@@ -1,0 +1,284 @@
+{
+ "about": "A recorded service desk session in Claude Messages API shape. Tool results are production-sized: each record is much larger than the one fact the agent needed from it.",
+ "system": "You are the service desk assistant for Spoke & Sprocket, a bicycle workshop.\nRules:\n1. Quote order ids in the form LC-##### and repair tickets in the form RT-####.\n2. You may approve refunds up to 200.00 EUR yourself. Anything higher needs a supervisor.\n3. A refund for shipping damage needs an open carrier claim number.\n4. Keep replies under 80 words.",
+ "tools": [
+  {
+   "name": "lookup_order",
+   "description": "Return the full record of one order: lines, shipment events, payment, the linked repair ticket and any carrier claim. Use it when you need facts about an order.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order id such as LC-48213"
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "get_repair_status",
+   "description": "Return the workshop log of one repair. Takes a repair ticket id such as RT-3391, not an order id.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Repair ticket id such as RT-3391"
+     }
+    },
+    "required": [
+     "ticket_id"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "search_policy",
+   "description": "Search the workshop policy handbook and return the matching sections in full.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "What to look for"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hi. My order LC-48213 arrived yesterday with a bent derailleur hanger and a scratch on the frame. What can you do about it?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s01",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-48213"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s01",
+     "content": "{\"order_id\": \"LC-48213\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-2207\", \"name\": \"Dana Whitlock\", \"tier\": \"standard\", \"since\": \"2023-04-11\"}, \"placed_at\": \"2026-03-02T09:14:00Z\", \"lines\": [{\"sku\": \"FRM-GRV-54\", \"name\": \"Gravel frame set, 54 cm, slate\", \"qty\": 1, \"unit_price\": \"689.00\"}, {\"sku\": \"DRL-HGR-11\", \"name\": \"Derailleur hanger, type 11\", \"qty\": 1, \"unit_price\": \"45.00\"}, {\"sku\": \"CBL-SET-02\", \"name\": \"Brake and gear cable set\", \"qty\": 1, \"unit_price\": \"24.50\"}, {\"sku\": \"TPE-BAR-BK\", \"name\": \"Handlebar tape, black\", \"qty\": 2, \"unit_price\": \"14.00\"}], \"totals\": {\"goods\": \"786.50\", \"shipping\": \"19.00\", \"paid\": \"805.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"last4\": \"0000\", \"captured_at\": \"2026-03-02T09:14:31Z\"}, \"shipment\": {\"carrier\": \"NorthLine Freight\", \"tracking\": \"NLF-5530-9917-22\", \"events\": [{\"at\": \"2026-03-02T15:02:00Z\", \"code\": \"LABEL\", \"text\": \"Label created at workshop dispatch\"}, {\"at\": \"2026-03-03T07:40:00Z\", \"code\": \"PICKUP\", \"text\": \"Collected by carrier\"}, {\"at\": \"2026-03-03T19:25:00Z\", \"code\": \"HUB_IN\", \"text\": \"Arrived at regional hub\"}, {\"at\": \"2026-03-04T03:10:00Z\", \"code\": \"HUB_OUT\", \"text\": \"Departed regional hub\"}, {\"at\": \"2026-03-04T08:55:00Z\", \"code\": \"DEPOT\", \"text\": \"Arrived at delivery depot\"}, {\"at\": \"2026-03-04T10:31:00Z\", \"code\": \"NOTE\", \"text\": \"Outer carton dented, re-taped at depot\"}, {\"at\": \"2026-03-05T11:47:00Z\", \"code\": \"DELIVERED\", \"text\": \"Delivered, signed by D. Whitlock\"}]}, \"linked_repair_ticket\": \"RT-3391\", \"carrier_claim\": null, \"audit\": [{\"at\": \"2026-03-02T09:14:31Z\", \"by\": \"system\", \"action\": \"payment captured\"}, {\"at\": \"2026-03-02T14:50:00Z\", \"by\": \"packing-2\", \"action\": \"packed, 1 carton, 9.4 kg\"}, {\"at\": \"2026-03-05T11:47:10Z\", \"by\": \"system\", \"action\": \"delivery confirmed by carrier\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s02",
+     "name": "search_policy",
+     "input": {
+      "query": "shipping damage refund"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s02",
+     "content": "HANDBOOK SECTION 4: GOODS DAMAGED IN TRANSIT\n4.1 Scope. This section covers goods that leave the workshop in good condition and arrive damaged. It does not cover damage found after the customer has built or ridden the bike.\n4.2 Evidence. Ask the customer for photos of the outer carton, the inner packing and the damaged part. Photos must reach us within 7 days of delivery. Without photos, offer a workshop inspection instead.\n4.3 Carrier claim. A refund for transit damage is paid only when a carrier claim is open. The warehouse opens the claim once the photos have arrived, and the claim number is written on the order record. Quote the claim number in every message about the refund.\n4.4 Who may approve. Service desk staff and the service desk assistant may approve refunds up to 200.00 EUR per order. A higher amount, or a second refund on the same order, needs a supervisor.\n4.5 What the customer keeps. For a partial refund the customer keeps the goods. For a full refund the carrier collects the goods at no cost to the customer.\n4.6 Timing. Refunds go back to the original payment method within 3 to 5 working days of approval.\n4.7 Wording. Say what was approved, the amount, the claim number and the timing. Do not promise a date the bank controls."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": "I am sorry about that. I found order LC-48213: the carrier noted a dented carton. For a refund I need photos of the carton, the packing and the damage within 7 days of delivery. Can you send them?"
+  },
+  {
+   "role": "user",
+   "content": "Photos are sent. While I have you: the workshop also has my old touring bike for repair. Is it ready?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s03",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "LC-48213"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s03",
+     "content": "Error: 'LC-48213' is an order id. This tool needs a repair ticket id such as RT-3391. The ticket linked to an order is in the lookup_order record.",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "That needs the repair ticket id, not the order id. I will look it up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_s04",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-48213"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s04",
+     "content": "{\"order_id\": \"LC-48213\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-2207\", \"name\": \"Dana Whitlock\", \"tier\": \"standard\", \"since\": \"2023-04-11\"}, \"placed_at\": \"2026-03-02T09:14:00Z\", \"lines\": [{\"sku\": \"FRM-GRV-54\", \"name\": \"Gravel frame set, 54 cm, slate\", \"qty\": 1, \"unit_price\": \"689.00\"}, {\"sku\": \"DRL-HGR-11\", \"name\": \"Derailleur hanger, type 11\", \"qty\": 1, \"unit_price\": \"45.00\"}, {\"sku\": \"CBL-SET-02\", \"name\": \"Brake and gear cable set\", \"qty\": 1, \"unit_price\": \"24.50\"}, {\"sku\": \"TPE-BAR-BK\", \"name\": \"Handlebar tape, black\", \"qty\": 2, \"unit_price\": \"14.00\"}], \"totals\": {\"goods\": \"786.50\", \"shipping\": \"19.00\", \"paid\": \"805.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"last4\": \"0000\", \"captured_at\": \"2026-03-02T09:14:31Z\"}, \"shipment\": {\"carrier\": \"NorthLine Freight\", \"tracking\": \"NLF-5530-9917-22\", \"events\": [{\"at\": \"2026-03-02T15:02:00Z\", \"code\": \"LABEL\", \"text\": \"Label created at workshop dispatch\"}, {\"at\": \"2026-03-03T07:40:00Z\", \"code\": \"PICKUP\", \"text\": \"Collected by carrier\"}, {\"at\": \"2026-03-03T19:25:00Z\", \"code\": \"HUB_IN\", \"text\": \"Arrived at regional hub\"}, {\"at\": \"2026-03-04T03:10:00Z\", \"code\": \"HUB_OUT\", \"text\": \"Departed regional hub\"}, {\"at\": \"2026-03-04T08:55:00Z\", \"code\": \"DEPOT\", \"text\": \"Arrived at delivery depot\"}, {\"at\": \"2026-03-04T10:31:00Z\", \"code\": \"NOTE\", \"text\": \"Outer carton dented, re-taped at depot\"}, {\"at\": \"2026-03-05T11:47:00Z\", \"code\": \"DELIVERED\", \"text\": \"Delivered, signed by D. Whitlock\"}]}, \"linked_repair_ticket\": \"RT-3391\", \"carrier_claim\": null, \"audit\": [{\"at\": \"2026-03-02T09:14:31Z\", \"by\": \"system\", \"action\": \"payment captured\"}, {\"at\": \"2026-03-02T14:50:00Z\", \"by\": \"packing-2\", \"action\": \"packed, 1 carton, 9.4 kg\"}, {\"at\": \"2026-03-05T11:47:10Z\", \"by\": \"system\", \"action\": \"delivery confirmed by carrier\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s05",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "RT-3391"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s05",
+     "content": "{\"ticket_id\": \"RT-3391\", \"bike\": \"Steel touring bike, blue, customer's own\", \"customer_id\": \"C-2207\", \"opened_at\": \"2026-02-27T10:20:00Z\", \"status\": \"waiting_for_part\", \"promised_for\": \"Thursday 2026-03-12\", \"loaner\": {\"bike\": \"Loaner 4 (city bike, green)\", \"issued_at\": \"2026-02-27\", \"due_back\": \"Tuesday 2026-03-10\"}, \"work\": [{\"at\": \"2026-02-27T10:45:00Z\", \"tech\": \"Ines\", \"note\": \"Intake check. Creak under load, play in cranks.\"}, {\"at\": \"2026-02-28T09:10:00Z\", \"tech\": \"Ines\", \"note\": \"Bottom bracket bearings worn, shell threads fine.\"}, {\"at\": \"2026-02-28T09:30:00Z\", \"tech\": \"Ines\", \"note\": \"Ordered bottom bracket BB-68-TH from supplier.\"}, {\"at\": \"2026-03-03T16:00:00Z\", \"tech\": \"Marek\", \"note\": \"Chain at 0.75 wear. Customer approved new chain.\"}, {\"at\": \"2026-03-04T11:15:00Z\", \"tech\": \"Marek\", \"note\": \"New chain fitted, gears indexed, brakes checked.\"}, {\"at\": \"2026-03-05T08:05:00Z\", \"tech\": \"Ines\", \"note\": \"Supplier: bottom bracket on back-order.\"}], \"parts\": [{\"sku\": \"BB-68-TH\", \"name\": \"Bottom bracket, 68 mm threaded\", \"state\": \"back-ordered\", \"eta\": \"Wednesday 2026-03-11\"}, {\"sku\": \"CHN-10S\", \"name\": \"Chain, 10 speed\", \"state\": \"fitted\"}], \"estimate\": {\"labour\": \"55.00\", \"parts\": \"61.90\", \"currency\": \"EUR\"}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": "Your repair is ticket RT-3391. The new chain is fitted, but the bottom bracket is on back-order, so the bike is not ready yet. It is promised for Thursday."
+  },
+  {
+   "role": "user",
+   "content": "OK. And the refund for the damage?"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s06",
+     "name": "lookup_order",
+     "input": {
+      "order_id": "LC-48213"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s06",
+     "content": "{\"order_id\": \"LC-48213\", \"status\": \"delivered\", \"customer\": {\"id\": \"C-2207\", \"name\": \"Dana Whitlock\", \"tier\": \"standard\", \"since\": \"2023-04-11\"}, \"placed_at\": \"2026-03-02T09:14:00Z\", \"lines\": [{\"sku\": \"FRM-GRV-54\", \"name\": \"Gravel frame set, 54 cm, slate\", \"qty\": 1, \"unit_price\": \"689.00\"}, {\"sku\": \"DRL-HGR-11\", \"name\": \"Derailleur hanger, type 11\", \"qty\": 1, \"unit_price\": \"45.00\"}, {\"sku\": \"CBL-SET-02\", \"name\": \"Brake and gear cable set\", \"qty\": 1, \"unit_price\": \"24.50\"}, {\"sku\": \"TPE-BAR-BK\", \"name\": \"Handlebar tape, black\", \"qty\": 2, \"unit_price\": \"14.00\"}], \"totals\": {\"goods\": \"786.50\", \"shipping\": \"19.00\", \"paid\": \"805.50\", \"currency\": \"EUR\"}, \"payment\": {\"method\": \"card\", \"last4\": \"0000\", \"captured_at\": \"2026-03-02T09:14:31Z\"}, \"shipment\": {\"carrier\": \"NorthLine Freight\", \"tracking\": \"NLF-5530-9917-22\", \"events\": [{\"at\": \"2026-03-02T15:02:00Z\", \"code\": \"LABEL\", \"text\": \"Label created at workshop dispatch\"}, {\"at\": \"2026-03-03T07:40:00Z\", \"code\": \"PICKUP\", \"text\": \"Collected by carrier\"}, {\"at\": \"2026-03-03T19:25:00Z\", \"code\": \"HUB_IN\", \"text\": \"Arrived at regional hub\"}, {\"at\": \"2026-03-04T03:10:00Z\", \"code\": \"HUB_OUT\", \"text\": \"Departed regional hub\"}, {\"at\": \"2026-03-04T08:55:00Z\", \"code\": \"DEPOT\", \"text\": \"Arrived at delivery depot\"}, {\"at\": \"2026-03-04T10:31:00Z\", \"code\": \"NOTE\", \"text\": \"Outer carton dented, re-taped at depot\"}, {\"at\": \"2026-03-05T11:47:00Z\", \"code\": \"DELIVERED\", \"text\": \"Delivered, signed by D. Whitlock\"}]}, \"linked_repair_ticket\": \"RT-3391\", \"carrier_claim\": {\"number\": \"NLF-CLM-77105\", \"status\": \"open\", \"opened_at\": \"2026-03-06T10:05:00Z\", \"reason\": \"transit damage, photos received\"}, \"audit\": [{\"at\": \"2026-03-02T09:14:31Z\", \"by\": \"system\", \"action\": \"payment captured\"}, {\"at\": \"2026-03-02T14:50:00Z\", \"by\": \"packing-2\", \"action\": \"packed, 1 carton, 9.4 kg\"}, {\"at\": \"2026-03-05T11:47:10Z\", \"by\": \"system\", \"action\": \"delivery confirmed by carrier\"}, {\"at\": \"2026-03-06T10:05:00Z\", \"by\": \"warehouse-1\", \"action\": \"carrier claim NLF-CLM-77105 opened\"}]}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s07",
+     "name": "search_policy",
+     "input": {
+      "query": "partial refund amount hanger frame scratch"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s07",
+     "content": "HANDBOOK SECTION 5: PARTIAL REFUND AMOUNTS\n5.1 Principle. A partial refund pays for the damaged part, or for the loss in value when the damage is only cosmetic. Add the lines together; the total is what the customer is offered.\n5.2 Replaceable parts. Refund the price the customer paid for the part. Examples: derailleur hanger, full price paid (45.00 EUR for a type 11 hanger); cable set, full price paid; handlebar tape, full price paid per roll.\n5.3 Cosmetic frame damage. A scratch that does not reach the metal or carbon: 135.00 EUR flat. A chip that exposes metal: 20 percent of the frame price. A dent or crack is never cosmetic: replace the frame under section 6.\n5.4 Wheels and tyres. A wheel that is out of true after transit is trued free of charge at the workshop instead of refunded. A cut tyre is refunded at the price paid.\n5.5 Shipping cost. Refund the shipping charge only with a full refund.\n5.6 Record keeping. Write each line and the total on the order record before telling the customer."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": "The photos arrived and carrier claim NLF-CLM-77105 is open. I have approved a refund of 180.00 EUR on order LC-48213: 45.00 for the hanger and 135.00 for the frame scratch. You keep the goods. It returns to your card within 3 to 5 working days."
+  },
+  {
+   "role": "user",
+   "content": "Thank you. Is Thursday firm for the repair? Please check again."
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_s08",
+     "name": "get_repair_status",
+     "input": {
+      "ticket_id": "RT-3391"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_s08",
+     "content": "{\"ticket_id\": \"RT-3391\", \"bike\": \"Steel touring bike, blue, customer's own\", \"customer_id\": \"C-2207\", \"opened_at\": \"2026-02-27T10:20:00Z\", \"status\": \"waiting_for_part\", \"promised_for\": \"Thursday 2026-03-12\", \"loaner\": {\"bike\": \"Loaner 4 (city bike, green)\", \"issued_at\": \"2026-02-27\", \"due_back\": \"Tuesday 2026-03-10\"}, \"work\": [{\"at\": \"2026-02-27T10:45:00Z\", \"tech\": \"Ines\", \"note\": \"Intake check. Creak under load, play in cranks.\"}, {\"at\": \"2026-02-28T09:10:00Z\", \"tech\": \"Ines\", \"note\": \"Bottom bracket bearings worn, shell threads fine.\"}, {\"at\": \"2026-02-28T09:30:00Z\", \"tech\": \"Ines\", \"note\": \"Ordered bottom bracket BB-68-TH from supplier.\"}, {\"at\": \"2026-03-03T16:00:00Z\", \"tech\": \"Marek\", \"note\": \"Chain at 0.75 wear. Customer approved new chain.\"}, {\"at\": \"2026-03-04T11:15:00Z\", \"tech\": \"Marek\", \"note\": \"New chain fitted, gears indexed, brakes checked.\"}, {\"at\": \"2026-03-05T08:05:00Z\", \"tech\": \"Ines\", \"note\": \"Supplier: bottom bracket on back-order.\"}, {\"at\": \"2026-03-06T14:20:00Z\", \"tech\": \"Ines\", \"note\": \"Supplier confirmed delivery Wednesday. Fit and test ride Thursday morning.\"}], \"parts\": [{\"sku\": \"BB-68-TH\", \"name\": \"Bottom bracket, 68 mm threaded\", \"state\": \"back-ordered\", \"eta\": \"Wednesday 2026-03-11\"}, {\"sku\": \"CHN-10S\", \"name\": \"Chain, 10 speed\", \"state\": \"fitted\"}], \"estimate\": {\"labour\": \"55.00\", \"parts\": \"61.90\", \"currency\": \"EUR\"}}"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. The supplier confirmed the part for Wednesday, and ticket RT-3391 is planned for fitting and a test ride on Thursday morning."
+  },
+  {
+   "role": "user",
+   "content": "One more thing. My loaner bike is due back on Tuesday. Can I keep the loaner until the repair is finished?"
+  }
+ ]
+}

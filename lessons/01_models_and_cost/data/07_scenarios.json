@@ -1,0 +1,59 @@
+{
+  "about": "Sample traffic for lesson 1.7. Every text is invented. The answers are what a careful assistant would say under the policy in 07_policy_prefix.txt; the offline back end plays them back.",
+  "questions": [
+    {"question": "How much is a basic service and how long does it take?",
+     "answer": "A basic service is 55 euros and normally takes two opening days. That price is an estimate until a mechanic has seen the bicycle."},
+    {"question": "Are you open on Mondays?",
+     "answer": "No, we are closed on Sunday and Monday. We are open Tuesday to Friday from 09:00 to 18:00 and Saturday from 10:00 to 16:00."},
+    {"question": "I missed my booking yesterday. Do I have to pay something?",
+     "answer": "A missed booking costs a 10 euro no-show fee. It is taken off your bill if you rebook within fourteen days."},
+    {"question": "Can I bring my own chain and have you fit it?",
+     "answer": "Yes, we fit your own parts at the normal labour rate. We give no warranty on a part we did not supply."},
+    {"question": "My e-bike battery looks swollen. Can you take a look at it?",
+     "answer": "We cannot accept a swollen battery at the workshop. Please contact your local recycling centre."},
+    {"question": "What does a puncture repair cost?",
+     "answer": "A puncture repair is 12 euros with a patch or 18 euros with a new inner tube, as an estimate until a mechanic has seen the wheel. It is usually done the same day."},
+    {"question": "My gears are slipping again two weeks after your service. Is that covered?",
+     "answer": "Yes, labour is under warranty for thirty days, so we fix the same fault free of charge. Worn parts such as the chain are not covered."},
+    {"question": "How long will you keep my bike once it is ready?",
+     "answer": "Please collect it within ten opening days. After that a storage fee of 2 euros per day applies."},
+    {"question": "What torque do the stem bolts on my road bike need?",
+     "answer": "I cannot give a torque value for your bicycle. We can check it for you in a safety check for 25 euros, as an estimate."},
+    {"question": "My quote is 140 euros. Can the mechanic start today?",
+     "answer": "Work starts once you have approved the written quote. A full service normally takes four opening days."}
+  ],
+  "customers": [
+    {"name": "customer A",
+     "document": "CUSTOMER RECORD\nName on file: Ines Okafor. Preferred contact: text message.\nBicycle: steel touring bicycle, 3 x 9 gears, rim brakes, bought second hand.\nOpen work order WO-2231: full service, opened on a Tuesday, status 'waiting for part'. Parts on the order: one rear derailleur cable set, one chain, one cassette. The cassette was not in stock and was ordered from the supplier after the customer approved a quote of 186 euros. The supplier has shipped the cassette.\nHistory: basic service nine months ago; puncture repair four months ago; no complaints on file.\nNotes from the mechanic: front rim is close to its wear limit and should be measured again at the next service. Customer asked for the worn chain to be returned.",
+     "questions": [
+       "Why is my bike not ready yet?",
+       "Can I still cancel the cassette?",
+       "Will I get my old chain back?"
+     ]},
+    {"name": "customer B",
+     "document": "CUSTOMER RECORD\nName on file: Tomasz Berg. Preferred contact: phone call in the afternoon.\nBicycle: aluminium city e-bike with a mid motor from a brand the workshop is trained on, hydraulic disc brakes.\nOpen work order WO-2240: basic service plus motor diagnostic, status 'ready for collection' since six opening days. Bill: 55 euros basic service, 30 euros diagnostic labour, 14 euros brake pads, total 99 euros, not yet paid.\nHistory: bought a new rear wheel from the workshop eleven months ago; one complaint seven months ago about a late repair, closed with an apology.\nNotes from the mechanic: battery was taken home by the customer at drop-off. Rear brake pads were replaced; the front pads have about half their life left.",
+     "questions": [
+       "How much do I owe you?",
+       "Until when can I pick the bike up without paying storage?",
+       "Is the rear wheel I bought from you still under warranty?"
+     ]}
+  ],
+  "conversation": [
+    {"user": "Hi, my commuter bike makes a grinding noise when I pedal. What should I book?",
+     "assistant": "A grinding noise needs a look by a mechanic, so I suggest a basic service for 55 euros as an estimate. You can also drop the bike off without a booking in the first two opening hours of any day."},
+    {"user": "What is included in the basic service?",
+     "assistant": "It covers a safety check of brakes, tyres, steering and lights, plus gear indexing, a chain wear measurement and lubrication. It normally takes two opening days."},
+    {"user": "And if the chain turns out to be worn?",
+     "assistant": "The mechanic will tell you and add a new chain at the catalogue price. If the extra cost is more than 20 euros, work stops until you agree."},
+    {"user": "OK. Could I bring a chain I already bought online?",
+     "assistant": "Yes, we fit it at the normal labour rate. We give no warranty on a part we did not supply."},
+    {"user": "Fine. Can I drop it off on Saturday at noon?",
+     "assistant": "On Saturday we open at 10:00, so walk-in drop-off ends at 12:00 and after that you need a booking. I can look for a free slot if you like."},
+    {"user": "Yes please, Saturday around noon.",
+     "assistant": "I will check the free slots for Saturday and hold one for a basic service. A booking can be moved free of charge until 17:00 on the opening day before."},
+    {"user": "What happens if I cannot make it after all?",
+     "assistant": "Move the booking before 17:00 on Friday and it costs nothing. A booking missed without notice costs 10 euros, which comes off your bill if you rebook within fourteen days."},
+    {"user": "Great. How long is the work guaranteed?",
+     "assistant": "Labour is under warranty for thirty days: if the same fault comes back we fix it free of charge. Wear parts such as chains and brake pads are not covered."}
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "about": "Canary facts: things a shortened history must still contain. Each canary lists groups of alternative spellings ('needles'); the fact counts as kept when every group has at least one match (upper and lower case are treated the same).",
+ "canaries": [
+  {
+   "fact": "order id LC-48213",
+   "needles": [
+    [
+     "LC-48213"
+    ]
+   ]
+  },
+  {
+   "fact": "the approved refund of 180.00 EUR",
+   "needles": [
+    [
+     "180"
+    ]
+   ]
+  },
+  {
+   "fact": "carrier claim number NLF-CLM-77105",
+   "needles": [
+    [
+     "NLF-CLM-77105"
+    ]
+   ]
+  },
+  {
+   "fact": "open question: keep the loaner bike longer?",
+   "needles": [
+    [
+     "loaner"
+    ]
+   ]
+  },
+  {
+   "fact": "tool error and its fix: get_repair_status needs RT-3391",
+   "needles": [
+    [
+     "get_repair_status"
+    ],
+    [
+     "RT-3391"
+    ]
+   ]
+  }
+ ],
+ "offline_summaries": {
+  "about": "Scripted summaries for the offline back end: a designed example, not a measurement.",
+  "bare": "The customer reported shipping damage on order LC-48213 and asked about a repair that is in the workshop. The assistant looked up the order, checked the policy and approved a refund. The repair is waiting for a part. The customer also asked about a loaner bike.",
+  "specific": "IDS: order LC-48213; repair ticket RT-3391; carrier claim NLF-CLM-77105.\nDECISIONS: refund of 180.00 EUR approved (45.00 hanger + 135.00 frame scratch); the customer keeps the goods; paid back within 3 to 5 working days. Repair promised for Thursday.\nTOOL ERRORS: get_repair_status failed when given the order id; it needs the ticket id RT-3391, found in the lookup_order record.\nOPEN QUESTIONS: may the customer keep the loaner (due back Tuesday) until the repair is finished?"
+ }
+}

@@ -1,0 +1,100 @@
+{
+  "about": "Model cards for lesson 1.4: the facts about each candidate model that do not depend on your workload. A snapshot. Prices, limits and rules change with every model release, so re-read the sources before you rely on a row.",
+  "read_on": "2026-12-11",
+  "sources": [
+    "Prices, and the Haiku 5.5 long-prompt prices: https://platform.claude.com/docs/en/about-claude/pricing",
+    "Model ids, limits, default effort, comparative latency, what each model is for: https://platform.claude.com/docs/en/about-claude/models/overview",
+    "Data-retention and tool_choice rules per model: each model's page and migration guide, listed at https://platform.claude.com/docs/en/about-claude/models/migration-guide",
+    "Which platform offers which feature (here: Message Batches): the feature availability tables in the Claude documentation"
+  ],
+  "field_guide": {
+    "input_per_mtok / output_per_mtok": "list price in US dollars per million tokens",
+    "long_prompt_over / long_input_per_mtok / long_output_per_mtok": "only on models priced by prompt length: a request whose prompt is over this many tokens pays these higher prices",
+    "context_window": "most tokens one request can hold: everything sent plus everything written",
+    "max_output": "most tokens one reply can contain",
+    "default_effort": "the effort level that runs when the request does not set one (null: the model has no effort setting)",
+    "latency_class": "the documentation's comparative label, relative to the current lineup (null: not in that table). Not a measurement: real latency depends on prompt length, output length and effort",
+    "requires_30_day_retention": "true: an organisation with zero data retention gets HTTP 400 invalid_request_error from this model",
+    "accepts_forced_tool_choice": "false: tool_choice of type 'any' or 'tool' returns HTTP 400 on this model"
+  },
+  "platform_features": {
+    "message_batches": {
+      "claude_api": true,
+      "claude_platform_on_aws": true,
+      "claude_models_on_google_cloud_anthropic_managed": true,
+      "amazon_bedrock": false,
+      "vertex_ai": false,
+      "microsoft_foundry": false
+    }
+  },
+  "models": [
+    {
+      "id": "claude-haiku-5-5",
+      "tier": "Haiku",
+      "made_for": "fast and low-cost, for high-volume, latency-sensitive work (classification, routing, extraction, sub-agent tasks)",
+      "input_per_mtok": 0.1,
+      "output_per_mtok": 0.5,
+      "long_prompt_over": 100000,
+      "long_input_per_mtok": 0.5,
+      "long_output_per_mtok": 2.5,
+      "context_window": 1000000,
+      "max_output": 128000,
+      "default_effort": "medium",
+      "latency_class": "fastest",
+      "requires_30_day_retention": false,
+      "accepts_forced_tool_choice": true
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "tier": "Sonnet",
+      "made_for": "the best combination of speed and intelligence; between Haiku and Opus in price",
+      "input_per_mtok": 2.0,
+      "output_per_mtok": 10.0,
+      "context_window": 1000000,
+      "max_output": 128000,
+      "default_effort": "high",
+      "latency_class": "fast",
+      "requires_30_day_retention": false,
+      "accepts_forced_tool_choice": false
+    },
+    {
+      "id": "claude-opus-5-5",
+      "tier": "Opus",
+      "made_for": "long-running agentic coding and knowledge work; the suggested starting point for most workloads",
+      "input_per_mtok": 4.0,
+      "output_per_mtok": 20.0,
+      "context_window": 1000000,
+      "max_output": 128000,
+      "default_effort": "medium",
+      "latency_class": "moderate",
+      "requires_30_day_retention": false,
+      "accepts_forced_tool_choice": false
+    },
+    {
+      "id": "claude-fable-5-2",
+      "tier": "Fable",
+      "made_for": "demanding reasoning and long-horizon agentic work, or when evaluations of Opus 5.5 at higher effort still fall short",
+      "input_per_mtok": 8.0,
+      "output_per_mtok": 40.0,
+      "context_window": 1000000,
+      "max_output": 128000,
+      "default_effort": "high",
+      "latency_class": "moderate",
+      "requires_30_day_retention": true,
+      "accepts_forced_tool_choice": false
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "tier": "Haiku (previous generation)",
+      "made_for": "still served; listed here because the old prototype of this feature used it",
+      "input_per_mtok": 1.0,
+      "output_per_mtok": 5.0,
+      "context_window": 200000,
+      "max_output": 64000,
+      "default_effort": null,
+      "latency_class": null,
+      "requires_30_day_retention": false,
+      "accepts_forced_tool_choice": true
+    }
+  ]
+}

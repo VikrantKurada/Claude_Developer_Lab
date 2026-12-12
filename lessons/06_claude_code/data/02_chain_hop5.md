@@ -1,0 +1,1 @@
+- Hop 5: you should NOT see this line in the assembled text.

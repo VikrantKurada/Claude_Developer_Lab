@@ -1,0 +1,16 @@
+{
+  "model": "haiku",
+  "cleanupPeriodDays": 20,
+  "env": {
+    "WORKSHOP_ENV": "user-default"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)"
+    ]
+  }
+}

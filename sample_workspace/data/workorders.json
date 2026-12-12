@@ -1,0 +1,8 @@
+[
+  {"id": "WO-1042", "customer": "Customer A", "bike": "City bike, 7 speed",
+   "status": "awaiting_parts", "labour_minutes": 45,
+   "parts": [{"sku": "BRK-PAD-01", "quantity": 1}, {"sku": "CBL-BRK-04", "quantity": 1}]},
+  {"id": "WO-1043", "customer": "Customer B", "bike": "Road bike, 11 speed",
+   "status": "ready", "labour_minutes": 30,
+   "parts": [{"sku": "CHN-11S-02", "quantity": 1}]}
+]

@@ -1,0 +1,64 @@
+{
+  "about": "Requests the protected workshop server must refuse (and one it must accept). Lesson 4.6 sends each one and compares the HTTP status with 'expect'. 'token' names a token the lesson creates at run time: read, write, other_audience, expired, tampered. Add a case of your own and run the lesson again.",
+  "cases": [
+    {
+      "name": "read token calls a read tool",
+      "token": "read",
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 200
+    },
+    {
+      "name": "read token calls a write tool",
+      "token": "read",
+      "tool": "add_work_order_note",
+      "arguments": {"order_id": "WO-1042", "note": "Customer will collect on Friday."},
+      "expect": 403
+    },
+    {
+      "name": "token issued for a different server",
+      "token": "other_audience",
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 401
+    },
+    {
+      "name": "token that expired a minute ago",
+      "token": "expired",
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 401
+    },
+    {
+      "name": "token edited after it was signed",
+      "token": "tampered",
+      "tool": "add_work_order_note",
+      "arguments": {"order_id": "WO-1042", "note": "Forged scope."},
+      "expect": 401
+    },
+    {
+      "name": "token in the URL, not in the header",
+      "token": "read",
+      "token_in_url": true,
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 401
+    },
+    {
+      "name": "request sent by a web page on another origin",
+      "token": "read",
+      "origin": "https://evil.example",
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 403
+    },
+    {
+      "name": "valid token, session header left out",
+      "token": "read",
+      "no_session": true,
+      "tool": "parts_search",
+      "arguments": {"query": "chain"},
+      "expect": 400
+    }
+  ]
+}

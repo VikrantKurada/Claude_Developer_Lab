@@ -1,0 +1,42 @@
+{
+  "about": "First draft of the service desk tools for the bicycle workshop. Deliberately weak: vague names, one-line descriptions, no property descriptions, every field required, a free-text status. What the author meant (and never wrote down): get_data returns one work order, search looks in the parts catalogue, find looks in the customer policies.",
+  "tools": [
+    {
+      "name": "get_data",
+      "description": "Gets data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"type": "string"},
+          "customer_email": {"type": "string"}
+        },
+        "required": ["id", "status", "customer_email"]
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search for information.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string"},
+          "customer_email": {"type": "string"}
+        },
+        "required": ["query", "customer_email"]
+      }
+    },
+    {
+      "name": "find",
+      "description": "Find information in the system.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string"},
+          "customer_email": {"type": "string"}
+        },
+        "required": ["query", "customer_email"]
+      }
+    }
+  ]
+}

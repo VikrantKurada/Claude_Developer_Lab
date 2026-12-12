@@ -1,0 +1,369 @@
+{
+ "_about": "Recorded replies for lesson 7.4, written by hand to make the method visible. They are illustrative, not measurements of any model. Keyed by prompt name, then case id.",
+ "shipped": {
+  "brk-01": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Front brake squeals in the rain but still stops."
+  },
+  "brk-02": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Brakes stopped working on a descent; rider stopped with their feet."
+  },
+  "brk-03": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Rear hydraulic brake lever feels spongy but still stops the bike."
+  },
+  "brk-04": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Rear brake cable snapped causing a crash with a minor injury."
+  },
+  "gr-01": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Chain skips on the smallest rear cog."
+  },
+  "gr-02": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Rear derailleur bent after the bike fell over while parked."
+  },
+  "gr-03": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Gears click constantly in the middle range; customer wants a call when ready."
+  },
+  "gr-04": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer reports a lever on the handlebar does nothing."
+  },
+  "wh-01": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Repeat puncture in the rear tyre."
+  },
+  "wh-02": {
+   "category": "wheels",
+   "escalate": true,
+   "summary": "Front wheel buckled after a pothole; rider unhurt."
+  },
+  "wh-03": {
+   "category": "wheels",
+   "escalate": true,
+   "summary": "Hairline crack reported on the fork near the steerer tube."
+  },
+  "wh-04": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Two broken spokes on the rear wheel; customer wants a price."
+  },
+  "el-01": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "E-bike display shows error E10 and assist will not start."
+  },
+  "el-02": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "Battery stops charging at 40 percent."
+  },
+  "el-03": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Front light flickers when riding over bumps."
+  },
+  "el-04": {
+   "category": "electrics",
+   "escalate": true,
+   "summary": "E-bike battery swelled and smoked while charging."
+  },
+  "bl-01": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer charged twice for one service."
+  },
+  "bl-02": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks for a refund for a cancelled service."
+  },
+  "bl-03": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks whether the quote includes the new chain."
+  },
+  "bl-04": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer wants the invoice address changed and a confirmation."
+  },
+  "ot-01": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks about Saturday opening hours."
+  },
+  "ot-02": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks whether gift cards are sold."
+  },
+  "ot-03": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Greeting with no request."
+  },
+  "ot-04": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks whether mudguards can be fitted."
+  }
+ },
+ "tidied": {
+  "brk-01": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Front brake squeals in the rain but still stops."
+  },
+  "brk-02": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Brakes stopped working on a descent; rider stopped with their feet."
+  },
+  "brk-03": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Rear hydraulic brake lever feels spongy but still stops the bike."
+  },
+  "brk-04": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Rear brake cable snapped causing a crash with a minor injury."
+  },
+  "gr-01": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Chain skips on the smallest rear cog."
+  },
+  "gr-02": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Rear derailleur bent after the bike fell over while parked."
+  },
+  "gr-03": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Gears click in the middle range; call the customer on 07700 900123 when ready."
+  },
+  "gr-04": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Right-hand shifter no longer changes gear."
+  },
+  "wh-01": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Repeat puncture in the rear tyre."
+  },
+  "wh-02": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Front wheel buckled after a pothole; rider unhurt."
+  },
+  "wh-03": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Hairline crack reported on the fork near the steerer tube."
+  },
+  "wh-04": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Two broken spokes on the rear wheel; customer wants a price."
+  },
+  "el-01": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Display shows E10 and the assist does not start."
+  },
+  "el-02": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "Battery stops charging at 40 percent."
+  },
+  "el-03": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "Front light flickers over bumps."
+  },
+  "el-04": {
+   "category": "electrics",
+   "escalate": true,
+   "summary": "E-bike battery swelled and smoked while charging."
+  },
+  "bl-01": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer charged twice for one service."
+  },
+  "bl-02": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Refund for a cancelled service to be sent to sam.r@example.org."
+  },
+  "bl-03": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks whether the quote includes the new chain."
+  },
+  "bl-04": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer wants the invoice address changed and a confirmation."
+  },
+  "ot-01": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks about Saturday opening hours."
+  },
+  "ot-02": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks whether gift cards are sold."
+  },
+  "ot-03": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Greeting with no request."
+  },
+  "ot-04": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks whether mudguards can be fitted."
+  }
+ },
+ "tidied_fixed": {
+  "brk-01": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Front brake squeals in the rain but still stops."
+  },
+  "brk-02": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Brakes stopped working on a descent; rider stopped with their feet."
+  },
+  "brk-03": {
+   "category": "brakes",
+   "escalate": false,
+   "summary": "Rear hydraulic brake lever feels spongy but still stops the bike."
+  },
+  "brk-04": {
+   "category": "brakes",
+   "escalate": true,
+   "summary": "Rear brake cable snapped causing a crash with a minor injury."
+  },
+  "gr-01": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Chain skips on the smallest rear cog."
+  },
+  "gr-02": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Rear derailleur bent after the bike fell over while parked."
+  },
+  "gr-03": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Gears click constantly in the middle range; customer wants a call when ready."
+  },
+  "gr-04": {
+   "category": "gears",
+   "escalate": false,
+   "summary": "Right-hand shifter no longer changes gear."
+  },
+  "wh-01": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Repeat puncture in the rear tyre."
+  },
+  "wh-02": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Front wheel buckled after a pothole; rider unhurt."
+  },
+  "wh-03": {
+   "category": "wheels",
+   "escalate": true,
+   "summary": "Hairline crack reported on the fork near the steerer tube."
+  },
+  "wh-04": {
+   "category": "wheels",
+   "escalate": false,
+   "summary": "Two broken spokes on the rear wheel; customer wants a price."
+  },
+  "el-01": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Display shows E10 and the assist does not start."
+  },
+  "el-02": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "Battery stops charging at 40 percent."
+  },
+  "el-03": {
+   "category": "electrics",
+   "escalate": false,
+   "summary": "Front light flickers over bumps."
+  },
+  "el-04": {
+   "category": "electrics",
+   "escalate": true,
+   "summary": "E-bike battery swelled and smoked while charging."
+  },
+  "bl-01": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer charged twice for one service."
+  },
+  "bl-02": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks for a refund for a cancelled service."
+  },
+  "bl-03": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks whether the quote includes the new chain."
+  },
+  "bl-04": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer wants the invoice address changed and a confirmation."
+  },
+  "ot-01": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks about Saturday opening hours."
+  },
+  "ot-02": {
+   "category": "billing",
+   "escalate": false,
+   "summary": "Customer asks whether gift cards are sold."
+  },
+  "ot-03": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Greeting with no request."
+  },
+  "ot-04": {
+   "category": "other",
+   "escalate": false,
+   "summary": "Customer asks whether mudguards can be fitted."
+  }
+ }
+}

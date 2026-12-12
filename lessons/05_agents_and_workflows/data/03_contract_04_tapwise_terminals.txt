@@ -1,0 +1,35 @@
+CARD TERMINAL RENTAL AGREEMENT
+
+Between Tapwise Terminals Ltd ("Tapwise") and Spoke & Sprocket Cycle Workshop
+("the Merchant"). Rental reference TW-55092. Start date: 1 April 2026.
+
+1. Equipment. Tapwise rents to the Merchant one countertop card terminal with a
+receipt printer and a charging base.
+
+2. Rental. The rental is GBP 468 a year, collected by direct debit at GBP 39 a
+month. Transaction fees are set out in the separate merchant services schedule.
+
+3. Installation. Tapwise delivers the terminal configured for the Merchant's
+account. The Merchant provides a power socket and an internet connection.
+
+4. Care of equipment. The terminal remains the property of Tapwise. The Merchant
+keeps it in good condition and pays for damage beyond fair wear and tear.
+
+5. Faults. Tapwise replaces a faulty terminal within 2 working days of a fault
+report, at no charge.
+
+6. Security. The Merchant follows the card scheme security rules sent with the
+terminal and reports a lost or stolen terminal within 24 hours.
+
+7. Return. At the end of the rental the Merchant returns the terminal within 10
+days, in the prepaid packaging that Tapwise provides.
+
+8. Term.
+8.1 The minimum rental period is 12 months from the start date.
+8.2 After the minimum period the rental carries on for further periods of 12
+months, unless either party objects in reasonable time before the period ends.
+
+9. Liability. Tapwise is not liable for sales lost while a terminal is out of
+service.
+
+10. Governing law. This agreement is governed by the law of England and Wales.

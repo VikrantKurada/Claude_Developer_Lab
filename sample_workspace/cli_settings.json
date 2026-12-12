@@ -1,0 +1,12 @@
+{
+  "effortLevel": "high",
+  "env": {
+    "WORKSHOP_ENV": "one-off-run"
+  },
+  "permissions": {
+    "defaultMode": "plan",
+    "deny": [
+      "Bash(pnpm install *)"
+    ]
+  }
+}

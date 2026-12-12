@@ -1,0 +1,37 @@
+{
+  "_about": "Five pretend expense claims from the staff of a small bicycle workshop. submitted_text is what the employee typed. EC-104 and EC-105 are awkward on purpose.",
+  "claims": [
+    {
+      "claim_id": "EC-101",
+      "employee": "Dana",
+      "submitted_text": "Train ticket to visit the wheel supplier, 48.00 EUR. Receipt attached."
+    },
+    {
+      "claim_id": "EC-102",
+      "employee": "Imran",
+      "submitted_text": "Team lunch after the stock count, 36.50 EUR, receipt attached."
+    },
+    {
+      "claim_id": "EC-103",
+      "employee": "Sofia",
+      "submitted_text": "Hotel for the trade fair, two nights, 310.00 EUR in total. Receipt attached."
+    },
+    {
+      "claim_id": "EC-104",
+      "employee": "Kenji",
+      "submitted_text": "Taxi from the airport in Osaka, 9800 JPY. I lost the receipt, sorry."
+    },
+    {
+      "claim_id": "EC-105",
+      "employee": "Maya",
+      "submitted_text": "Things for our stand at the trade fair - a banner, cable ties and snacks - 85.40 EUR all together. Receipt attached."
+    }
+  ],
+  "_about_receipts": "receipts_on_file is what the bookkeeping system holds for each claim. EC-104 has no entry: the receipt was never handed in.",
+  "receipts_on_file": {
+    "EC-101": {"merchant": "Regional Rail", "amount": 48.00, "currency": "EUR", "category": "travel"},
+    "EC-102": {"merchant": "Cafe Kettle", "amount": 36.50, "currency": "EUR", "category": "meals"},
+    "EC-103": {"merchant": "Fairground Hotel", "amount": 310.00, "currency": "EUR", "category": "lodging"},
+    "EC-105": {"merchant": "Office Corner", "amount": 85.40, "currency": "EUR", "category": "other"}
+  }
+}

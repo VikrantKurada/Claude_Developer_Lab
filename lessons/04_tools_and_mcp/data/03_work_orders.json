@@ -1,0 +1,32 @@
+{
+  "about": "Three made-up work orders of the bicycle workshop, used by lesson 4.3. 'paid' and 'refunded' are amounts of money; a refund may never exceed paid minus refunded.",
+  "orders": {
+    "WO-1042": {
+      "customer_ref": "C-0192",
+      "bike": "Gravel bike, 1x11 drivetrain, disc brakes",
+      "work_done": "Full drivetrain service: new rear derailleur, chain and cassette",
+      "status": "collected",
+      "paid": 480.00,
+      "refunded": 0.00,
+      "notes": ["Customer reports the gears still skip under load after the service."]
+    },
+    "WO-1043": {
+      "customer_ref": "C-0201",
+      "bike": "Mountain bike, hardtail, hydraulic disc brakes",
+      "work_done": "Front brake pads replaced, rotor cleaned",
+      "status": "collected",
+      "paid": 95.00,
+      "refunded": 0.00,
+      "notes": []
+    },
+    "WO-1047": {
+      "customer_ref": "C-0188",
+      "bike": "City bike, 3-speed hub",
+      "work_done": "Rear wheel trued, new tyre and tube",
+      "status": "ready_for_pickup",
+      "paid": 0.00,
+      "refunded": 0.00,
+      "notes": ["Not paid yet: payment is taken at pickup."]
+    }
+  }
+}

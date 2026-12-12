@@ -1,0 +1,57 @@
+{
+  "about": "Five Messages requests for lesson 2.1, each with exactly one mistake. The lesson's pre-flight check names the mistake. On the claude back end the lesson also sends the FIRST request to the API to show a real HTTP 400, so keep 'assistant speaks first' in first place.",
+  "requests": [
+    {
+      "name": "assistant speaks first",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 300,
+        "messages": [
+          {"role": "assistant", "content": "Welcome to Spoke & Sprocket. How can I help?"},
+          {"role": "user", "content": "I need a brake service."}
+        ]
+      }
+    },
+    {
+      "name": "no max_tokens",
+      "request": {
+        "model": "claude-opus-5-5",
+        "messages": [
+          {"role": "user", "content": "I need a brake service."}
+        ]
+      }
+    },
+    {
+      "name": "misspelt block type",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 300,
+        "messages": [
+          {"role": "user", "content": [{"type": "txt", "text": "I need a brake service."}]}
+        ]
+      }
+    },
+    {
+      "name": "temperature by habit",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 300,
+        "temperature": 0.2,
+        "messages": [
+          {"role": "user", "content": "I need a brake service."}
+        ]
+      }
+    },
+    {
+      "name": "system role first",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 300,
+        "messages": [
+          {"role": "system", "content": "You are the service desk assistant."},
+          {"role": "user", "content": "I need a brake service."}
+        ]
+      }
+    }
+  ]
+}

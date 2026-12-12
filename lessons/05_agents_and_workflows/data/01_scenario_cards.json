@@ -1,0 +1,60 @@
+{
+  "_about": "Five requirement cards for the decision helper in step 8. Change one field, run the lesson again and watch the recommendation and its reasons change. Allowed values: steps = one | several; steps_enumerable, audit_replay_required, human_decision_needed = true | false; input_variability and error_cost = low | high; built_as = single call | workflow | workflow with one agentic step | agent with gated actions | agent.",
+  "cards": [
+    {
+      "id": "C1",
+      "requirement": "Tag each incoming support email with one of six topics",
+      "steps": "one",
+      "steps_enumerable": true,
+      "input_variability": "low",
+      "error_cost": "low",
+      "audit_replay_required": false,
+      "human_decision_needed": false,
+      "built_as": "single call"
+    },
+    {
+      "id": "C2",
+      "requirement": "Check monthly expense claims against the written policy",
+      "steps": "several",
+      "steps_enumerable": true,
+      "input_variability": "low",
+      "error_cost": "high",
+      "audit_replay_required": true,
+      "human_decision_needed": true,
+      "built_as": "agent"
+    },
+    {
+      "id": "C3",
+      "requirement": "Find out why a customer's invoice total is wrong, across billing, orders and email",
+      "steps": "several",
+      "steps_enumerable": false,
+      "input_variability": "high",
+      "error_cost": "low",
+      "audit_replay_required": false,
+      "human_decision_needed": false,
+      "built_as": "workflow"
+    },
+    {
+      "id": "C4",
+      "requirement": "Support assistant that looks up orders and can issue refunds",
+      "steps": "several",
+      "steps_enumerable": false,
+      "input_variability": "high",
+      "error_cost": "high",
+      "audit_replay_required": true,
+      "human_decision_needed": true,
+      "built_as": "agent"
+    },
+    {
+      "id": "C5",
+      "requirement": "Onboard a supplier: the same five checks, documents in any layout or language",
+      "steps": "several",
+      "steps_enumerable": true,
+      "input_variability": "high",
+      "error_cost": "high",
+      "audit_replay_required": true,
+      "human_decision_needed": false,
+      "built_as": "workflow with one agentic step"
+    }
+  ]
+}

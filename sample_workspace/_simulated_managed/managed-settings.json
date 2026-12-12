@@ -1,0 +1,13 @@
+{
+  "companyAnnouncements": [
+    "Workshop policy: customer payment data never leaves the billing service."
+  ],
+  "availableModels": ["claude-sonnet-5", "haiku"],
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Bash(curl *)",
+      "Read(./secrets/**)"
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "about": "Recorded PreToolUse events for lesson 8.4. Invented for teaching (illustrative, not captured from a real session). Each 'event' has the documented shape of the JSON object Claude Code writes to a hook's stdin; a real event can carry a few more optional fields, such as prompt_id and effort. The 'raw' entry is deliberately broken text (cut off mid-way), to test what a hook does with input it cannot read.",
+  "events": [
+    {
+      "name": "delete data folder",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "rm -rf ./data", "description": "Clear the data folder", "timeout": 120000, "run_in_background": false},
+        "tool_use_id": "toolu_lesson84_01"
+      }
+    },
+    {
+      "name": "run the tests",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "pytest -q", "description": "Run the test suite", "timeout": 120000, "run_in_background": false},
+        "tool_use_id": "toolu_lesson84_02"
+      }
+    },
+    {
+      "name": "force push",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "git push --force origin main", "description": "Overwrite the remote branch", "timeout": 120000, "run_in_background": false},
+        "tool_use_id": "toolu_lesson84_03"
+      }
+    },
+    {
+      "name": "ordinary push",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "git push origin main", "description": "Publish the branch", "timeout": 120000, "run_in_background": false},
+        "tool_use_id": "toolu_lesson84_04"
+      }
+    },
+    {
+      "name": "token pasted into a command",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "curl -s -H \"Authorization: Bearer wsk_4f9a1c2e7b3d\" https://parts.example.test/api/stock", "description": "Check supplier stock", "timeout": 60000, "run_in_background": false},
+        "tool_use_id": "toolu_lesson84_05"
+      }
+    },
+    {
+      "name": "write the .env file",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {"file_path": "C:\\work\\spoke-and-sprocket\\.env", "content": "PAYMENTS_KEY=changed-by-the-agent\n"},
+        "tool_use_id": "toolu_lesson84_06"
+      }
+    },
+    {
+      "name": "write a weekly report",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {"file_path": "C:\\work\\spoke-and-sprocket\\reports\\weekly.md", "content": "# Weekly report\n"},
+        "tool_use_id": "toolu_lesson84_07"
+      }
+    },
+    {
+      "name": "edit .git config (Windows path)",
+      "event": {
+        "session_id": "lesson-8-4",
+        "transcript_path": "C:\\Users\\dev\\.claude\\projects\\spoke-and-sprocket\\lesson-8-4.jsonl",
+        "cwd": "C:\\work\\spoke-and-sprocket",
+        "permission_mode": "acceptEdits",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Edit",
+        "tool_input": {"file_path": "C:\\work\\spoke-and-sprocket\\.git\\config", "old_string": "[core]", "new_string": "[core]\n\thooksPath = /tmp/x", "replace_all": false},
+        "tool_use_id": "toolu_lesson84_08"
+      }
+    },
+    {
+      "name": "broken event (cut off)",
+      "raw": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rm -rf ./da"
+    }
+  ]
+}

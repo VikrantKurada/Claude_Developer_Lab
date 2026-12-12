@@ -1,0 +1,7 @@
+{
+  "name": "team guardrails",
+  "version": "0.9.0",
+  "description": "A deliberately broken copy of the team-guardrails plugin, for lesson 6.7",
+  "commands": "commands/status.md",
+  "agents": ["./../shared/reviewer.md"]
+}

@@ -1,0 +1,64 @@
+{
+  "about": "Second draft of the same three tools. Same capabilities as v1; only the contract changed: resource-first names, descriptions that say when to call and when not to, a description on every property, enums for closed sets, and only the fields a call cannot work without marked as required.",
+  "tools": [
+    {
+      "name": "workorders_get",
+      "description": "Return one work order of the bicycle workshop: the bike, the reported problem, its status, its due date and the part numbers (SKUs) it needs. Use it when the question names a work order id or asks about the state of one specific repair. Do not use it to check whether a part is in stock or what a part costs: a work order lists part numbers only, so call parts_search for stock and price. It does not return customer contact details.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "The work order id: WO- followed by four digits, for example WO-1042. Copy it from the conversation. If the customer has not given one, ask for it instead of guessing."
+          },
+          "detail": {
+            "type": "string",
+            "enum": ["summary", "full"],
+            "description": "How much to return. Leave it out for summary (status, due date, part numbers). full adds the diagnosis and the mechanic's notes."
+          }
+        },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "parts_search",
+      "description": "Search the workshop's parts catalogue by part name, category or part number (SKU) and return the matching parts with their price in EUR and the number in stock. Use it when the question is about a physical part: whether it is in stock, what it costs or which parts exist. Do not use it for rules such as warranty, refunds or pickup times: call policies_search for those. It only reads the catalogue and never reserves or orders a part.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words from the part name, or a SKU, for example 'rear derailleur 11-speed' or 'DR-RD-510'. Send the name of the part, not the customer's whole sentence."
+          },
+          "category": {
+            "type": "string",
+            "enum": ["brakes", "cockpit-and-bearings", "drivetrain", "wheels"],
+            "description": "Limit the search to one catalogue category. Leave it out to search every category."
+          },
+          "in_stock_only": {
+            "type": "boolean",
+            "description": "true returns only parts with at least one in stock. Leave it out to get every match together with its stock count."
+          }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "policies_search",
+      "description": "Search the workshop's customer policies (warranty, refunds, cancellation, pickup, loan bikes) and return the best matching passages. Use it when the customer asks what the rules are, for example how long a repair is under warranty or whether a deposit is refunded. Do not use it for parts, prices or stock (call parts_search) or for the state of one repair (call workorders_get). It returns policy text only, never facts about a specific customer or order.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The topic in a few words, for example 'warranty on repairs' or 'cancel a booking'."
+          }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

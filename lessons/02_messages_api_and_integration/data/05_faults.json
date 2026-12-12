@@ -1,0 +1,142 @@
+{
+  "_about": [
+    "Scripted API responses for lesson 2.5. Each scenario is ONE failing response plus",
+    "'lasts_seconds': how long (in simulated seconds) the pretend API keeps returning it.",
+    "null means: waiting never clears it. After that time the pretend API returns 'ok'.",
+    "The status codes, error.type values, header names and body layout follow the Claude",
+    "API documentation. The request ids and every 'message' text are made up for this",
+    "lesson: real wording differs and can change, which is why code must never match on it.",
+    "Nothing in this file was measured."
+  ],
+  "ok": {
+    "status": 200,
+    "headers": {"request-id": "req_lab_0000"},
+    "body": {
+      "type": "message",
+      "role": "assistant",
+      "stop_reason": "end_turn",
+      "content": [{"type": "text", "text": "No booking is needed for a puncture repair."}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "rate limit",
+      "lasts_seconds": 2.0,
+      "response": {
+        "status": 429,
+        "headers": {"retry-after": "2", "anthropic-ratelimit-requests-remaining": "0", "request-id": "req_lab_0001"},
+        "body": {"type": "error", "request_id": "req_lab_0001",
+                 "error": {"type": "rate_limit_error", "message": "This request would exceed your rate limit (made-up wording)."}}
+      }
+    },
+    {
+      "name": "overloaded",
+      "lasts_seconds": 0.5,
+      "response": {
+        "status": 529,
+        "headers": {"request-id": "req_lab_0002"},
+        "body": {"type": "error", "request_id": "req_lab_0002",
+                 "error": {"type": "overloaded_error", "message": "Overloaded (made-up wording)."}}
+      }
+    },
+    {
+      "name": "500 no-retry",
+      "lasts_seconds": null,
+      "response": {
+        "status": 500,
+        "headers": {"x-should-retry": "false", "request-id": "req_lab_0003"},
+        "body": {"type": "error", "request_id": "req_lab_0003",
+                 "error": {"type": "api_error", "message": "Internal server error (made-up wording)."}}
+      }
+    },
+    {
+      "name": "bad request",
+      "lasts_seconds": null,
+      "response": {
+        "status": 400,
+        "headers": {"request-id": "req_lab_0004"},
+        "body": {"type": "error", "request_id": "req_lab_0004",
+                 "error": {"type": "invalid_request_error",
+                           "message": "A tool_result block has no matching tool_use block (made-up wording)."}}
+      }
+    },
+    {
+      "name": "bad credential",
+      "lasts_seconds": null,
+      "response": {
+        "status": 401,
+        "headers": {"request-id": "req_lab_0005"},
+        "body": {"type": "error", "request_id": "req_lab_0005",
+                 "error": {"type": "authentication_error", "message": "The API key is not valid (made-up wording)."}}
+      }
+    },
+    {
+      "name": "unknown model",
+      "lasts_seconds": null,
+      "response": {
+        "status": 404,
+        "headers": {"request-id": "req_lab_0006"},
+        "body": {"type": "error", "request_id": "req_lab_0006",
+                 "error": {"type": "not_found_error", "message": "No such model (made-up wording)."}}
+      }
+    },
+    {
+      "name": "body too large",
+      "note": "On the Claude API a 413 is returned by the edge network before the request reaches the API servers, so a real one may not carry this request id or body. Only the status is shown with confidence here.",
+      "lasts_seconds": null,
+      "response": {
+        "status": 413,
+        "headers": {"request-id": "req_lab_0007"},
+        "body": {"type": "error", "request_id": "req_lab_0007",
+                 "error": {"type": "request_too_large", "message": "The request body is too large (made-up wording)."}}
+      }
+    },
+    {
+      "name": "server timeout",
+      "lasts_seconds": 0.2,
+      "response": {
+        "status": 504,
+        "headers": {"request-id": "req_lab_0008"},
+        "body": {"type": "error", "request_id": "req_lab_0008",
+                 "error": {"type": "timeout_error", "message": "The request timed out (made-up wording)."}}
+      }
+    },
+    {
+      "name": "client timeout",
+      "lasts_seconds": 0.2,
+      "response": {"status": null, "client_error": "timeout"}
+    },
+    {
+      "name": "spend cap",
+      "lasts_seconds": null,
+      "response": {
+        "status": 429,
+        "headers": {"request-id": "req_lab_0010"},
+        "body": {"type": "error", "request_id": "req_lab_0010",
+                 "error": {"type": "rate_limit_error",
+                           "message": "You have reached your API usage limits (made-up wording).",
+                           "details": {"error_code": "enforced_spend_limit_reached"}}}
+      }
+    },
+    {
+      "name": "refusal",
+      "lasts_seconds": null,
+      "response": {
+        "status": 200,
+        "headers": {"request-id": "req_lab_0011"},
+        "body": {"type": "message", "role": "assistant", "content": [], "stop_reason": "refusal",
+                 "stop_details": {"type": "refusal", "category": "cyber",
+                                  "explanation": "Declined by a safety classifier (made-up wording)."}}
+      }
+    },
+    {
+      "name": "error in stream",
+      "lasts_seconds": 0.2,
+      "response": {
+        "status": 200,
+        "headers": {"request-id": "req_lab_0012"},
+        "stream_error": {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded (made-up wording)."}}
+      }
+    }
+  ]
+}

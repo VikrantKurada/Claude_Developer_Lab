@@ -1,0 +1,98 @@
+{
+  "_note": "Design-review rules for lesson 2.6. A rule fires when the design has the requirement named in when_requirement (if any), uses every feature in when_uses_all, uses at least one feature in when_uses_any (if the list is given), and uses none of the features in unless_uses. Facts were checked against the documentation in December 2026; availability and retention terms change, so re-check the named page before relying on a rule.",
+  "rules": [
+    {
+      "id": "retention",
+      "when_requirement": "zero_data_retention",
+      "when_uses_any": ["files_api", "message_batches", "message_threads", "managed_agents_sessions"],
+      "finding": "These features keep data on the server, so they are not eligible for zero data retention: an uploaded file stays until it is deleted or expires, batch results are kept for 29 days, a thread is held in server memory for up to an hour after its last use, and a Managed Agents session persists until you delete it.",
+      "instead": "Send documents inline in each request, call synchronously, and keep the conversation in your own store (stateless replay).",
+      "source": "platform.claude.com/docs: Files API, Batch processing, Message threads, Managed Agents overview (data handling)"
+    },
+    {
+      "id": "platform",
+      "when_requirement": "runs_on_bedrock_or_vertex",
+      "when_uses_any": ["files_api", "message_batches", "message_threads"],
+      "finding": "The Files API, the Message Batches API and message threads are not offered on Amazon Bedrock or Vertex AI at the time of writing.",
+      "instead": "On those platforms use the plain Messages API: synchronous calls, inline documents, stateless replay. Check the platform availability table before designing around any feature.",
+      "source": "Claude API reference: platform availability table"
+    },
+    {
+      "id": "citations_with_json",
+      "when_uses_all": ["citations", "json_output_format"],
+      "finding": "Citations and a JSON output format cannot be combined: the request is rejected with a 400 error.",
+      "instead": "Keep citations and ask for free text, or keep the JSON format and add a quote field to your own schema that your code checks against the document (lesson 3.7).",
+      "source": "Claude API reference: structured outputs, important notes"
+    },
+    {
+      "id": "schema_limits",
+      "when_uses_all": ["schema_numeric_or_length_limits"],
+      "unless_uses": ["client_side_validation"],
+      "finding": "Constrained decoding does not support minimum, maximum, multipleOf, minLength or maxLength. A schema sent to the API with them is rejected with a 400 error; SDK helpers such as messages.parse() in Python remove them from the schema they send and check them in your process (not every helper validates, so check yours). Either way the API does not enforce them.",
+      "instead": "Validate ranges and lengths in your own code after parsing (lesson 3.6) and treat a failure like any other bad reply.",
+      "source": "platform.claude.com/docs: Structured outputs (JSON Schema limitations, How SDK transformation works)"
+    },
+    {
+      "id": "thread_as_storage",
+      "when_requirement": "conversation_lasts_days",
+      "when_uses_all": ["message_threads"],
+      "unless_uses": ["own_history_store"],
+      "finding": "A message thread expires 5 minutes after its last request, and continuing an expired one returns 404 thread_not_found. A thread makes long loops faster; it is not storage.",
+      "instead": "Keep every message in your own store and replay the full conversation in a new create request when the thread is gone.",
+      "source": "Claude API reference: message threads"
+    },
+    {
+      "id": "file_id_from_client",
+      "when_uses_all": ["file_id_from_client"],
+      "finding": "A file_id is scoped to the whole workspace, not to one end user. Accepting one from the browser lets a user read a file that another user uploaded.",
+      "instead": "Keep a server-side map from your user to their file ids. The browser sends your own reference; your server looks the file_id up.",
+      "source": "platform.claude.com/docs: Files API (workspace access warning)"
+    },
+    {
+      "id": "bare_skips_project_files",
+      "when_uses_all": ["claude_p_bare"],
+      "when_uses_any": ["depends_on_claude_md", "depends_on_hooks"],
+      "finding": "claude -p --bare skips auto-discovery of hooks, skills, custom commands, subagents, MCP servers, auto memory and CLAUDE.md, and hooks do not run in bare mode at all.",
+      "instead": "Pass what the run needs explicitly (--append-system-prompt, --settings, --mcp-config) and enforce hard limits with permission rules, which bare mode still reads. Or drop --bare, remembering that a plain -p run executes the project's hooks and connects its MCP servers with no trust prompt, so only do that in a checkout you trust.",
+      "source": "code.claude.com/docs/en/headless (bare mode)"
+    },
+    {
+      "id": "structured_output_unchecked",
+      "when_uses_all": ["claude_p_json_schema"],
+      "unless_uses": ["checks_structured_output_present"],
+      "finding": "With --output-format json --json-schema the result is in the structured_output field, and that field is missing when the run ended without valid output (for example when the request was declined).",
+      "instead": "Check that the field is present before using it, and fail the job loudly when it is not.",
+      "source": "code.claude.com/docs/en/headless (structured output)"
+    },
+    {
+      "id": "sdk_claude_md_not_loaded",
+      "when_uses_all": ["agent_sdk", "setting_sources_empty", "depends_on_claude_md"],
+      "finding": "The Agent SDK reads CLAUDE.md only when the matching setting source is enabled. An empty setting_sources list loads none, so the project instructions never reach the model.",
+      "instead": "Use setting_sources=[\"project\"], or move the instruction into system_prompt.",
+      "source": "code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+    },
+    {
+      "id": "sdk_minimal_system_prompt",
+      "when_uses_all": ["agent_sdk", "expects_claude_code_behaviour"],
+      "unless_uses": ["claude_code_preset"],
+      "finding": "With system_prompt unset the Agent SDK uses a minimal prompt that covers tool calling and omits the rest of the Claude Code preset, including its security and safety instructions. claude -p, by contrast, uses the Claude Code system prompt by default.",
+      "instead": "Ask for the preset: system_prompt={\"type\": \"preset\", \"preset\": \"claude_code\", \"append\": \"...\"}.",
+      "source": "code.claude.com/docs/en/agent-sdk/modifying-system-prompts"
+    },
+    {
+      "id": "guidance_only",
+      "when_uses_all": ["hard_rule_only_in_instructions"],
+      "unless_uses": ["enforced_by_hook_or_permission"],
+      "finding": "A rule written only in CLAUDE.md or in a prompt is guidance. The model usually follows it; nothing guarantees it.",
+      "instead": "Add a PreToolUse hook or a permission rule (deny is checked first, then ask, then allow) for anything that must never happen.",
+      "source": "code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "session_shape_untested",
+      "when_uses_all": ["tested_with_short_stateless_calls", "ships_long_resumed_sessions"],
+      "finding": "The tests exercise short stateless calls, but production runs long resumed sessions. A long history, compaction and a system prompt recorded on the session's first request all behave differently from a fresh call.",
+      "instead": "Test the session shape you ship: resume a real session with a long history inside the test.",
+      "source": "code.claude.com/docs/en/agent-sdk/modifying-system-prompts (change the prompt of an existing session)"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "about": "Illustrative outputs of: claude -p ... --output-format json --json-schema <04_review_schema.json>. Assembled by hand from the documented field names; not captured from a real run, and the numbers are not measurements.",
+  "cases": [
+    {
+      "name": "A clean run",
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "duration_ms": 9120,
+        "duration_api_ms": 8030,
+        "num_turns": 1,
+        "result": "Two findings in services/billing/invoice.py.",
+        "stop_reason": "end_turn",
+        "session_id": "7b2e4c10-5a9d-4f31-8c07-1e6f3b9d2a44",
+        "total_cost_usd": 0.0187,
+        "usage": {"input_tokens": 1850, "output_tokens": 120},
+        "permission_denials": [],
+        "structured_output": {
+          "findings": [
+            {"file": "services/billing/invoice.py", "issue": "import math is never used", "severity": "low"},
+            {"file": "services/billing/invoice.py", "issue": "tax uses float round(), which rounds halves to even, not up", "severity": "high"}
+          ],
+          "verdict": "request_changes"
+        }
+      }
+    },
+    {
+      "name": "The run ended without structured output",
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "duration_ms": 4410,
+        "duration_api_ms": 3990,
+        "num_turns": 1,
+        "result": "I can only review a diff; the input was empty.",
+        "stop_reason": "end_turn",
+        "session_id": "0c5d8e21-93b4-4e7a-a1f2-6d0b7c3e9f58",
+        "total_cost_usd": 0.0061,
+        "usage": {"input_tokens": 1210, "output_tokens": 24},
+        "permission_denials": []
+      }
+    },
+    {
+      "name": "Exit code 0, but a tool call was denied",
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "type": "result",
+        "subtype": "success",
+        "is_error": false,
+        "duration_ms": 12880,
+        "duration_api_ms": 10450,
+        "num_turns": 3,
+        "result": "Review done. I could not run the tests.",
+        "stop_reason": "end_turn",
+        "session_id": "e8a1f7b3-2c6d-4d90-b5e4-9a3c1f0d7e62",
+        "total_cost_usd": 0.0294,
+        "usage": {"input_tokens": 3920, "output_tokens": 160},
+        "permission_denials": [
+          {"tool_name": "Bash", "tool_use_id": "toolu_07", "tool_input": {"command": "python scripts/run_tests.py"}}
+        ],
+        "structured_output": {
+          "findings": [
+            {"file": "services/billing/invoice.py", "issue": "import math is never used", "severity": "low"}
+          ],
+          "verdict": "approve"
+        }
+      }
+    },
+    {
+      "name": "The schema itself was rejected before the run started",
+      "exit_code": 1,
+      "stderr": "Error: --json-schema is not a valid JSON Schema (followed by the validator's diagnostic)",
+      "stdout": ""
+    }
+  ]
+}

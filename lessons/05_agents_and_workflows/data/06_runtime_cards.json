@@ -1,0 +1,81 @@
+{
+  "about": "Requirement cards for lesson 5.6. Each card describes one agent feature a team wants to build. choose_runtime() in the lesson reads the fields below and picks who should run the agent loop. Change a field and run the lesson again.",
+  "fields": {
+    "max_run_minutes": "how long one run may take, start to finish",
+    "needs_resume_after_disconnect": "the run must carry on, and be picked up again, if the caller's connection or laptop goes away",
+    "needs_sandboxed_code_execution": "the agent runs shell commands or code, so it needs an isolated machine to do that on",
+    "files_must_stay_in_own_network": "the files the agent works on may not be copied to a provider's machines",
+    "needs_custom_transport_or_request_shapes": "requests must go through something an SDK helper cannot drive, for example a company gateway that signs each request",
+    "wants_claude_code_tools_and_project_config": "the team wants Claude Code's built-in tools and its project files (CLAUDE.md, skills, hooks) inside its own program",
+    "beta_acceptable": "the team may depend on a beta API surface",
+    "team_can_operate_a_sandbox": "the team can run and secure its own container or worker machines"
+  },
+  "cards": [
+    {
+      "name": "Counter assistant: answer 'is my bike ready?'",
+      "max_run_minutes": 0.1,
+      "needs_resume_after_disconnect": false,
+      "needs_sandboxed_code_execution": false,
+      "files_must_stay_in_own_network": false,
+      "needs_custom_transport_or_request_shapes": false,
+      "wants_claude_code_tools_and_project_config": false,
+      "beta_acceptable": true,
+      "team_can_operate_a_sandbox": false
+    },
+    {
+      "name": "Invoice helper behind the head office signing gateway",
+      "max_run_minutes": 0.5,
+      "needs_resume_after_disconnect": false,
+      "needs_sandboxed_code_execution": false,
+      "files_must_stay_in_own_network": false,
+      "needs_custom_transport_or_request_shapes": true,
+      "wants_claude_code_tools_and_project_config": false,
+      "beta_acceptable": true,
+      "team_can_operate_a_sandbox": false
+    },
+    {
+      "name": "Repo tidy-up bot that follows our CLAUDE.md, skills and hooks",
+      "max_run_minutes": 10,
+      "needs_resume_after_disconnect": false,
+      "needs_sandboxed_code_execution": false,
+      "files_must_stay_in_own_network": false,
+      "needs_custom_transport_or_request_shapes": false,
+      "wants_claude_code_tools_and_project_config": true,
+      "beta_acceptable": true,
+      "team_can_operate_a_sandbox": true
+    },
+    {
+      "name": "Two-hour parts-catalogue migration with scripts and reports",
+      "max_run_minutes": 120,
+      "needs_resume_after_disconnect": true,
+      "needs_sandboxed_code_execution": true,
+      "files_must_stay_in_own_network": false,
+      "needs_custom_transport_or_request_shapes": false,
+      "wants_claude_code_tools_and_project_config": false,
+      "beta_acceptable": true,
+      "team_can_operate_a_sandbox": false
+    },
+    {
+      "name": "Same migration, but customer files must stay on our network",
+      "max_run_minutes": 120,
+      "needs_resume_after_disconnect": true,
+      "needs_sandboxed_code_execution": true,
+      "files_must_stay_in_own_network": true,
+      "needs_custom_transport_or_request_shapes": false,
+      "wants_claude_code_tools_and_project_config": false,
+      "beta_acceptable": true,
+      "team_can_operate_a_sandbox": true
+    },
+    {
+      "name": "Nightly stock analysis; procurement forbids beta services",
+      "max_run_minutes": 45,
+      "needs_resume_after_disconnect": true,
+      "needs_sandboxed_code_execution": true,
+      "files_must_stay_in_own_network": false,
+      "needs_custom_transport_or_request_shapes": false,
+      "wants_claude_code_tools_and_project_config": false,
+      "beta_acceptable": false,
+      "team_can_operate_a_sandbox": true
+    }
+  ]
+}

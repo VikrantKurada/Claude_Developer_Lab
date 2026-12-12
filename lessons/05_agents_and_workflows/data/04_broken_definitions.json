@@ -1,0 +1,150 @@
+{
+  "about": "Eight agent definitions with one defect each, for lesson 5.4. 'broken' and 'fixed' hold the keyword arguments someone would pass to ClaudeAgentOptions (kind 'options') or AgentDefinition (kind 'agent'); only the fields that matter for the defect are shown. Two things are simplified so the file can stay plain JSON: a callback is written as a string in angle brackets, and an in-process tool server is written as {\"tools\": [...names...]}. 'expects' states what the team wanted, because a checker cannot guess intent. 'probe' is one tool call to push through the lesson's permission walk-through.",
+  "cases": [
+    {
+      "id": 1,
+      "title": "The read-only agent that was not read-only",
+      "kind": "options",
+      "symptom": "A research agent that was meant to be read-only deleted a build folder with a shell command.",
+      "expects": {},
+      "broken": {
+        "allowed_tools": ["Read", "Grep"],
+        "permission_mode": "bypassPermissions"
+      },
+      "fixed": {
+        "tools": ["Read", "Glob", "Grep"],
+        "allowed_tools": ["Read", "Glob", "Grep"],
+        "permission_mode": "dontAsk"
+      },
+      "probe": {"tool": "Bash", "arg": "rm -rf build"}
+    },
+    {
+      "id": 2,
+      "title": "The custom tool that is always refused",
+      "kind": "options",
+      "symptom": "The agent keeps answering that it is not permitted to look up the order. The lookup function is never called.",
+      "expects": {},
+      "broken": {
+        "mcp_servers": {"orders": {"tools": ["get_order"]}},
+        "allowed_tools": ["Read", "get_order"],
+        "permission_mode": "dontAsk"
+      },
+      "fixed": {
+        "mcp_servers": {"orders": {"tools": ["get_order"]}},
+        "allowed_tools": ["Read", "mcp__orders__get_order"],
+        "permission_mode": "dontAsk"
+      },
+      "probe": {"tool": "mcp__orders__get_order", "arg": ""}
+    },
+    {
+      "id": 3,
+      "title": "The subagent that crashes before the first model call",
+      "kind": "agent",
+      "symptom": "The service stops at start-up with a TypeError. No request ever reaches the model.",
+      "expects": {},
+      "broken": {
+        "description": "Reads contracts and answers one question with quoted evidence.",
+        "prompt": "You read contracts for a bicycle repair workshop.",
+        "tools": ["Read", "Grep", "Glob"],
+        "max_turns": 6,
+        "disallowed_tools": ["Write"]
+      },
+      "fixed": {
+        "description": "Reads contracts and answers one question with quoted evidence.",
+        "prompt": "You read contracts for a bicycle repair workshop.",
+        "tools": ["Read", "Grep", "Glob"],
+        "maxTurns": 6,
+        "disallowedTools": ["Write"]
+      }
+    },
+    {
+      "id": 4,
+      "title": "The project rules that never loaded",
+      "kind": "options",
+      "symptom": "The agent read the .env file although the repository's .claude/settings.json denies it, and it ignores the house rules in CLAUDE.md.",
+      "expects": {"project_settings": true},
+      "broken": {
+        "cwd": "sample_workspace",
+        "setting_sources": ["user"],
+        "allowed_tools": ["Read", "Glob", "Grep"]
+      },
+      "fixed": {
+        "cwd": "sample_workspace",
+        "setting_sources": ["project"],
+        "allowed_tools": ["Read", "Glob", "Grep"]
+      }
+    },
+    {
+      "id": 5,
+      "title": "The hosted service that picked up somebody's home folder",
+      "kind": "options",
+      "symptom": "A service that runs one agent per customer started following instructions nobody on the team wrote. They came from ~/.claude/CLAUDE.md, in the home folder of the account the service runs under.",
+      "expects": {"tenant_isolation": true},
+      "broken": {
+        "cwd": "/srv/tenants/acme",
+        "allowed_tools": ["Read", "Glob", "Grep"],
+        "permission_mode": "dontAsk"
+      },
+      "fixed": {
+        "cwd": "/srv/tenants/acme",
+        "setting_sources": [],
+        "env": {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"},
+        "allowed_tools": ["Read", "Glob", "Grep"],
+        "permission_mode": "dontAsk"
+      }
+    },
+    {
+      "id": 6,
+      "title": "The approval callback that never fires",
+      "kind": "options",
+      "symptom": "Refunds go out without the approval step our callback implements. The callback's own log is empty.",
+      "expects": {"callback_must_see": ["mcp__payments__refund"]},
+      "broken": {
+        "mcp_servers": {"payments": {"tools": ["refund_preview", "refund"]}},
+        "allowed_tools": ["mcp__payments__refund_preview", "mcp__payments__refund"],
+        "can_use_tool": "<approve_refund callback>",
+        "permission_mode": "default"
+      },
+      "fixed": {
+        "mcp_servers": {"payments": {"tools": ["refund_preview", "refund"]}},
+        "allowed_tools": ["mcp__payments__refund_preview"],
+        "can_use_tool": "<approve_refund callback>",
+        "permission_mode": "default"
+      },
+      "probe": {"tool": "mcp__payments__refund", "arg": ""}
+    },
+    {
+      "id": 7,
+      "title": "The deny rule that matches nothing",
+      "kind": "options",
+      "symptom": "The agent overwrote a file under secrets/ although the definition has a deny rule for that folder.",
+      "expects": {},
+      "broken": {
+        "permission_mode": "acceptEdits",
+        "disallowed_tools": ["Write(/secrets/**)"]
+      },
+      "fixed": {
+        "permission_mode": "acceptEdits",
+        "disallowed_tools": ["Edit(/secrets/**)"]
+      },
+      "probe": {"tool": "Write", "arg": "/secrets/api-keys.txt"}
+    },
+    {
+      "id": 8,
+      "title": "The nightly job with no ceiling",
+      "kind": "options",
+      "symptom": "A nightly job ran for hours on one vague ticket. The morning report showed 'None' where the answer should be.",
+      "expects": {"unattended": true},
+      "broken": {
+        "allowed_tools": ["Read", "Glob", "Grep"],
+        "permission_mode": "dontAsk"
+      },
+      "fixed": {
+        "allowed_tools": ["Read", "Glob", "Grep"],
+        "permission_mode": "dontAsk",
+        "max_turns": 20,
+        "max_budget_usd": 2.0
+      }
+    }
+  ]
+}

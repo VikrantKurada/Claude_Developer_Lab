@@ -1,0 +1,50 @@
+{
+  "about": "What arrived at the Spoke & Sprocket service desk today. Each entry is the metadata an upload form gives an application: a name, a size and who sent it. Only refund_policy.pdf and receipt.png exist on disk (as 04_refund_policy.pdf and 04_receipt.png); the others are described here because the router decides from the name and the size alone.",
+  "files": [
+    {
+      "name": "refund_policy.pdf",
+      "size_bytes": 1018,
+      "uploaded_by": "north-street"
+    },
+    {
+      "name": "receipt.png",
+      "size_bytes": 21569,
+      "uploaded_by": "north-street"
+    },
+    {
+      "name": "call_notes.txt",
+      "size_bytes": 2140,
+      "uploaded_by": "north-street"
+    },
+    {
+      "name": "orders.csv",
+      "size_bytes": 48211,
+      "uploaded_by": "harbour-road"
+    },
+    {
+      "name": "memo.docx",
+      "size_bytes": 31870,
+      "uploaded_by": "harbour-road"
+    },
+    {
+      "name": "budget.xlsx",
+      "size_bytes": 92544,
+      "uploaded_by": "harbour-road"
+    },
+    {
+      "name": "ride_data.parquet",
+      "size_bytes": 7340032,
+      "uploaded_by": "harbour-road"
+    },
+    {
+      "name": "old_backup.zip",
+      "size_bytes": 15728640,
+      "uploaded_by": "north-street"
+    },
+    {
+      "name": "catalogue_scan.pdf",
+      "size_bytes": 629145600,
+      "uploaded_by": "north-street"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": ["refund", "delivery", "repair", "other"],
+      "description": "What the customer mainly wants."
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["low", "normal", "high"],
+      "description": "high when the customer names a deadline or a safety problem."
+    },
+    "order_id": {
+      "type": "string",
+      "description": "The order id exactly as the customer wrote it, or an empty string when none is given."
+    },
+    "items_affected": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "How many items the message is about."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "One sentence a colleague can act on."
+    }
+  },
+  "required": ["category", "urgency", "order_id", "items_affected", "summary"],
+  "additionalProperties": false
+}

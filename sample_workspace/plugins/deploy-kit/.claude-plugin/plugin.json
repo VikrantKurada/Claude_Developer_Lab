@@ -1,0 +1,9 @@
+{
+  "name": "deploy-kit",
+  "version": "3.1.0",
+  "description": "Deployment checklist skill that relies on two other plugins",
+  "dependencies": [
+    "audit-logger",
+    { "name": "secrets-vault", "version": "~2.1.0" }
+  ]
+}

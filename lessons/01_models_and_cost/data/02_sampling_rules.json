@@ -1,0 +1,27 @@
+{
+  "about": "Data for lesson 1.2: how the Claude Messages API treats the sampling parameters temperature, top_p and top_k, per model and per API version. Recorded on 2026-12-11 from the Claude API reference (model migration guide, API version migration guide, error codes). Rules change with releases: check https://platform.claude.com/docs before relying on a row.",
+  "sampling_fields": ["temperature", "top_p", "top_k"],
+  "api_versions": {
+    "2023-06-01": "The earlier API version. Whether a sampling parameter is accepted depends on the model (see the table of models).",
+    "2026-10-21": "The current API version. A Messages request that sends temperature, top_p or top_k is rejected with HTTP 400 on EVERY model, even at the default value."
+  },
+  "rules": {
+    "removed": "The model no longer has these parameters. Any value, the default included, is rejected with HTTP 400.",
+    "default_only": "Only the default value is accepted (and only on API version 2023-06-01). Any other value is rejected with HTTP 400.",
+    "allowed": "The parameters are accepted on API version 2023-06-01 (temperature from 0.0 to 1.0; with extended thinking on, the accepted values are restricted). Sending temperature AND top_p together is still an error: keep at most one."
+  },
+  "models": [
+    {"model": "claude-fable-5-2",  "generation": "current",  "rule": "removed"},
+    {"model": "claude-opus-5-5",   "generation": "current",  "rule": "removed"},
+    {"model": "claude-sonnet-5-5", "generation": "current",  "rule": "default_only", "defaults": {"temperature": 1}},
+    {"model": "claude-haiku-5-5",  "generation": "current",  "rule": "default_only", "defaults": {"temperature": 1, "top_p": 0.99}},
+    {"model": "claude-opus-5",     "generation": "previous", "rule": "removed"},
+    {"model": "claude-opus-4-8",   "generation": "previous", "rule": "removed"},
+    {"model": "claude-opus-4-7",   "generation": "previous", "rule": "removed"},
+    {"model": "claude-sonnet-5",   "generation": "previous", "rule": "default_only", "defaults": {"temperature": 1},
+     "note": "Anthropic's reference is not uniform on this model: some passages say simply that these fields are not accepted, while the Sonnet 5 migration section and the Python SDK upgrade guide say only non-default values are rejected and the default is still accepted on 2023-06-01. All agree that any non-default value is a 400, and leaving the fields out is always accepted."},
+    {"model": "claude-opus-4-6",   "generation": "older",    "rule": "allowed"},
+    {"model": "claude-sonnet-4-6", "generation": "older",    "rule": "allowed"},
+    {"model": "claude-haiku-4-5",  "generation": "older",    "rule": "allowed"}
+  ]
+}

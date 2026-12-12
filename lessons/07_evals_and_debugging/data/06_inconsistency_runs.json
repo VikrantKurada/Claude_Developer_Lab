@@ -1,0 +1,29 @@
+{
+  "about": "Lesson 7.6, inconsistency case. Scripted repeats of one ambiguous ticket, a recorded 20-ticket x 5-repeat grid, and a long summary that contradicts itself. Recorded examples are illustrative, not measurements.",
+  "ticket": "I was charged twice after resetting my password.",
+  "scripted_before": ["billing", "account", "billing", "Account", "billing"],
+  "scripted_after": ["billing", "billing", "billing", "billing", "billing"],
+  "grid": [
+    {"id": "T01", "ticket": "Refund for a cancelled service has not arrived.", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T02", "ticket": "I cannot sign in to the booking site.", "runs": ["account", "account", "account", "account", "account"]},
+    {"id": "T03", "ticket": "The booking page shows an error when I pick a date.", "runs": ["technical", "technical", "technical", "technical", "technical"]},
+    {"id": "T04", "ticket": "Invoice shows a part I did not order.", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T05", "ticket": "Please change the email address on my profile.", "runs": ["account", "account", "account", "account", "account"]},
+    {"id": "T06", "ticket": "The app crashes when I open my work orders.", "runs": ["technical", "technical", "technical", "technical", "technical"]},
+    {"id": "T07", "ticket": "I was charged twice after resetting my password.", "runs": ["billing", "account", "billing", "account", "billing"]},
+    {"id": "T08", "ticket": "Can I pay the deposit in two parts?", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T09", "ticket": "Two-step sign-in code never arrives.", "runs": ["account", "account", "account", "account", "account"]},
+    {"id": "T10", "ticket": "The repair status page has not updated for a week.", "runs": ["technical", "technical", "technical", "technical", "technical"]},
+    {"id": "T11", "ticket": "My card was declined but the money left my account.", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T12", "ticket": "Reset link opens a blank page.", "runs": ["technical", "account", "technical", "technical", "technical"]},
+    {"id": "T13", "ticket": "Delete my account and my data, please.", "runs": ["account", "account", "account", "account", "account"]},
+    {"id": "T14", "ticket": "The quote total does not add up.", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T15", "ticket": "Notifications about my bike stopped arriving.", "runs": ["technical", "technical", "technical", "technical", "technical"]},
+    {"id": "T16", "ticket": "My login works on the app but not on the website.", "runs": ["account", "technical", "account", "technical", "account"]},
+    {"id": "T17", "ticket": "Gift voucher was not applied at checkout.", "runs": ["billing", "billing", "billing", "billing", "billing"]},
+    {"id": "T18", "ticket": "Someone else's name appears on my profile.", "runs": ["account", "account", "account", "account", "account"]},
+    {"id": "T19", "ticket": "Uploading a photo of the damage fails.", "runs": ["technical", "technical", "technical", "technical", "technical"]},
+    {"id": "T20", "ticket": "Charged a late fee although I collected on time.", "runs": ["billing", "billing", "billing", "billing", "billing"]}
+  ],
+  "long_summary": "Work order WO-1042: the rear derailleur was replaced and the gears were indexed. Parts came to $62.00 and labour to $22.00, so the repair total is $84.00. The customer asked about a chain upgrade, which was quoted separately and not fitted. The bike was test-ridden and is ready for collection. Final total due on collection: $96.00."
+}

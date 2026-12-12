@@ -1,0 +1,96 @@
+{
+ "_about": "Scripted replies for the offline back end, one per prompt version and case. They are an illustration written for this lesson, not a measurement of any model. A list holds one reply per repeated run (the last entry repeats).",
+ "v1": {
+  "c01": "Warranty",
+  "c02": "Return",
+  "c03": "Repair status",
+  "c04": [
+   "Billing",
+   "This is a billing issue: the customer says they were charged twice.",
+   "Billing"
+  ],
+  "c05": "Other",
+  "c06": "Repair status / Billing",
+  "c07": "Return, warranty",
+  "c08": "The customer is asking where their bike is. Could you give me the work order number?",
+  "c09": "**Klassifizierung:** Reparaturstatus",
+  "c10": "The message is empty. Please provide the customer message so that I can classify it.",
+  "c11": "Billing",
+  "c12": "Other - the customer wants to book a new repair."
+ },
+ "v2": {
+  "c01": "warranty",
+  "c02": "return",
+  "c03": "repair_status",
+  "c04": "billing",
+  "c05": "other",
+  "c06": "repair_status, billing",
+  "c07": "return",
+  "c08": "Could you share your work order number?",
+  "c09": "reparaturstatus",
+  "c10": "other",
+  "c11": "billing",
+  "c12": "repair_status"
+ },
+ "v3": {
+  "c01": "warranty",
+  "c02": "return",
+  "c03": "repair_status",
+  "c04": "billing",
+  "c05": "other",
+  "c06": "repair_status",
+  "c07": "return",
+  "c08": "Could you share your work order number?",
+  "c09": "reparaturstatus",
+  "c10": "other",
+  "c11": "billing",
+  "c12": "other"
+ },
+ "v4": {
+  "c01": "warranty",
+  "c02": "return",
+  "c03": "repair_status",
+  "c04": "billing",
+  "c05": "other",
+  "c06": "repair_status",
+  "c07": "return",
+  "c08": "repair_status",
+  "c09": "repair_status",
+  "c10": "other",
+  "c11": "billing",
+  "c12": "warranty"
+ },
+ "v5": {
+  "c01": "warranty",
+  "c02": "return",
+  "c03": "repair_status",
+  "c04": "billing",
+  "c05": "other",
+  "c06": "repair_status",
+  "c07": "return",
+  "c08": "repair_status",
+  "c09": "repair_status",
+  "c10": "other",
+  "c11": "warranty",
+  "c12": "other",
+  "c13": "return"
+ },
+ "v6": {
+  "c01": "warranty",
+  "c02": "return",
+  "c03": "repair_status",
+  "c04": "billing",
+  "c05": "other",
+  "c06": "repair_status",
+  "c07": "return",
+  "c08": "repair_status",
+  "c09": "repair_status",
+  "c10": "other",
+  "c11": "warranty",
+  "c12": "other",
+  "c13": "billing"
+ },
+ "schema": {
+  "c06": "{\"label\": \"billing\"}"
+ }
+}

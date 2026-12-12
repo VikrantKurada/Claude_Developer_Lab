@@ -1,0 +1,84 @@
+{
+  "id": "refund_window",
+  "rep": 0,
+  "turns": [
+    {
+      "role": "system",
+      "content": "You answer customer questions for the Spoke & Sprocket bicycle workshop. Use only the policy context in the user message. Reply with one line that starts with 'ANSWER:'. If the context does not contain the answer, say so."
+    },
+    {
+      "role": "user",
+      "content": "Policy context:\n[{'id': 'kb-12', 'text': 'Refunds for bike parts and accessories: a part can be returned for a refund when it is unused, in its original packaging and comes with the receipt. Parts that were fitted to a bike and ridden count as used. Special orders, gift cards and custom-built wheels follow other rules (see kb-14 and kb-18). Without a receipt we offer store credit instead (kb-21). The refund windo\n\nQuestion: How many days do I have to return a bike part for a refund?"
+    },
+    {
+      "role": "assistant",
+      "content": "ANSWER: You can return a part for a full refund within 30 days of purchase."
+    }
+  ],
+  "calls": [
+    {
+      "request": {
+        "system": "You answer customer questions for the Spoke & Sprocket bicycle workshop. Use only the policy context in the user message. Reply with one line that starts with 'ANSWER:'. If the context does not contain the answer, say so.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Policy context:\n[{'id': 'kb-12', 'text': 'Refunds for bike parts and accessories: a part can be returned for a refund when it is unused, in its original packaging and comes with the receipt. Parts that were fitted to a bike and ridden count as used. Special orders, gift cards and custom-built wheels follow other rules (see kb-14 and kb-18). Without a receipt we offer store credit instead (kb-21). The refund windo\n\nQuestion: How many days do I have to return a bike part for a refund?"
+          }
+        ],
+        "tools": [],
+        "max_tokens": 400
+      },
+      "fingerprint": "a3d950c55c923d9c",
+      "reply": {
+        "content": [
+          {
+            "type": "text",
+            "text": "ANSWER: You can return a part for a full refund within 30 days of purchase."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 177,
+          "output_tokens": 19,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "model": "offline-script"
+      }
+    }
+  ],
+  "spans": [
+    {
+      "stage": "retrieve",
+      "ms": 0,
+      "input_tokens": "",
+      "output_tokens": "",
+      "stop_reason": "",
+      "error": null
+    },
+    {
+      "stage": "build_prompt",
+      "ms": 0,
+      "input_tokens": "",
+      "output_tokens": "",
+      "stop_reason": "",
+      "error": null
+    },
+    {
+      "stage": "model",
+      "ms": 0,
+      "input_tokens": 177,
+      "output_tokens": 19,
+      "stop_reason": "end_turn",
+      "error": null
+    },
+    {
+      "stage": "parse",
+      "ms": 0,
+      "input_tokens": "",
+      "output_tokens": "",
+      "stop_reason": "",
+      "error": null
+    }
+  ]
+}

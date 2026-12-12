@@ -1,0 +1,30 @@
+{
+  "_about": "Four customer messages with the category a careful person would choose. Small on purpose: the lesson shows the mechanics of a promotion gate, not a trustworthy score. A real gate uses many more cases (module 7).",
+  "categories": ["brakes", "gears", "wheels", "electrics", "other"],
+  "cases": [
+    {
+      "message": "The rear brake lever goes all the way to the bar and the bike barely slows down.",
+      "expected": "brakes",
+      "offline_v2": "brakes",
+      "offline_v3": "{\"category\": \"brakes\", \"urgency\": \"today\"}"
+    },
+    {
+      "message": "The chain jumps between sprockets whenever I pedal hard uphill.",
+      "expected": "gears",
+      "offline_v2": "gears",
+      "offline_v3": "{\"category\": \"gears\", \"urgency\": \"normal\"}"
+    },
+    {
+      "message": "My e-bike display stays dark although the battery is fully charged.",
+      "expected": "electrics",
+      "offline_v2": "electrics",
+      "offline_v3": "{\"category\": \"electrics\", \"urgency\": \"normal\"}"
+    },
+    {
+      "message": "Are you open on Sunday? I would like to look at helmets.",
+      "expected": "other",
+      "offline_v2": "wheels",
+      "offline_v3": "{\"category\": \"other\", \"urgency\": \"normal\"}"
+    }
+  ]
+}

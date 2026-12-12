@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WO-1041",
+    "customer_ref": "C-0187",
+    "bike": "City bike, 3-speed hub, step-through frame",
+    "status": "ready_for_pickup",
+    "reported_problem": "Rear tyre keeps going flat.",
+    "diagnosis": "Worn tyre with embedded glass; inner tube punctured twice.",
+    "parts": ["WH-TB-700", "WH-TY-735"],
+    "labour_minutes": 30,
+    "due_date": "2026-03-04",
+    "notes": ["Customer asked for a phone call when the bike is ready."]
+  },
+  {
+    "id": "WO-1042",
+    "customer_ref": "C-0192",
+    "bike": "Gravel bike, 1x11 drivetrain, disc brakes",
+    "status": "waiting_for_parts",
+    "reported_problem": "Gears skip under load and the chain drops off the largest sprocket.",
+    "diagnosis": "Bent rear derailleur cage; chain stretched beyond the wear limit.",
+    "parts": ["DR-RD-510", "DR-CH-011"],
+    "labour_minutes": 75,
+    "due_date": "2026-03-06",
+    "notes": ["Derailleur hanger checked: straight.", "Customer approved up to 200 EUR in total."]
+  },
+  {
+    "id": "WO-1043",
+    "customer_ref": "C-0201",
+    "bike": "Mountain bike, hardtail, hydraulic disc brakes",
+    "status": "in_progress",
+    "reported_problem": "Front brake squeals and feels weak.",
+    "diagnosis": "Pads contaminated with oil; rotor within thickness limit.",
+    "parts": ["BR-PD-034"],
+    "labour_minutes": 40,
+    "due_date": "2026-03-05",
+    "notes": []
+  },
+  {
+    "id": "WO-1044",
+    "customer_ref": "C-0192",
+    "bike": "Touring bike, 3x9 drivetrain, rim brakes",
+    "status": "intake",
+    "reported_problem": "Creaking noise when pedalling hard.",
+    "diagnosis": "",
+    "parts": [],
+    "labour_minutes": 0,
+    "due_date": "2026-03-10",
+    "notes": ["Not yet inspected."]
+  }
+]

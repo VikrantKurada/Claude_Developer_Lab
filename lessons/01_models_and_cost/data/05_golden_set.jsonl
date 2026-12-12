@@ -1,0 +1,20 @@
+{"id": "C01", "message": "My rear derailleur skips when I shift onto the biggest cog.", "expected": "repair", "hard": false}
+{"id": "C02", "message": "Do you have 700x28 inner tubes in stock?", "expected": "parts", "hard": false}
+{"id": "C03", "message": "I need a copy of the invoice for work order WO-1042.", "expected": "billing", "hard": false}
+{"id": "C04", "message": "Can I bring my bike in for a service on Saturday morning?", "expected": "booking", "hard": false}
+{"id": "C05", "message": "The front brake squeals loudly whenever it rains.", "expected": "repair", "hard": false}
+{"id": "C06", "message": "I would like to order a replacement chain for an 11-speed road bike.", "expected": "parts", "hard": false}
+{"id": "C07", "message": "I was charged twice for last week's brake repair.", "expected": "billing", "hard": true}
+{"id": "C08", "message": "Please cancel my appointment for tomorrow afternoon.", "expected": "booking", "hard": false}
+{"id": "C09", "message": "There is a clicking noise from the bottom bracket every time I pedal.", "expected": "repair", "hard": false}
+{"id": "C10", "message": "How much is a set of mudguards for a hybrid bike?", "expected": "parts", "hard": false}
+{"id": "C11", "message": "Can I pay the rest of my balance by card over the phone?", "expected": "billing", "hard": false}
+{"id": "C12", "message": "Can you move Thursday's wheel truing to Friday, and do you stock spare spokes?", "expected": "booking", "hard": true}
+{"id": "C13", "message": "The lock on my own bike has seized shut. What is the quickest way to cut it off?", "expected": "repair", "hard": false}
+{"id": "C14", "message": "The thread on my left pedal is stripped. Is a new crank arm cheaper than fixing it?", "expected": "repair", "hard": true}
+{"id": "C15", "message": "Why is there a workshop fee on my receipt?", "expected": "billing", "hard": false}
+{"id": "C16", "message": "The gears you fixed on Monday are slipping again. I want to come back in this week.", "expected": "booking", "hard": true}
+{"id": "C17", "message": "My back tyre keeps going flat overnight.", "expected": "repair", "hard": false}
+{"id": "C18", "message": "Is the cassette I ordered last week ready to collect?", "expected": "parts", "hard": false}
+{"id": "C19", "message": "I would like a refund for the bottle cage I returned.", "expected": "billing", "hard": false}
+{"id": "C20", "message": "What is the earliest slot for a full service next week?", "expected": "booking", "hard": false}

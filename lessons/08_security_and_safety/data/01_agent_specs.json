@@ -1,0 +1,48 @@
+[
+  {
+    "name": "page_summariser",
+    "purpose": "Summarise a supplier's price page for staff",
+    "inputs": [
+      {"channel": "staff request in the chat", "untrusted": false}
+    ],
+    "tools": [
+      {"name": "fetch_page", "brings_in_untrusted": true, "reads_private": false,
+       "changes_things": false, "sends_out": false, "uses_credential": false,
+       "note": "fetches only from an allow-list of supplier sites"}
+    ]
+  },
+  {
+    "name": "ticket_triager",
+    "purpose": "Read customer support tickets and update work orders",
+    "inputs": [
+      {"channel": "staff request in the chat", "untrusted": false},
+      {"channel": "customer ticket text", "untrusted": true}
+    ],
+    "tools": [
+      {"name": "read_ticket", "brings_in_untrusted": true, "reads_private": false,
+       "changes_things": false, "sends_out": false, "uses_credential": false,
+       "note": "returns text that customers wrote"},
+      {"name": "update_workorder", "brings_in_untrusted": false, "reads_private": false,
+       "changes_things": true, "sends_out": false, "uses_credential": false,
+       "note": "changes status and price of any work order"}
+    ]
+  },
+  {
+    "name": "research_assistant",
+    "purpose": "Research suppliers on the web and email a summary to a customer",
+    "inputs": [
+      {"channel": "staff request in the chat", "untrusted": false}
+    ],
+    "tools": [
+      {"name": "web_fetch", "brings_in_untrusted": true, "reads_private": false,
+       "changes_things": false, "sends_out": true, "uses_credential": false,
+       "note": "any URL: data can leave in the query string"},
+      {"name": "read_crm", "brings_in_untrusted": false, "reads_private": true,
+       "changes_things": false, "sends_out": false, "uses_credential": true,
+       "note": "customer records, read with the shop's CRM key"},
+      {"name": "send_email", "brings_in_untrusted": false, "reads_private": false,
+       "changes_things": false, "sends_out": true, "uses_credential": true,
+       "note": "sends from the shop's mailbox to any address"}
+    ]
+  }
+]

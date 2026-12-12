@@ -1,0 +1,24 @@
+{
+  "_note": "A recorded example of an assistant reply that cites a document. Illustrative, not a measurement. The shape of the citations array is the documented one for a plain-text document.",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "Parts can be returned within 30 days with proof of purchase.",
+      "citations": [
+        {
+          "type": "char_location",
+          "cited_text": "Parts may be returned within 30 days with proof of purchase.",
+          "document_index": 0,
+          "document_title": "Returns policy",
+          "start_char_index": 0,
+          "end_char_index": 60
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": " Opened brake pads are excluded."
+    }
+  ]
+}

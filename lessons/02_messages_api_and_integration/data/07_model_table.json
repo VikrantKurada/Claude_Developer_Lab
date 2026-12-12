@@ -1,0 +1,77 @@
+{
+  "_about": "A dated snapshot of model names for lesson 2.7. Names move: before you rely on any line here, compare it with the current model documentation or ask the Models API.",
+  "read_on": "2026-12-11",
+  "sources": [
+    "Claude Code documentation, model configuration page (aliases, alias targets per provider)",
+    "Claude API model catalog (identifiers, deprecation and retirement dates)"
+  ],
+  "moving_aliases": [
+    "default",
+    "best",
+    "fable",
+    "opus",
+    "sonnet",
+    "haiku",
+    "opusplan"
+  ],
+  "full_ids": [
+    "claude-fable-5-2",
+    "claude-fable-5-1",
+    "claude-fable-5",
+    "claude-opus-5-5",
+    "claude-opus-5",
+    "claude-opus-4-8",
+    "claude-opus-4-7",
+    "claude-opus-4-6",
+    "claude-sonnet-5-5",
+    "claude-sonnet-5",
+    "claude-sonnet-4-6",
+    "claude-haiku-5-5",
+    "claude-haiku-4-5-20251001"
+  ],
+  "_about_pointer_aliases": "Every Claude model ID is a pinned snapshot, including the dateless IDs used from the 4.6 generation on. For models before the 4.6 generation, the short API name is a convenience pointer that resolves to the dated ID.",
+  "pointer_aliases": {
+    "claude-haiku-4-5": "claude-haiku-4-5-20251001",
+    "claude-opus-4-5": "claude-opus-4-5-20251101"
+  },
+  "retiring": {
+    "claude-opus-4-5": "2027-01-22",
+    "claude-opus-4-5-20251101": "2027-01-22"
+  },
+  "retired": {
+    "claude-sonnet-4-5-20250929": "2026-11-30",
+    "claude-opus-4-1-20250805": "2026-08-05"
+  },
+  "retirement_note": "Retirement dates here are for the Claude API and the other Anthropic-operated platforms. Amazon Bedrock and the Google-managed offering keep their own schedules, so a name that is retired in one place can still be served in another.",
+  "sonnet_alias_by_provider": {
+    "Anthropic API": "Sonnet 5.5",
+    "Claude Platform on AWS": "Sonnet 4.6",
+    "Amazon Bedrock": "Sonnet 4.5"
+  },
+  "extra_strings_to_audit": [
+    {
+      "where": "an old script (invented example)",
+      "model": "claude-opus-4-5"
+    },
+    {
+      "where": "an old notebook (invented example)",
+      "model": "claude-sonnet-4-5-20250929"
+    }
+  ],
+  "drift_demo": {
+    "_about": "A SIMULATION, not a measurement. The same alias is resolved today and after an imagined future move. The two replies are written by hand to show one thing: when the model under an alias changes, the shape of its output can change too.",
+    "alias": "sonnet",
+    "targets": [
+      {
+        "when": "today (as documented)",
+        "resolves_to": "Sonnet 5.5 (Anthropic API)",
+        "reply": "{\"category\": \"brakes\", \"urgency\": \"today\"}"
+      },
+      {
+        "when": "after an imagined move",
+        "resolves_to": "a newer Sonnet (imagined)",
+        "reply": "Here is the triage result:\n```json\n{\"category\": \"brakes\", \"urgency\": \"today\"}\n```"
+      }
+    ]
+  }
+}

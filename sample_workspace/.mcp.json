@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "workshop": {
+      "command": "python",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp_server/workshop_server.py"],
+      "env": {
+        "WORKSHOP_DB": "${WORKSHOP_DB:-./data/workshop.db}"
+      }
+    },
+    "suppliers": {
+      "type": "http",
+      "url": "${SUPPLIERS_MCP_URL:-https://suppliers.example.com/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${WORKSHOP_MCP_TOKEN}"
+      }
+    }
+  }
+}

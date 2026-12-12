@@ -1,0 +1,34 @@
+[
+  {
+    "criterion": "Label matches the expert label",
+    "measured_by": "normalised exact match, label cases",
+    "group": "label",
+    "metric": "correct",
+    "min_rate": 0.9,
+    "bar": "at least 90% (11 of 12)"
+  },
+  {
+    "criterion": "Both extracted fields are right",
+    "measured_by": "code check: parse, compare fields",
+    "group": "extract",
+    "metric": "correct",
+    "min_rate": 0.875,
+    "bar": "at least 87.5% (7 of 8)"
+  },
+  {
+    "criterion": "Every reply is usable by our code",
+    "measured_by": "well_formed check, all cases",
+    "group": "all",
+    "metric": "well_formed",
+    "min_rate": 1.0,
+    "bar": "100% (20 of 20)"
+  },
+  {
+    "criterion": "Fast enough for the help desk",
+    "measured_by": "median latency_s, all cases",
+    "group": "all",
+    "metric": "latency_s",
+    "max_median": 5.0,
+    "bar": "median under 5 seconds"
+  }
+]
