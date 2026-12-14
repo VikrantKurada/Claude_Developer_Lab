@@ -1,0 +1,91 @@
+{
+ "note": "Made-up manifests: what each environment of the parts server is configured with today. One file per environment in real life.",
+ "expect": {
+  "server_name": "differ",
+  "url": "differ",
+  "token_audience": "differ",
+  "credential": "differ",
+  "protocol_versions": "match",
+  "timeout_ms": "match",
+  "connector_beta": "match",
+  "release": "release",
+  "tool_list": "release"
+ },
+ "environments": [
+  {
+   "name": "dev",
+   "server_name": "parts_dev",
+   "url": "https://parts-dev.spoke-sprocket.example/mcp",
+   "token_audience": "https://parts-dev.spoke-sprocket.example/mcp",
+   "credential": "${PARTS_DEV_TOKEN}",
+   "release": "2.1.0",
+   "tool_list": "additive",
+   "protocol_versions": [
+    "2026-07-28",
+    "2025-11-25"
+   ],
+   "timeout_ms": 30000,
+   "connector_beta": "mcp-client-2026-09-15",
+   "permissions": {
+    "allow": [
+     "mcp__parts_dev__*"
+    ],
+    "ask": [],
+    "deny": []
+   }
+  },
+  {
+   "name": "staging",
+   "server_name": "parts_staging",
+   "url": "https://parts-staging.spoke-sprocket.example/mcp",
+   "token_audience": "https://parts-staging.spoke-sprocket.example/mcp",
+   "credential": "${PARTS_PROD_TOKEN}",
+   "release": "2.1.0",
+   "tool_list": "additive",
+   "protocol_versions": [
+    "2026-07-28",
+    "2025-11-25"
+   ],
+   "timeout_ms": 30000,
+   "connector_beta": "mcp-client-2026-09-15",
+   "permissions": {
+    "allow": [
+     "mcp__parts_staging__parts_lookup",
+     "mcp__parts_staging__parts_search",
+     "mcp__parts_staging__stock_check",
+     "mcp__parts_staging__supplier_eta",
+     "mcp__parts_staging__reserve_part"
+    ],
+    "ask": [],
+    "deny": []
+   }
+  },
+  {
+   "name": "production",
+   "server_name": "parts_prod",
+   "url": "https://parts.spoke-sprocket.example/mcp",
+   "token_audience": "https://parts.spoke-sprocket.example/mcp",
+   "credential": "${PARTS_PROD_TOKEN}",
+   "release": "1.4.2",
+   "tool_list": "v1",
+   "protocol_versions": [
+    "2025-11-25"
+   ],
+   "timeout_ms": 120000,
+   "connector_beta": "mcp-client-2025-11-20",
+   "permissions": {
+    "allow": [
+     "mcp__parts_prod__parts_lookup",
+     "mcp__parts_prod__parts_search",
+     "mcp__parts_prod__stock_check",
+     "mcp__parts_prod__supplier_eta",
+     "mcp__parts_prod__delivery_estimate"
+    ],
+    "ask": [
+     "mcp__parts_prod__reserve_part"
+    ],
+    "deny": []
+   }
+  }
+ ]
+}

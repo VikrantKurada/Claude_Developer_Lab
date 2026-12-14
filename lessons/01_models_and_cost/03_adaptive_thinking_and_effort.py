@@ -11,6 +11,8 @@ WHAT YOU WILL LEARN
 * How to read the symptoms of too little or too much effort, and when the
   problem is the model instead.
 * Where the same lever is set in Claude Code, and which setting wins.
+* How to pick the lowest effort that meets a quality bar and a p95 time limit
+  together, and why max_tokens is the wrong tool for making replies faster.
 
 WHY IT MATTERS
 --------------
@@ -35,6 +37,8 @@ adaptive thinking  The model decides, per request, whether to think and how much
 effort             A setting from low to max that tells the model how much work
                    to put into the whole reply.
 effort sweep       Running the same tasks at each effort level and comparing.
+p95                The time that 95 out of 100 replies stay within. It describes
+                   the slow replies, which an average hides.
 evaluation         A fixed set of tasks with a way to score the answers (module 7).
 """
 
@@ -46,6 +50,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import (ROOT, SetupError, chat, claude_request, current_provider,  # noqa: E402
                  estimate_tokens, pricing, run_lesson, show)
+
+# SOURCES (product facts in step 7, read 2026-12-14):
+# https://platform.claude.com/docs/en/build-with-claude/effort      effort, speed and number of tool calls
+# https://platform.claude.com/docs/en/build-with-claude/thinking    thinking is output and counts toward max_tokens
+# https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency
+#                                                                   streaming; max_tokens as a hard cut-off
 
 DATA = Path(__file__).resolve().parent / "data"
 EFFORT_ORDER = ["low", "medium", "high", "xhigh", "max"]   # lowest to highest
@@ -505,6 +515,93 @@ def main() -> None:
     # * A top-level effortLevel in the USER settings file is ignored for the
     #   newest models; project, local and managed files are honoured.
 
+    # ------------------------------------------------------------------ 7 --
+    show.step("7. Choose effort against two limits: quality and p95 seconds")
+    # Step 3 asked "does a higher level pay?". A product also has a time limit:
+    # "95 out of 100 replies must arrive within N seconds" (the p95). So the
+    # choice is the LOWEST level that meets BOTH limits at once. The data are
+    # RECORDED EXAMPLES in data/03_effort_latency.json: ten runs of each task at
+    # each level, as [seconds, output_tokens, correct]. Made up, not measured.
+    latency = load_json(DATA / "03_effort_latency.json")
+    show.note("Recorded examples: ten runs per row, illustrative, not a measurement of any model. "
+              "Ten runs are enough to show the method, far too few to settle a real choice: "
+              "the p95 of ten runs is simply the slowest one.")
+
+    def p95(values: list) -> float:
+        """Nearest-rank p95: the value 95 percent of runs do not exceed. With only
+        ten runs this is the slowest one; with real traffic use hundreds of runs."""
+        ordered = sorted(values)
+        return ordered[max(0, -(-95 * len(ordered) // 100) - 1)]
+
+    cells = {}      # (task, level) -> (pass rate, p95 seconds)
+    rows = []
+    for task, levels in latency["tasks"].items():
+        for level, runs in levels.items():
+            passed = sum(run[2] for run in runs) / len(runs)
+            cells[(task, level)] = (passed, p95([run[0] for run in runs]))
+            rows.append([task, level, f"{passed:.0%}", f"{cells[(task, level)][1]:.1f}",
+                         round(sum(run[1] for run in runs) / len(runs))])
+    show.table(rows, ["task", "effort", "passes", "p95 seconds", "avg output tok"])
+    # Why seconds grow: the model writes its output one token after another, and
+    # thinking tokens are output tokens, so every thinking token adds writing time.
+    # (In this made-up data: a bit under half a second before writing starts, then
+    # about 140 tokens per second on average.) That is why the seconds column
+    # follows the token column, not the level name.
+
+    def choose(task: str, bar: float, limit: float) -> str:
+        """Lowest recorded level with pass rate >= bar AND p95 <= limit, else a reason."""
+        for level in EFFORT_ORDER:
+            if (task, level) in cells and cells[(task, level)][0] >= bar and cells[(task, level)][1] <= limit:
+                return level
+        return "none: no recorded level meets both"
+
+    for limit in (6.0, 3.0):
+        print(f"\n  Limits: at least 90% pass and p95 within {limit:.0f} seconds")
+        for task in latency["tasks"]:
+            show.value(task, choose(task, 0.9, limit))
+    # On the quote, low is fast enough but wrong, and medium is right but too slow.
+    # STREAMING (showing the text while it is written, lesson 2.3) does not rescue a
+    # limit on the total time: the last word arrives no sooner. It helps when the
+    # limit that matters to the user is the wait for the FIRST words.
+    show.note("On a flat curve (ticket category) the lowest level is both the fastest and good enough. "
+              "When no level meets both limits, effort alone is not the fix: ask for less work per "
+              "reply or test a faster model. Streaming shows the first words sooner but does not "
+              "shorten the total (lesson 14.4).")
+
+    # max_tokens is a BACKSTOP. It stops a runaway reply, but it does so by cutting
+    # a reply that was still thinking or writing (step 4), so it trades time for
+    # broken answers. The documentation calls it a blunt technique, best kept for
+    # short replies whose answer comes right at the beginning; a model that thinks
+    # first does not write its answer at the beginning.
+    # Estimate: a cut run ends at the cap, taking time in proportion to its
+    # tokens (an approximation; it ignores the short wait before writing starts).
+    quote_high = latency["tasks"]["repair quote"]["high"]
+    print()
+    show.say("""
+        Could a small max_tokens do the job instead? Below are the ten repair quote runs
+        at high effort again, with the time ESTIMATED for three different caps.
+    """)
+    rows = []
+    for cap in (600, 1000, 4096):
+        seconds = [run[0] * min(1.0, cap / run[1]) for run in quote_high]
+        cut = sum(1 for run in quote_high if run[1] > cap)
+        whole = sum(1 for run in quote_high if run[1] <= cap and run[2])
+        rows.append([cap, f"{p95(seconds):.1f}", f"{cut} of 10", f"{whole} of 10"])
+    show.table(rows, ["max_tokens", "est. p95 seconds", "cut off", "complete and right"])
+    show.say("""
+        A small cap lowers the p95 only by cutting answers. Set max_tokens large enough
+        for thinking plus text (step 4) and control time with the effort level.
+    """)
+    # Where this lesson stops: lesson 14.4 builds the whole latency budget (queueing,
+    # first token, tool round trips). Lower effort also tends to mean fewer tool
+    # calls, and so less tool output in the context window (lesson 3.1 counts
+    # that); lesson 14.2 compares effort with switching model. Lesson 11.1 records
+    # thinking tokens and effort on a trace (the record of one run); lesson 11.2
+    # decides which content may be stored at all.
+    show.note("Related: lesson 3.1 (tool output fills the window), 11.1 (thinking tokens on a trace), "
+              "11.2 (what content you may store), 14.2 (effort or a different model), "
+              "14.4 (the full latency budget).")
+
     show.takeaways([
         "Model sets what the system can know and do; effort sets how hard it works on "
         "each request. They are separate levers and they combine.",
@@ -515,6 +612,8 @@ def main() -> None:
         "Start at the model's default, move one level at a time, and let an evaluation "
         "decide. After a model change, go back to the new default.",
         "If more effort does not fix it, the problem is capability: change the model.",
+        "Choose the lowest effort that meets the quality bar AND the p95 time limit; "
+        "max_tokens is a backstop: it saves time only by cutting replies short.",
     ])
 
     # TRY THIS

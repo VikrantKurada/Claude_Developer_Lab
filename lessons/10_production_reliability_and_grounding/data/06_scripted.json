@@ -1,0 +1,72 @@
+{
+ "note": "Scripted and recorded material for lesson 10.6. 'rerank' holds the order a model gave for the ten candidates of a question (used offline). 'loops' holds recorded tool calls of the search loop, one list per question, ending with the answer. 'profiles' are made-up workloads for the decision table. All of it is illustrative, not a measurement.",
+ "rerank": {
+  "q06": ["policy_returns:1", "policy_returns:0", "policy_returns:2", "parts_accessories:1", "bulletin_sb09:1", "bulletin_sb12:3", "service_drivetrain:5", "policy_service:0", "policy_trade_in:3", "service_ebike:2"],
+  "q07": ["policy_warranty:2", "policy_warranty:0", "policy_warranty:5", "policy_trade_in:2", "policy_returns:4", "policy_service:4", "service_ebike:2", "bulletin_sb13:1", "service_ebike:0", "parts_ebike:0"],
+  "q11": ["policy_service:3", "policy_service:4", "service_ebike:2", "bulletin_sb14:2", "policy_trade_in:2", "policy_returns:4", "policy_warranty:5", "service_ebike:0", "service_wheels:5", "bikes:3"],
+  "q12": ["parts_brakes:2", "bulletin_sb12:1", "bulletin_sb12:0", "bulletin_sb12:2", "parts_brakes:3", "parts_cockpit:5", "parts_brakes:7", "parts_drivetrain:1", "bulletin_sb12:3", "parts_brakes:5"],
+  "q21": ["service_suspension:1", "service_suspension:2", "service_suspension:0", "bikes:2", "service_suspension:4", "policy_service:0", "bulletin_sb09:1", "bulletin_sb12:2", "service_drivetrain:3", "service_suspension:3"],
+  "q23": ["bikes:5", "parts_wheels:1", "parts_wheels:2", "parts_wheels:5", "parts_wheels:6", "parts_wheels:3", "parts_wheels:4", "policy_trade_in:1", "parts_accessories:6", "service_wheels:6"],
+  "q24": ["bikes:4", "parts_drivetrain:3", "parts_drivetrain:2", "parts_drivetrain:1", "parts_drivetrain:0", "parts_drivetrain:4", "parts_drivetrain:5", "parts_drivetrain:7", "service_drivetrain:1", "bulletin_sb09:0"]
+ },
+ "loops": {
+  "q12": [
+   {"tool": "search_corpus", "input": {"query": "BP-4410 price"}},
+   {"tool": "search_corpus", "input": {"query": "BP-4410 pad price"}},
+   "BP-4410 is listed at 14.00 a pair (parts_brakes:2). Note that bulletin SB-12 has withdrawn it (bulletin_sb12:1), so it should not be sold or fitted."
+  ],
+  "q13": [
+   {"tool": "search_corpus", "input": {"query": "CN-1108"}},
+   "CN-1108 is on shelf D2 (parts_drivetrain:4)."
+  ],
+  "q14": [
+   {"tool": "search_corpus", "input": {"query": "TY-2850"}},
+   "TY-2850 is a 700c tyre rated for electric bikes up to 50 km/h (parts_wheels:4)."
+  ],
+  "q15": [
+   {"tool": "search_corpus", "input": {"query": "CN-0808"}},
+   "CN-0808 has 116 links (parts_drivetrain:2)."
+  ],
+  "q20": [
+   {"tool": "search_corpus", "input": {"query": "Kestrel 3 brake pads"}},
+   {"tool": "search_corpus", "input": {"query": "BP-4410"}},
+   {"tool": "read_document", "input": {"document": "bulletin_sb12"}},
+   "Order BP-4420. The bike sheet lists BP-4410 for the Kestrel 3 (bikes:1), but bulletin SB-12 has withdrawn that pad and names BP-4420 as its replacement, which fits the same calipers (bulletin_sb12)."
+  ],
+  "q21": [
+   {"tool": "search_corpus", "input": {"query": "Heron 2 fork"}},
+   {"tool": "search_corpus", "input": {"query": "SF-32 lower leg service"}},
+   "Every 50 hours of riding. The Heron 2 is fitted with the SF-32 air fork (bikes:2), and the manual gives 50 hours for its lower leg service (service_suspension:1)."
+  ],
+  "q22": [
+   {"tool": "search_corpus", "input": {"query": "Heron 2 chain"}},
+   {"tool": "search_corpus", "input": {"query": "Heron 2 bike sheet chain"}},
+   {"tool": "search_corpus", "input": {"query": "CN-1208 chain price"}},
+   "34.00. The Heron 2 runs chain CN-1208 (bikes:2), which the catalogue lists at 34.00 (parts_drivetrain:5)."
+  ],
+  "q23": [
+   {"tool": "search_corpus", "input": {"query": "Finch 20 tyres"}},
+   "Shelf W1. The Finch 20 takes tyre TY-2020 (bikes:5), which is kept on shelf W1 (parts_wheels:1)."
+  ],
+  "q24": [
+   {"tool": "search_corpus", "input": {"query": "Volt 2 chain"}},
+   {"tool": "search_corpus", "input": {"query": "CN-1008E"}},
+   "136 links. The Volt 2 runs chain CN-1008E (bikes:4), which has 136 links (parts_drivetrain:3)."
+  ],
+  "q25": [
+   {"tool": "search_corpus", "input": {"query": "Kestrel 3"}},
+   {"tool": "search_corpus", "input": {"query": "carbon stem faceplate bolt torque"}},
+   {"tool": "read_document", "input": {"document": "bulletin_sb14"}},
+   "5 Nm, in a cross pattern and in two passes. The Kestrel 3 has a carbon stem (bikes:1). The torque table gives 6 Nm for alloy stems and points to bulletin SB-14 for carbon ones (torque_table:1), and that bulletin sets 5 Nm (bulletin_sb14)."
+  ]
+ },
+ "context_line_example": "From the brake service manual, section on hydraulic fluid: how often the mineral oil in the brake system is replaced, and how it is bled.",
+ "profiles": [
+  {"name": "this lesson's 21 documents", "corpus_tokens": null, "questions_per_day": 400, "changes_per_day": 0.2, "reference_share": 0.24, "max_model_calls": 2},
+  {"name": "shop policies only", "corpus_tokens": 6000, "questions_per_day": 2000, "changes_per_day": 0.05, "reference_share": 0.05, "max_model_calls": 2},
+  {"name": "supplier contracts, back office", "corpus_tokens": 60000, "questions_per_day": 12, "changes_per_day": 0.1, "reference_share": 0.2, "max_model_calls": 8},
+  {"name": "full parts catalogue, 40,000 parts", "corpus_tokens": 2400000, "questions_per_day": 3000, "changes_per_day": 150, "reference_share": 0.1, "max_model_calls": 2},
+  {"name": "manuals and bulletins, for mechanics", "corpus_tokens": 600000, "questions_per_day": 300, "changes_per_day": 2, "reference_share": 0.5, "max_model_calls": 8},
+  {"name": "the same manuals, in the desk chat", "corpus_tokens": 600000, "questions_per_day": 5000, "changes_per_day": 2, "reference_share": 0.5, "max_model_calls": 2}
+ ]
+}

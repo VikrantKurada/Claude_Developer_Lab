@@ -1,0 +1,125 @@
+{
+  "note": "RECORDED EXAMPLE for lesson 11.3 (illustrative, not a measurement). Rows shaped like the rows of GET /v1/organizations/analytics/usage grouped by api_key_id, model and service_tier with daily buckets; the group object is abbreviated. These are the requests that the workshop's own telemetry never saw, because its own services did not send them.",
+  "data": [
+    {
+      "starting_at": "2026-11-06T00:00:00Z",
+      "ending_at": "2026-11-07T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_example_ci",
+        "model": "claude-sonnet-5-5",
+        "service_tier": "standard"
+      },
+      "usage": {
+        "uncached_input_tokens": 4500000,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_read_input_tokens": 9000000,
+        "output_tokens": 1100000,
+        "total_tokens": 14600000,
+        "server_tool_use": {
+          "web_search_requests": 0
+        },
+        "requests": 1800
+      },
+      "lesson_note": "weekly evaluation run from the build server"
+    },
+    {
+      "starting_at": "2026-11-13T00:00:00Z",
+      "ending_at": "2026-11-14T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_example_ci",
+        "model": "claude-sonnet-5-5",
+        "service_tier": "standard"
+      },
+      "usage": {
+        "uncached_input_tokens": 4560000,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_read_input_tokens": 9100000,
+        "output_tokens": 1120000,
+        "total_tokens": 14780000,
+        "server_tool_use": {
+          "web_search_requests": 0
+        },
+        "requests": 1820
+      },
+      "lesson_note": "weekly evaluation run from the build server"
+    },
+    {
+      "starting_at": "2026-11-20T00:00:00Z",
+      "ending_at": "2026-11-21T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_example_ci",
+        "model": "claude-sonnet-5-5",
+        "service_tier": "standard"
+      },
+      "usage": {
+        "uncached_input_tokens": 4480000,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_read_input_tokens": 8950000,
+        "output_tokens": 1090000,
+        "total_tokens": 14520000,
+        "server_tool_use": {
+          "web_search_requests": 0
+        },
+        "requests": 1790
+      },
+      "lesson_note": "weekly evaluation run from the build server"
+    },
+    {
+      "starting_at": "2026-11-20T00:00:00Z",
+      "ending_at": "2026-11-21T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_example_booking",
+        "model": "claude-fable-5-2",
+        "service_tier": "standard"
+      },
+      "usage": {
+        "uncached_input_tokens": 2100000,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "output_tokens": 5200000,
+        "total_tokens": 7300000,
+        "server_tool_use": {
+          "web_search_requests": 0
+        },
+        "requests": 2400
+      },
+      "lesson_note": "not sent by any Spoke & Sprocket service"
+    },
+    {
+      "starting_at": "2026-11-21T00:00:00Z",
+      "ending_at": "2026-11-22T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_example_booking",
+        "model": "claude-fable-5-2",
+        "service_tier": "standard"
+      },
+      "usage": {
+        "uncached_input_tokens": 3600000,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_read_input_tokens": 0,
+        "output_tokens": 9100000,
+        "total_tokens": 12700000,
+        "server_tool_use": {
+          "web_search_requests": 0
+        },
+        "requests": 4100
+      },
+      "lesson_note": "not sent by any Spoke & Sprocket service"
+    }
+  ]
+}

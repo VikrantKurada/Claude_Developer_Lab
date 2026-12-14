@@ -259,10 +259,10 @@ REQUEST_SHAPES = [
     # so the request names the Skill in `container` AND switches code execution on.
     # "anthropic" Skills are the pre-built ones (pptx, xlsx, docx, pdf). Your own
     # are uploaded through the /v1/skills endpoints and listed here by their id.
+    # Neither the Skill nor code execution needs a beta header.
     ("Skill", "Turn these quarterly figures into a spreadsheet with a totals row.",
      {"tools": [{"type": "code_execution_20260521", "name": "code_execution"}],
-      "extra": {"claude": {"betas": ["code-execution-2025-08-25"],
-                           "container": {"skills": [{"type": "anthropic", "skill_id": "xlsx",
+      "extra": {"claude": {"container": {"skills": [{"type": "anthropic", "skill_id": "xlsx",
                                                      "version": "latest"}]}}}}),
     # MCP server through the API-side connector: Anthropic connects to the server
     # for you. `mcp_servers` says where it is; the `mcp_toolset` entry in `tools`

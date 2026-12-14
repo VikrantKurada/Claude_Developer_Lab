@@ -1,0 +1,270 @@
+[
+ {
+  "name": "healthy",
+  "expect": [],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Status of job 1042?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_01",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1042"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01",
+      "content": "{\"order_id\": \"WO-1042\", \"status\": \"waiting_for_parts\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "wrong_field_name",
+  "expect": ["bad_arguments"],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Status of job 1042?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_02",
+      "name": "workorders_get",
+      "input": {
+       "id": "WO-1042"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_02",
+      "content": "invalid_input: The arguments do not fit the tool (workorders_get() got an unexpected keyword argument 'id'). Correct the call yourself; do not ask the user.",
+      "is_error": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "one_result_short",
+  "expect": ["missing_tool_result"],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Are WO-1041 and WO-1043 ready?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_03",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1041"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "toolu_04",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1043"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_03",
+      "content": "{\"order_id\": \"WO-1041\", \"status\": \"ready_for_pickup\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "copied_the_wrong_id",
+  "expect": ["missing_tool_result", "wrong_id_pairing"],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Status of job 1042?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_05",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1042"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_50",
+      "content": "{\"order_id\": \"WO-1042\", \"status\": \"waiting_for_parts\"}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "tool_removed_from_list",
+  "expect": ["tool_not_offered"],
+  "offered": [
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Status of job 1042?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_06",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "WO-1042"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_06",
+      "content": "There is no tool named 'workorders_get'.",
+      "is_error": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "silent_search",
+  "expect": ["empty_result"],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Any chain jobs?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_07",
+      "name": "workorders_search",
+      "input": {
+       "query": "chain"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_07",
+      "content": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "error_without_flag",
+  "expect": ["error_not_flagged"],
+  "offered": [
+   "workorders_get",
+   "workorders_search"
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "Status of job 1042?"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "toolu_08",
+      "name": "workorders_get",
+      "input": {
+       "order_id": "1042"
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_08",
+      "content": "invalid_input: '1042' is not a work order id. Call workorders_get again with order_id 'WO-1042'."
+     }
+    ]
+   }
+  ]
+ }
+]

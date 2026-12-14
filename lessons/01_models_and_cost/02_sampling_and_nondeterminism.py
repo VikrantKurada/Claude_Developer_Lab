@@ -13,6 +13,8 @@ WHAT YOU WILL LEARN
 * Why fluent text and invented detail come from the same mechanism.
 * How to write a test that survives variation: check the properties that must
   hold, and repeat the run before you believe a result.
+* How many repeats you need before a rare failure is likely to show itself,
+  and what a row of clean runs does, and does not, prove about a fix.
 
 WHY IT MATTERS
 --------------
@@ -42,6 +44,7 @@ API version   a date sent with every Claude request (the anthropic-version
               header). It picks which set of API rules the request is held to.
 flaky test    a test that sometimes passes and sometimes fails with no change.
 property      something that must be true of every acceptable reply.
+failure rate  the share of runs that go wrong, for example 1 in 40 (2.5%).
 """
 
 import inspect
@@ -436,6 +439,8 @@ def main() -> None:
     # The same holds when you compare two prompts or two models: a difference
     # of one case between two single runs is inside the noise, so never keep or
     # undo a change because of it. Lesson 7.3 measures that noise properly.
+    # Five runs will also usually miss a failure that is rare; step 8 puts
+    # numbers on that, and lesson 12.2 hunts such a failure in a whole system.
     if provider != "offline" and exact_passes == run_count:
         show.note("This time the model repeated itself exactly, so test A passed. That "
                   "is luck, not a guarantee: run again, or compare with --offline.")
@@ -625,6 +630,62 @@ def main() -> None:
         show.note("A schema fixes the format, not the facts. That is why the property "
                   "test stays even when structured output is on.")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. A rare failure: how many runs to see it, how many to trust a fix")
+    # Step 4 used five runs. That will usually show a failure that happens in one
+    # run of three, and will usually miss one that happens in one run of forty.
+    # If each run fails independently with probability p, the chance that n runs
+    # ALL come out clean is (1 - p) ** n. To have a 95% chance of seeing the
+    # failure at least once, that all-clean chance must fall to 5%:
+    #     n = ln(0.05) / ln(1 - p)        (rounded up)
+    # By hand for p = 1/40: ln(0.05) = -2.996, ln(0.975) = -0.02532, and the
+    # one divided by the other is 118.3, so 119 runs.
+    # "Independently" means: the same request, a fresh attempt each time, and
+    # nothing carried over from one run to the next.
+    def runs_needed(rate: float, chance: float = 0.95) -> int:
+        return math.ceil(math.log(1 - chance) / math.log(1 - rate))
+
+    rare = 1 / 40
+    show.say("""
+        If a failure hits each run with the same chance, how many runs give you a 95%
+        chance of seeing it at least once? And how often would five runs miss it?
+    """)
+    show.table(
+        [[f"1 in {round(1 / r)}", runs_needed(r), f"{(1 - r) ** 5 * 100:.0f}%"]
+         for r in (1 / 3, 1 / 10, rare, 1 / 400)],
+        ["failure rate", "runs to see it (95%)", "chance 5 runs all look clean"],
+    )
+    # Check the formula with the sampler from step 2: a "reply" that is bad with
+    # probability 1/40. For each batch size, 300 batches are drawn, and a batch
+    # "sees" the failure if it holds at least one bad reply. The share of batches
+    # that see it should land near 1 - (1 - p) ** n, give or take a few points.
+    reply_odds = {"ok": 1 - rare, "bad": rare}
+    batches = 300
+    rows = []
+    for size in (5, 40, runs_needed(rare)):
+        seen = sum("bad" in sample(reply_odds, count=size, seed=1000 + b) for b in range(batches))
+        rows.append([size, f"{(1 - (1 - rare) ** size) * 100:.0f}%",
+                     f"{seen} of {batches} ({seen / batches * 100:.0f}%)"])
+    show.say("A check with simulated draws (toy dice, not a measurement of any model), "
+             "for a failure of 1 in 40:")
+    show.table(rows, ["runs in a batch", "formula", "batches that saw the failure"])
+    # Forty runs for a 1-in-40 failure feels like enough, and misses it about one
+    # time in three.
+    #
+    # The same n answers the opposite question. Suppose all n runs after a fix
+    # are clean. If the failure rate were still p or higher, a clean row that
+    # long would turn up at most 5% of the time. That is what "below p, with 95%
+    # confidence" means. It never proves that the rate is zero.
+    show.say(f"""
+        After a fix, read the table the other way. {runs_needed(rare)} clean runs in a row let you
+        say "below 1 in 40" with 95% confidence; "below 1 in 400" takes {runs_needed(1 / 400)}. No
+        number of clean runs proves "never". Ten clean runs prove very little: with no fix
+        at all, a failure of 1 in 40 stays hidden for ten runs {(1 - rare) ** 10 * 100:.0f}% of the time.
+    """)
+    show.note("When that many runs cost too much, add a guard: a check in code, like the "
+              "property test in step 4, that stops the bad reply when it happens. Lesson "
+              "12.2 reproduces such a failure and decides when to stop chasing it.")
+
     show.takeaways([
         "A model samples each token from a probability distribution. Variation between "
         "runs is how generation works, not a defect to configure away.",
@@ -637,7 +698,8 @@ def main() -> None:
         "Fluent text and invented detail come from the same sampler. Check the specifics: "
         "names, dates, figures, citations.",
         "Test the properties that must hold, never the exact text, and repeat the run "
-        "before you believe a pass or a fail.",
+        "before you believe a pass or a fail. A failure of 1 in 40 takes 119 runs for a "
+        "95% chance of seeing it, and 119 clean runs before you may say it is rarer than that.",
     ])
 
     # TRY THIS

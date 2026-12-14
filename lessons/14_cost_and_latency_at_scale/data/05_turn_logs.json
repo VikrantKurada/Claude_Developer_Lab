@@ -1,0 +1,192 @@
+{
+ "note": "RECORDED EXAMPLE (illustrative, not a measurement of any model): tool turns of ten service-desk tasks under three versions of one harness. Each turn is the list of tool calls in one model reply.",
+ "versions": [
+  {"name": "v1", "harness": "each tool result sent back in a user message of its own", "tasks": [
+   [
+    [{"tool": "find_customer", "input": {"email": "rider1@example.org"}, "gives": ["C-101"]}],
+    [{"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-1A", "SL-1B"]}],
+    [{"tool": "get_price", "input": {"service": "full_service"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-101"}, "gives": ["B-41"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-41"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider2@example.org"}, "gives": ["C-102"]}],
+    [{"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-2A", "SL-2B"]}],
+    [{"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_bike", "input": {"customer_id": "C-102"}, "gives": ["B-42"]}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-42"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider3@example.org"}, "gives": ["C-103"]}],
+    [{"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-3A", "SL-3B"]}],
+    [{"tool": "get_price", "input": {"service": "full_service"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-103"}, "gives": ["B-43"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-43"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider4@example.org"}, "gives": ["C-104"]}],
+    [{"tool": "list_slots", "input": {"day": "Fri"}, "gives": ["SL-4A", "SL-4B"]}],
+    [{"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-104"}, "gives": ["B-44"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-44"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider5@example.org"}, "gives": ["C-105"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}],
+    [{"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-5A", "SL-5B"]}],
+    [{"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-105"}, "gives": ["B-45"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-45"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider6@example.org"}, "gives": ["C-106"]}],
+    [{"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-6A", "SL-6B"]}],
+    [{"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-106"}, "gives": ["B-46"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-46"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider7@example.org"}, "gives": ["C-107"]}],
+    [{"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-7A", "SL-7B"]}],
+    [{"tool": "get_price", "input": {"service": "full_service"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-107"}, "gives": ["B-47"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-47"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider8@example.org"}, "gives": ["C-108"]}, {"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "list_slots", "input": {"day": "Fri"}, "gives": ["SL-8A", "SL-8B"]}],
+    [{"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-108"}, "gives": ["B-48"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-48"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider9@example.org"}, "gives": ["C-109"]}],
+    [{"tool": "list_slots", "input": {"day": "Wed"}, "gives": ["SL-9A", "SL-9B"]}],
+    [{"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-109"}, "gives": ["B-49"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-49"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider10@example.org"}, "gives": ["C-110"]}],
+    [{"tool": "list_slots", "input": {"day": "Mon"}, "gives": ["SL-10A", "SL-10B"]}],
+    [{"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-110"}, "gives": ["B-50"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-50"}, "gives": []}]
+   ]
+  ]},
+  {"name": "v2", "harness": "all results of a reply in one user message", "tasks": [
+   [
+    [{"tool": "find_customer", "input": {"email": "rider1@example.org"}, "gives": ["C-101"]}],
+    [{"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-1A", "SL-1B"]}, {"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}, {"tool": "get_bike", "input": {"customer_id": "C-101"}, "gives": ["B-41"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-41"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider2@example.org"}, "gives": ["C-102"]}, {"tool": "list_slots", "input": {"day": "Wed"}, "gives": ["SL-2A", "SL-2B"]}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-102"}, "gives": ["B-42"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-42"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider3@example.org"}, "gives": ["C-103"]}, {"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-3A", "SL-3B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}, {"tool": "get_bike", "input": {"customer_id": "C-103"}, "gives": ["B-43"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-43"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider4@example.org"}, "gives": ["C-104"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-4A", "SL-4B"]}, {"tool": "get_bike", "input": {"customer_id": "C-104"}, "gives": ["B-44"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-44"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider5@example.org"}, "gives": ["C-105"]}, {"tool": "list_slots", "input": {"day": "Mon"}, "gives": ["SL-5A", "SL-5B"]}],
+    [{"tool": "get_price", "input": {"service": "full_service"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-105"}, "gives": ["B-45"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-45"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider6@example.org"}, "gives": ["C-106"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-6A", "SL-6B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-106"}, "gives": ["B-46"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-46"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider7@example.org"}, "gives": ["C-107"]}, {"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-7A", "SL-7B"]}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_bike", "input": {"customer_id": "C-107"}, "gives": ["B-47"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-47"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider8@example.org"}, "gives": ["C-108"]}, {"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "list_slots", "input": {"day": "Fri"}, "gives": ["SL-8A", "SL-8B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_bike", "input": {"customer_id": "C-108"}, "gives": ["B-48"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-48"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider9@example.org"}, "gives": ["C-109"]}, {"tool": "list_slots", "input": {"day": "Mon"}, "gives": ["SL-9A", "SL-9B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-109"}, "gives": ["B-49"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-49"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider10@example.org"}, "gives": ["C-110"]}, {"tool": "list_slots", "input": {"day": "Fri"}, "gives": ["SL-10A", "SL-10B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}],
+    [{"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-110"}, "gives": ["B-50"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-50"}, "gives": []}]
+   ]
+  ]},
+  {"name": "v3", "harness": "v2 plus one sentence in the system prompt asking for independent calls together", "tasks": [
+   [
+    [{"tool": "find_customer", "input": {"email": "rider1@example.org"}, "gives": ["C-101"]}, {"tool": "list_slots", "input": {"day": "Mon"}, "gives": ["SL-1A", "SL-1B"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-101"}, "gives": ["B-41"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-41"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider2@example.org"}, "gives": ["C-102"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-2A", "SL-2B"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-102"}, "gives": ["B-42"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-42"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider3@example.org"}, "gives": ["C-103"]}, {"tool": "list_slots", "input": {"day": "Tue"}, "gives": ["SL-3A", "SL-3B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-103"}, "gives": ["B-43"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-43"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider4@example.org"}, "gives": ["C-104"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-4A", "SL-4B"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-104"}, "gives": ["B-44"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-44"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider5@example.org"}, "gives": ["C-105"]}, {"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "list_slots", "input": {"day": "Mon"}, "gives": ["SL-5A", "SL-5B"]}, {"tool": "get_bike", "input": {"customer_id": "C-105"}, "gives": ["B-45"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-45"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider6@example.org"}, "gives": ["C-106"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-6A", "SL-6B"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-106"}, "gives": ["B-46"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-46"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider7@example.org"}, "gives": ["C-107"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-7A", "SL-7B"]}, {"tool": "get_price", "input": {"service": "full_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "BP-220"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-107"}, "gives": ["B-47"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-47"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider8@example.org"}, "gives": ["C-108"]}, {"tool": "list_slots", "input": {"day": "Thu"}, "gives": ["SL-8A", "SL-8B"]}, {"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CH-11"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-108"}, "gives": ["B-48"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-48"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider9@example.org"}, "gives": ["C-109"]}, {"tool": "list_slots", "input": {"day": "Fri"}, "gives": ["SL-9A", "SL-9B"]}, {"tool": "get_price", "input": {"service": "gear_tune"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "TU-700"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-109"}, "gives": ["B-49"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-49"}, "gives": []}]
+   ],
+   [
+    [{"tool": "find_customer", "input": {"email": "rider10@example.org"}, "gives": ["C-110"]}, {"tool": "list_slots", "input": {"day": "Wed"}, "gives": ["SL-10A", "SL-10B"]}, {"tool": "get_price", "input": {"service": "brake_service"}, "gives": []}, {"tool": "get_stock", "input": {"sku": "CB-100"}, "gives": []}],
+    [{"tool": "get_bike", "input": {"customer_id": "C-110"}, "gives": ["B-50"]}],
+    [{"tool": "get_service_history", "input": {"bike_id": "B-50"}, "gives": []}]
+   ]
+  ]}
+ ]
+}

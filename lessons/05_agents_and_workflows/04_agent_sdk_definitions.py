@@ -835,6 +835,12 @@ def main() -> None:
     if sdk_is_real:
         resumed = build_real_options(sdk, follow_up)
         show.value("built with the SDK", f"resume={resumed.resume}  max_turns={resumed.max_turns}")
+    # Going further: lesson 6.1 (step 4) forks a session and shows the original
+    # unchanged. Lesson 9.3 resumes a run whose world moved on (step 9) and shows
+    # the fields for file checkpointing and resuming on another host (step 10).
+    show.note("A resume or a fork brings back the conversation, not the files: an old tool result in "
+              "it may be out of date. Lesson 9.3 shows the damage and the fix. To be able to rewind "
+              "file edits later, set enable_file_checkpointing=True on the first run AND on the resume.")
 
     # ------------------------------------------------------------------ 7 --
     show.step("7. A second opinion from a model (and how far to trust it)")

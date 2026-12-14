@@ -13,6 +13,9 @@ WHAT YOU WILL LEARN
   before "delete".
 * How to read usage by key and by workspace to catch a leaked, stale or
   misplaced key before the invoice does.
+* Which controls the platform ENFORCES (a spend limit, a rate limit, a key's
+  scope) and which only REPORT (a usage report, an alert), and what a leak
+  costs in dollars in each case.
 
 WHY IT MATTERS
 --------------
@@ -42,6 +45,10 @@ Admin key        The key that manages the organisation (`sk-ant-admin...`).
                  It cannot call Claude.
 service account  A named identity in the organisation that is not a person.
 rotation         Replacing a key with a new one on purpose, on a schedule.
+enforced         A control the platform itself applies when requests arrive, whether
+                 or not anyone is watching (a spend limit, a role, an expiry).
+advisory         A control that only tells a person something, after the fact
+                 (a usage report, an email alert, this lesson's detector).
 """
 
 # --- Standard opening of every lesson (see lesson 0.1) ----------------------
@@ -59,6 +66,17 @@ from datetime import datetime, timedelta, timezone  # noqa: E402
 
 from lab import (Script, chat, claude_client, claude_request, current_provider,  # noqa: E402
                  run_lesson, show)
+from lab import pricing  # noqa: E402
+
+# SOURCES (documentation read for this lesson's product facts)
+#   https://platform.claude.com/docs/en/manage-claude/workspaces
+#   https://platform.claude.com/docs/en/api/rate-limits
+#   https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api
+#   https://platform.claude.com/docs/en/manage-claude/usage-cost-api           (legacy report)
+#   https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests
+#   https://platform.claude.com/docs/en/manage-claude/api-keys
+#   https://platform.claude.com/docs/en/manage-claude/admin-api
+#   https://code.claude.com/docs/en/monitoring-usage
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -633,6 +651,14 @@ def main() -> None:
     # Workspace Limited Developer and Workspace Admin roles. The same review applies to people: list each
     # workspace's members (client.beta.organization.workspaces.members.list)
     # and remove anyone who no longer needs access.
+    # Where the next lessons take this view further. Lesson 11.3 turns usage
+    # into dollars per route and tenant, projects the month-end figure against
+    # a budget and alerts on burn rate; lesson 14.3 enforces a budget per
+    # tenant. Claude Code and the Agent SDK export their own OpenTelemetry
+    # telemetry (lessons 11.1 and 11.3), a separate source from this report.
+    # Step 9 below prices the leak found here and asks what would have stopped it.
+    show.note("Dollars, month-end projection and burn-rate alerts: lesson 11.3. Budgets per "
+              "tenant: lesson 14.3. Step 9 prices this leak.")
     show.note(f"Thresholds ({ROTATION_POLICY_DAYS}-day rotation, {SPIKE_FACTOR}x spike, 28-day idle) "
               "are this lab's choices. A person confirms every action.")
 
@@ -680,6 +706,136 @@ def main() -> None:
                "token_lifetime_seconds": 600},
               "A federation rule for CI (client.beta.organization.federation.rules.create, shown only)")
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. What stops a leak, and what only reports it")
+    # Step 7 found the leak AFTER it happened: one key, two days in a row. What did
+    # it cost, and which control would have limited it? First, price it. The
+    # invented report has no model dimension and leaves out cache tokens, so this
+    # step ASSUMES one model and no caching; prices come from lab/pricing.py. (A
+    # real report can group by `model`, and the same API has a cost endpoint that
+    # returns the dollars.) These figures are SIMULATED, not measurements.
+    model = "claude-sonnet-5-5"
+    leak_key, leak_days = "apikey_01LabDevNotebooks", ("2026-12-05", "2026-12-06")
+
+    key_spend, key_requests = defaultdict(float), defaultdict(int)    # day -> the leaked key only
+    workspace_spend = defaultdict(float)                              # day -> every key in Development
+    for row in report["data"]:
+        if row["group"]["workspace_id"] != DEVELOPMENT:
+            continue
+        day, usage = row["starting_at"][:10], row["usage"]
+        dollars = pricing.cost_usd(model, input_tokens=usage["uncached_input_tokens"],
+                                   output_tokens=usage["output_tokens"])
+        workspace_spend[day] += dollars
+        if row["group"]["api_key_id"] == leak_key:
+            key_spend[day] += dollars
+            key_requests[day] += usage["requests"]
+
+    # "Normal" is the median day of the first three weeks, as in step 7. The
+    # leaked dollars are what a leak day costs ABOVE that, spread evenly over its
+    # 24 hours (an assumption: the report has daily rows only).
+    normal_days = [day for day in key_spend if day < "2026-12-01"]
+    normal_day = statistics.median(key_spend[day] for day in normal_days)
+    normal_requests = statistics.median(key_requests[day] for day in normal_days)
+    leaked = [(key_spend[day] - normal_day) / 24 for day in leak_days for _ in range(24)]
+    show.table([["a normal day of this key", f"${normal_day:.2f}"],
+                *[[f"leak day {day}", f"${key_spend[day]:.2f}"] for day in leak_days],
+                ["leaked over both days (above normal)", f"${sum(leaked):.2f}"]],
+               ["simulated spend", f"at {model} list prices"])
+
+    # An ADVISORY control has three delays in front of it.
+    #   1. The detector must trip. Step 7 flags a DAY above SPIKE_FACTOR x normal,
+    #      so some hours pass before the day's count is that high.
+    #   2. The report must catch up. The Usage and Cost Analytics API typically
+    #      refreshes within 4 hours of the usage and can take up to 24. (The older
+    #      Usage and Cost API, now labelled legacy, typically shows usage within
+    #      about 30 minutes; its docs say delays can be longer.)
+    #   3. A person must read the finding and disable the key. Two hours is this
+    #      lab's guess, and it assumes the check runs as soon as data arrives.
+    response_hours = 2
+    per_hour = key_requests[leak_days[0]] / 24
+    trip = next((h for h in range(1, 25) if per_hour * h > SPIKE_FACTOR * normal_requests), None)
+    rows = [["nothing: it ran for two days (step 7)", len(leaked), f"${sum(leaked):.2f}"]]
+    for label, lag in (("report, 4 h refresh (typical)", 4), ("report, 24 h refresh (slowest)", 24)):
+        hours = len(leaked) if trip is None else min(len(leaked), trip + lag + response_hours)
+        rows.append([label, hours, f"${sum(leaked[:hours]):.2f}"])
+    show.value("hours until the step 7 rule trips", trip or "never (threshold too high)")
+
+    # An ENFORCED control does not wait for anyone. A workspace can carry its own
+    # monthly spend limit; it can keep the workspace below the organisation's
+    # limit, never raise it. When usage reaches it, requests are refused with HTTP
+    # 400 (error type invalid_request_error, message starting "You have reached
+    # your specified workspace API usage limits"). The message says when access
+    # resumes; raising or removing the limit restores it sooner.
+    # The limit below is invented. It counts EVERY key in the workspace, so the
+    # walk starts from all of Development's spend this month, then goes hour by
+    # hour. (The docs read here do not say how quickly a limit reacts; the
+    # simulation lets it react within the hour.)
+    limit = 10.00
+    spent = sum(dollars for day, dollars in workspace_spend.items() if "2026-12-01" <= day < leak_days[0])
+    headroom = limit - spent
+    hours = 0
+    for day in (day for day in leak_days for _ in range(24)):
+        spent += workspace_spend[day] / 24
+        if spent > limit:
+            break
+        hours += 1
+    reached = "" if hours < len(leaked) else " (never reached)"
+    rows.append([f"workspace spend limit, ${limit:.0f} a month{reached}", hours, f"${sum(leaked[:hours]):.2f}"])
+    show.table(rows, ["what ends the leak", "hours it ran", "leaked spend"])
+
+    quiet = [dollars for day, dollars in workspace_spend.items() if day not in leak_days]
+    show.say(f"""
+        With fresh data and a person awake, the report can beat the limit; with
+        slow data or a sleeping person, it can lose. The limit needs neither, and
+        it sets a ceiling: the workspace had ${headroom:.2f} left this month when the leak
+        began, so even a much faster leak costs about that at most,
+        as long as the limit reacts promptly (assumed here, not documented).
+
+        The ceiling is only useful if it sits a little above what the workspace
+        really spends: without the leak, Development runs at about
+        ${statistics.mean(quiet) * 30:.2f} per 30 days. Once reached, the limit stops honest traffic in
+        that workspace too, so a limit on Production is a decision about which
+        outage you prefer. Keep Development and Staging tight and give
+        Production room.
+    """)
+
+    # The whole inventory of controls in this lesson, sorted by what they do. The
+    # first row is the cheapest of all. With an IP allowlist, a stolen key used
+    # from outside the listed addresses is refused at once (step 2); an expiry
+    # date bounds how long any leak can last.
+    show.table([
+        ["key scope, role, IP allowlist, expiry", "enforced", "each request (steps 1-3)"],
+        ["workspace and organisation rate limits", "enforced", "requests, tokens per minute: 429"],
+        ["spend limits you set (workspace, organisation)", "enforced", "monthly dollars: 400"],
+        ["your usage tier's monthly spend cap", "enforced", "monthly dollars: 429"],
+        ["start-up workspace guard (step 4)", "enforced by YOUR code", "only if you write and run it"],
+        ["email alert at a spend amount", "advisory", "only if Anthropic bills you directly"],
+        ["usage by key (step 7) and its detector", "advisory", "hours late; a person acts"],
+    ], ["control", "kind", "what it covers"])
+    # Four cautions from the documentation. (1) A spend limit on the DEFAULT
+    # workspace might not count or stop some usage there (Console playground,
+    # Managed Agents sessions, Claude Code signed in with a Console account);
+    # the organisation limit still applies to it. (2) Limits on the "Claude Code"
+    # workspace, which is created when a member first signs in to Claude Code with
+    # a Console account, are checked separately: going over that workspace's limit
+    # can return a 429 with a retry-after header instead of a 400. (3) The tier
+    # cap's 429 is not a rate limit: it has no retry-after header, its
+    # error.details.error_code is enforced_spend_limit_reached, and retrying does
+    # not help. (4) A rate limit caps speed, not the month's total: a leak that
+    # stays under it, like this one at about 70 requests an hour, never trips it.
+    #
+    # Attribution is a separate question: WHO or WHAT spent it. Per-key usage
+    # (step 7) answers it for incident response. For spend per customer, a
+    # workspace each is one design: every customer gets limits and a usage line,
+    # but an organisation holds 1,000 workspaces by default. The usage report can
+    # also group by `user_profile_id`, an id you create per end customer and send
+    # with each request, with no workspace each - and so no limits each. Both
+    # stop at the customer: to split spend between the PEOPLE inside one customer
+    # company, use your own log. Lessons 10.3 and 14.3 compare designs; lesson
+    # 15.6 covers the audit trail when several people share one agent.
+    show.note("Workspace-per-customer is one attribution design among several: lessons 10.3, 14.3. "
+              "Audit trail for shared agents: lesson 15.6.")
+
     show.takeaways([
         "Pick the narrowest credential: a workspace-scoped Developer key or a federated token "
         "for workloads, an Admin key only for managing the organisation.",
@@ -688,6 +844,8 @@ def main() -> None:
         "Disable can be undone; delete and expiry cannot.",
         "Watch usage per key and per workspace, and check the anthropic-workspace-id response "
         "header at start-up so a misplaced key is caught at once, not on the bill.",
+        "Reports and alerts are advisory and arrive late; a workspace spend limit is enforced. "
+        "Use the limit to cap the damage and the report to find the cause.",
     ])
 
     # TRY THIS
@@ -703,6 +861,9 @@ def main() -> None:
     #    missed. Tuning a detector is choosing between missed leaks and false alarms.
     # 4. In the seed, set checkout-production's "expires_at" to
     #    "2026-12-01T00:00:00Z" and rerun: what happens to every probe that used it?
+    # 5. In step 9, change `limit` to 20 and then to 5. How much leaks each time?
+    #    Then compare each value with Development's spend in 30 days without a
+    #    leak: which one would refuse honest requests before the month is over?
 
 
 if __name__ == "__main__":

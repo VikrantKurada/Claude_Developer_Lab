@@ -14,6 +14,8 @@ WHAT YOU WILL LEARN
   not an error at all.
 * How to give every failure that cannot be recovered a fallback with a name,
   and why the request id belongs in every log line.
+* How retry layers multiply (client, application, job queue) and where this
+  lesson stops: what a production retry layer adds and which lesson builds it.
 
 WHY IT MATTERS
 --------------
@@ -35,8 +37,8 @@ HOW TO RUN
     python run.py 2.5 --provider claude  step 7 catches a real typed exception
 
 Rate limits, overloads and spend caps cannot be produced on demand, so steps 2
-to 6 run on a small SIMULATOR: scripted responses with the documented shape
-(data/05_faults.json) and a pretend clock, so nothing really sleeps.
+to 6 and step 8 run on a small SIMULATOR: scripted responses with the documented
+shape (data/05_faults.json) and a pretend clock, so nothing really sleeps.
 
 WORDS USED
 ----------
@@ -49,6 +51,10 @@ WORDS USED
     jitter       a random part in each wait, so many clients do not retry together
     fallback     what the product does instead when the call cannot succeed
     request id   the API's own name for one request ("req_..."), for support
+    redelivery   a job queue running a failed job again from the start. Like a
+                 retry, it comes on top of the first run: 2 redeliveries = 3 runs
+    circuit breaker  a switch in the client that stops sending for a while when
+                 too many calls fail
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -64,6 +70,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import (chat, claude_client, claude_model, claude_request,  # noqa: E402
                  current_provider, get_settings, run_lesson, show)
+
+# SOURCES for the product facts behind step 8 and the pointers to later lessons
+# (read 2026-12-14):
+#   https://platform.claude.com/docs/en/api/errors        SDK default: 2 retries, 3 attempts in all
+#   https://platform.claude.com/docs/en/api/rate-limits   token bucket, refilled continuously; headers
 
 FAULTS_FILE = Path(__file__).resolve().parent / "data" / "05_faults.json"
 
@@ -129,7 +140,11 @@ def read_failure(response: dict) -> dict:
     The `anthropic-ratelimit-*` headers come in four families (requests, tokens,
     input-tokens, output-tokens), each with -limit, -remaining and -reset. They
     let a busy client slow down BEFORE it is refused. This lesson only reads the
-    two headers that decide a retry: `retry-after` and `x-should-retry`."""
+    two headers that decide a retry: `retry-after` and `x-should-retry`. Lesson
+    10.2 paces calls from the `anthropic-ratelimit-*` headers, and shows why a
+    429 can arrive below the per-minute figure: the limit is a token bucket (an
+    allowance that refills continuously, not once a minute), and a short burst
+    can empty it."""
     body = response.get("body") or {}
     # An error INSIDE a stream arrives as an "error" event after the HTTP 200 was
     # already sent. The event carries the same {"type", "message"} object.
@@ -280,7 +295,12 @@ def send_with_retries(transport: dict, max_retries: int = MAX_RETRIES) -> tuple[
     to do with the text that had already arrived). Second, the SDK decides by
     status alone, so it retries the spend-cap 429 like any other 429 (the
     documentation says those retries fail until access resumes). This function
-    reads the error code first and stops after one request."""
+    reads the error code first and stops after one request.
+
+    What it does NOT have: a circuit breaker that stops every caller at once
+    while the API is overloaded, a retry budget (a cap on retries for the whole
+    client, not per call), or a total deadline that retries and fallbacks share.
+    Lesson 10.1 builds the first two, lesson 14.4 the deadline. Step 8 lists them."""
     for attempt in range(max_retries + 1):
         failure = read_failure(send(transport))
         decision, reason = classify(failure)
@@ -350,6 +370,20 @@ def broken_match_message(transport: dict) -> str:
             return "stopped"
         wait(transport, 1.0)
     return "still looping"
+
+
+def broken_queue_redelivery(transport: dict, redeliveries: int = 2) -> str:
+    """DEFECT one level up: a job queue runs a failed job again, the job is
+    broken_loop_around_client() above, and that loop calls a 3-attempt client.
+    The first run plus 2 redeliveries is 3 runs, so three layers that each look
+    sensible on their own send 3 x 5 x 3 = 45 requests for one call."""
+    outcome = broken_loop_around_client(transport)      # the first run of the job
+    for _ in range(redeliveries):
+        if outcome == "OK":
+            break
+        wait(transport, 5.0)                 # the queue's own short pause before it redelivers
+        outcome = broken_loop_around_client(transport)
+    return outcome
 
 
 def broken_status_only(failure: dict) -> str:
@@ -705,6 +739,8 @@ def main() -> None:
     # error is returned as it is, so it replaces none of the retry logic above.
     # It is a beta feature (hence `betas`), is rejected inside a batch, and is
     # not offered on every cloud platform: check the current documentation.
+    # (Failing over to another platform or region needs that check for EVERY
+    # feature a request uses; lesson 10.1 runs it before it fails over.)
     # "default" lets the API pick the model; a list of {"model": ...} names your own.
     # It does not rescue every refusal: some refusal categories have no fallback
     # model, and some models have no server-side fallback at all, so a declined
@@ -741,13 +777,57 @@ def main() -> None:
                   "RECORDED EXAMPLE (illustrative, not a measurement) of what the claude back end "
                   "prints\n  after sending a tool_result that answers a tool call the model never made")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. Layers that multiply, and what a production retry layer adds")
+    # Step 4 showed two retry layers multiplying. Real systems often have a
+    # third: the job queue that ran the code redelivers a job that failed. Each
+    # layer looks reasonable on its own. Together they multiply: the worst case
+    # is the PRODUCT of the attempts of every layer.
+    # Count ATTEMPTS, not retries: 2 retries are 3 attempts, 2 redeliveries 3 runs.
+    # The 3 of the SDK is its default; the 5 and the 3 below it are made up here.
+    layers = [(f"SDK client (max_retries={MAX_RETRIES})", MAX_RETRIES + 1),
+              ("application loop around it", 5),
+              ("job queue (2 redeliveries)", 3)]
+    rows, product = [], 1
+    for layer, attempts in layers:
+        product *= attempts
+        rows.append([layer, attempts, product])
+    show.table(rows, ["layer", "attempts at this layer", "requests per call, worst case"])
+    # Now the same three layers against the long overload from step 4 (it lasts
+    # 60 simulated seconds), and the repair: only the client resends at short
+    # intervals; when it gives up, the job takes the queue_for_later rung once.
+    before = new_transport(long_overload, ok)
+    stacked = broken_queue_redelivery(before)
+    after = new_transport(long_overload, ok)
+    failure, outcome = send_with_retries(after)
+    show.note("Now one call with the three layers, and one with a single layer, during the "
+              "one-minute overload of step 4 (simulated):")
+    show.table([["three layers", tally(before, stacked), "-"],
+                ["one layer", tally(after, outcome), fallback_for(outcome, failure)]],
+               ["design", "simulated cost of one call", "then"])
+    show.note("Every one of those extra requests arrives while the API is already overloaded. "
+              "Retry in one layer; the others pass the outcome on or schedule the job much later.")
+    # This lesson's retry layer handles one call of one client. A product in
+    # operation needs more around it. Each part below has its own lesson.
+    show.note("What this retry layer leaves out, and the lesson that builds it:")
+    show.table([["many clients retrying together; a circuit breaker", "10.1"],
+                ["own reactions to 'prompt too long' and a max_tokens stop", "10.1"],
+                ["a feature check before failing over to another platform", "10.1"],
+                ["a 429 below the per-minute figure; pacing from headers", "10.2"],
+                ["shedding low-priority work first under overload", "10.3"],
+                ["which outcomes count against availability", "11.4"],
+                ["one deadline shared by retries and fallbacks", "14.4"]],
+               ["not in this retry layer", "lesson"])
+
     show.takeaways([
         "Classify first, by status, error.type or error code, never by message text. Then ask: "
         "would the identical request plausibly succeed later?",
         "Rate limit means slow down; overloaded means wait; invalid request means fix the code; "
         "timeout means stream, shorten or defer.",
         "Retries belong in ONE layer, with a cap, backoff, jitter and respect for retry-after "
-        "and x-should-retry. The SDK is that layer: tune max_retries, do not wrap it in a loop.",
+        "and x-should-retry. The SDK is that layer: tune max_retries, do not wrap it in a loop, "
+        "and do not let a job queue redeliver at once on top of that (all three layers: "
+        "3 x 5 x 3 = 45 requests).",
         "Same status, different meaning: a spend-cap 429 needs a person, an error inside a "
         "stream has status 200, and a refusal is a 200 with nothing wrong on the wire.",
         "A fallback is a design decision with a name, made before the incident, and every "
@@ -765,6 +845,8 @@ def main() -> None:
     #    never depended on retries at all?
     # 4. Change the seed in new_transport() (random.Random(5)) and watch the
     #    backoff waits in step 3 change while the retry-after wait stays at 2.0s.
+    # 5. In step 8, call broken_queue_redelivery(before, redeliveries=0). The
+    #    three-layer row drops to 15 requests: still five times the one layer.
 
 
 if __name__ == "__main__":

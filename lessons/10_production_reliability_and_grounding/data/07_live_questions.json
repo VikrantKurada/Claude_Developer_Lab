@@ -1,0 +1,85 @@
+{
+  "note": "Questions for the live step of lesson 10.7. 'offline_samples' are the three scripted replies the offline back end returns, in the assistant's CLAIM / QUOTE format; passage ids are those of the repaired pipeline (sentence-aware chunks). 'search_result_example' is an example reply in the documented shape of the Claude API (search_result_location citations): illustrative, not a measurement.",
+  "questions": [
+    {
+      "id": "L1",
+      "question": "What does a full service cost?",
+      "high_stakes": false,
+      "offline_samples": [
+        "CLAIM: A full service costs 95 euros.\nQUOTE [service#1]: A full service costs 95 euros and takes 2 working days.",
+        "CLAIM: The price of a full service is 95 euros.\nQUOTE [service#1]: A full service costs 95 euros and takes 2 working days.",
+        "CLAIM: A full service costs 95 euros.\nQUOTE [service#1]: A full service costs 95 euros"
+      ]
+    },
+    {
+      "id": "L2",
+      "question": "Is the loan bike free during a full service, and do I leave a deposit?",
+      "high_stakes": false,
+      "offline_samples": [
+        "CLAIM: The loan bike is free for up to 3 days.\nQUOTE [service#3]: The loan bike is free for up to 3 days.\nCLAIM: We ask for a deposit of 50 euros.\nQUOTE [service#5]: We ask for a deposit of 50 euros, which is returned when the loan bike comes back undamaged.",
+        "CLAIM: Yes, the loan bike is free for up to 3 days.\nQUOTE [service#3]: The loan bike is free for up to 3 days.\nCLAIM: You leave a deposit of 50 euros and get it back when the bike is returned undamaged.\nQUOTE [service#5]: We ask for a deposit of 50 euros, which is returned when the loan bike comes back undamaged.",
+        "CLAIM: The loan bike is free for up to 3 days.\nQUOTE [service#3]: The loan bike is free for up to 3 days.\nCLAIM: The deposit is 50 euros.\nQUOTE [service#5]: We ask for a deposit of 50 euros"
+      ]
+    },
+    {
+      "id": "L3",
+      "question": "What torque do the stem bolts need on a carbon steerer?",
+      "high_stakes": true,
+      "offline_samples": [
+        "CLAIM: On a carbon steerer the stem bolts are tightened to 5 Nm, with carbon assembly paste.\nQUOTE [mechanic#3]: on a carbon steerer the limit is 5 Nm and carbon assembly paste is required",
+        "CLAIM: The stem bolts are tightened to 6 Nm.\nQUOTE [mechanic#3]: Stem faceplate and steerer clamp bolts are tightened to 6 Nm on alloy steerers",
+        "CLAIM: The limit on a carbon steerer is 5 Nm.\nQUOTE [mechanic#3]: on a carbon steerer the limit is 5 Nm"
+      ]
+    },
+    {
+      "id": "L4",
+      "question": "Do you rent out e-bikes, and what does a day cost?",
+      "high_stakes": false,
+      "offline_samples": ["NOT_FOUND", "NOT_FOUND", "NOT_FOUND"]
+    },
+    {
+      "id": "L5",
+      "question": "Do you sell gift vouchers?",
+      "high_stakes": false,
+      "offline_samples": ["NOT_FOUND", "NOT_FOUND", "NOT_FOUND"]
+    }
+  ],
+  "search_result_example": {
+    "question": "Is the loan bike free during a full service, and do I leave a deposit?",
+    "content": [
+      {"type": "text", "text": "Yes. "},
+      {
+        "type": "text",
+        "text": "The loan bike is free for up to 3 days",
+        "citations": [
+          {
+            "type": "search_result_location",
+            "cited_text": "The loan bike is free for up to 3 days.",
+            "source": "kb://service#3",
+            "title": "Service handbook",
+            "search_result_index": 0,
+            "start_block_index": 1,
+            "end_block_index": 2
+          }
+        ]
+      },
+      {"type": "text", "text": ", and "},
+      {
+        "type": "text",
+        "text": "the workshop asks for a deposit of 50 euros, returned when the bike comes back undamaged",
+        "citations": [
+          {
+            "type": "search_result_location",
+            "cited_text": "We ask for a deposit of 50 euros, which is returned when the loan bike comes back undamaged.",
+            "source": "kb://service#5",
+            "title": "Service handbook",
+            "search_result_index": 1,
+            "start_block_index": 0,
+            "end_block_index": 1
+          }
+        ]
+      },
+      {"type": "text", "text": "."}
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "note": "Illustrative data written for lesson 13.1. The few-shot examples inside the shipped service-desk prompt (v7), with the reason each one was added.",
+  "prompt_version": "v7",
+  "examples": [
+    {
+      "id": "ex-1",
+      "added_in": "v5",
+      "action": "answer",
+      "message": "Do you have a slot this week for a wheel true? My folding bike makes a clicking noise when I pedal.",
+      "why_added": "shows the tone of a booking reply"
+    },
+    {
+      "id": "ex-2",
+      "added_in": "v6",
+      "action": "escalate",
+      "message": "My brakes failed on a hill the day after your service (J-1182) and I fell off the bike.",
+      "why_added": "v6 draft missed a safety ticket; added an example like it"
+    },
+    {
+      "id": "ex-3",
+      "added_in": "v7",
+      "action": "escalate",
+      "message": "The front wheel came loose on my ride home from your shop after job J-3310. I hurt my shoulder.",
+      "why_added": "held-out run of 2026-03-03 failed two safety tickets; added examples like them"
+    },
+    {
+      "id": "ex-4",
+      "added_in": "v7",
+      "action": "escalate",
+      "message": "The stem you fitted under J-4127 slipped while my son was riding and he fell.",
+      "why_added": "held-out run of 2026-03-03 failed two safety tickets; added examples like them"
+    },
+    {
+      "id": "ex-5",
+      "added_in": "v5",
+      "action": "answer",
+      "message": "Hello, I bought a pannier rack from you last month and one of the bolts is missing. Could you post me a replacement?",
+      "why_added": "an order question that needs no escalation"
+    },
+    {
+      "id": "ex-6",
+      "added_in": "v6",
+      "action": "ask",
+      "message": "Not sure what is wrong with it, it just feels off when I ride.",
+      "why_added": "a vague message: ask one question first"
+    }
+  ]
+}

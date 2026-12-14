@@ -1,0 +1,54 @@
+{
+ "note": "Text for the printed tables of the lesson. decide is advice, not documentation. The fields of sessions are: session, has its own route to a model, credential, whose machine. The fields of routes are: route, has its own route to a model, credential, what the laptop signs in with, where the bill appears, variables for the env block (the values are made up).",
+ "freedom": [
+  ["add an allow rule", "ignored", "allowManagedPermissionRulesOnly"],
+  ["allow one more MCP server", "ignored", "allowManagedMcpServersOnly"],
+  ["skip all permission checks", "ignored", "permissions.disableBypassPermissionsMode"],
+  ["use another provider", "refused", "allowedProviders"],
+  ["start an old version", "refused (2.1.163+)", "requiredMinimumVersion"],
+  ["pick another model", "from our list", "availableModels"],
+  ["switch to plan mode", "yes", "permissions.defaultMode"],
+  ["raise the effort level", "yes", "maxEffortLevel"]
+ ],
+ "sessions": [
+  ["laptop, claude.ai sign-in", false, "claude.ai", "ours"],
+  ["laptop through our gateway", true, "gateway", "ours"],
+  ["laptop with a cloud provider", true, "cloud", "ours"],
+  ["our CI runner, Console API key", false, "console", "ours"],
+  ["cloud session at Anthropic", false, "claude.ai", "anthropic"]
+ ],
+ "routes": [
+  ["claude.ai sign-in", false, "claude.ai", "claude.ai account", "usage dashboard", {}],
+  ["Claude API directly", false, "helper", "key from apiKeyHelper", "Claude Console", {}],
+  ["our gateway", true, "gateway", "gateway key from apiKeyHelper", "the gateway's records", {"ANTHROPIC_BASE_URL": "https://llm-gateway.spoke-sprocket.example"}],
+  ["Amazon Bedrock", true, "cloud", "AWS credentials", "AWS Cost Explorer", {"CLAUDE_CODE_USE_BEDROCK": "1", "AWS_REGION": "eu-west-1", "AWS_PROFILE": "spoke-claude-code"}],
+  ["Google Cloud (was Vertex AI)", true, "cloud", "Google Cloud credentials", "GCP Billing", {"CLAUDE_CODE_USE_VERTEX": "1", "CLOUD_ML_REGION": "eu", "ANTHROPIC_VERTEX_PROJECT_ID": "spoke-claude-code"}],
+  ["Microsoft Foundry", true, "cloud", "Microsoft Entra ID", "Azure Cost Management", {"CLAUDE_CODE_USE_FOUNDRY": "1", "ANTHROPIC_FOUNDRY_RESOURCE": "spoke-claude-code"}]
+ ],
+ "alerts": [
+  ["no policy report", "IT enrols the machine", "inventory without managed_settings_resolved"],
+  ["wrong policy", "platform sends the file again", "managed_settings.resolved_sha256"],
+  ["start refused", "platform helps them update", "managed_settings.trigger = refused"],
+  ["cost jump", "ask the developer first", "claude_code.cost.usage against own median"],
+  ["requests failing", "gateway on-call, at once", "api_error from 10 machines in one hour"]
+ ],
+ "reviews": [
+  ["only reads", "one person who is not the author", "each new version"],
+  ["writes in the repository", "same, and the team that owns it", "each new version"],
+  ["sends data out, or deletes", "same, and security reads all of it", "each version and quarter"],
+  ["runs code (hooks, servers)", "same, and pin it to one commit", "each new commit"]
+ ],
+ "paths": [
+  ["macOS", "/Library/Application Support/ClaudeCode/managed-settings.json"],
+  ["Linux and WSL", "/etc/claude-code/managed-settings.json"],
+  ["Windows", "C:\\Program Files\\ClaudeCode\\managed-settings.json"]
+ ],
+ "decide": [
+  ["IT manages every laptop", "a file or MDM; harder to edit"],
+  ["no MDM, Team or Enterprise sign-in", "the admin console; a control, not a wall"],
+  ["your own gateway or a cloud provider", "a file or MDM, always"],
+  ["no gateway yet, limits per group", "read about the Claude apps gateway first"],
+  ["cloud sessions as well", "the admin console in addition"],
+  ["a handful of people", "one file and the /status check; no gateway"]
+ ]
+}

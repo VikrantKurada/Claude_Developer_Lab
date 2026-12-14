@@ -1,0 +1,151 @@
+{
+  "note": "Written for lesson 10.5. The policy is an example to change. Every number under 'simulator' is INVENTED so that the mechanism can be seen; none of it is a measurement of any model.",
+  "tick_minutes": 5,
+  "requests_per_tick": 600,
+  "salt_prefix": "desk-reply",
+  "stages": [
+    {
+      "percent": 1,
+      "min_sample": 150,
+      "min_ticks": 3
+    },
+    {
+      "percent": 10,
+      "min_sample": 600,
+      "min_ticks": 3
+    },
+    {
+      "percent": 50,
+      "min_sample": 1500,
+      "min_ticks": 3
+    },
+    {
+      "percent": 100,
+      "min_sample": 1800,
+      "min_ticks": 3
+    }
+  ],
+  "fast_min": 20,
+  "guards": [
+    {
+      "metric": "error_rate",
+      "kind": "rate",
+      "margin": 0.02,
+      "fast_trip": 0.25,
+      "action": "rollback",
+      "why": "requests that got no reply at all, after retries"
+    },
+    {
+      "metric": "invalid_rate",
+      "kind": "rate",
+      "margin": 0.015,
+      "fast_trip": 0.3,
+      "action": "rollback",
+      "why": "replies the back office could not parse: the customer sees an apology"
+    },
+    {
+      "metric": "truncated_share",
+      "kind": "rate",
+      "margin": 0.015,
+      "action": "rollback",
+      "why": "stop_reason max_tokens: the reply was cut off"
+    },
+    {
+      "metric": "refusal_share",
+      "kind": "rate",
+      "margin": 0.01,
+      "action": "rollback",
+      "why": "stop_reason refusal: the request was declined"
+    },
+    {
+      "metric": "p95_seconds",
+      "kind": "ratio",
+      "limit": 1.5,
+      "action": "hold",
+      "why": "slow is bad, not dangerous: pause the stage and page the owner"
+    },
+    {
+      "metric": "cost_per_task",
+      "kind": "ratio",
+      "limit": 1.25,
+      "action": "hold",
+      "why": "dollars per usable reply; money is not an emergency"
+    }
+  ],
+  "human_notice_ticks": 8,
+  "simulator": {
+    "segments": {
+      "question": 0.62,
+      "booking": 0.3,
+      "long_quote": 0.08
+    },
+    "message_tokens": {
+      "question": 40,
+      "booking": 60,
+      "long_quote": 180
+    },
+    "tools_and_schema_tokens": 350,
+    "profiles": {
+      "r41": {
+        "error": 0.006,
+        "refusal": 0.002,
+        "invalid": 0.005,
+        "truncated": {
+          "question": 0.002,
+          "booking": 0.002,
+          "long_quote": 0.01
+        },
+        "out_tokens": {
+          "question": 70,
+          "booking": 85,
+          "long_quote": 110
+        }
+      },
+      "r42": {
+        "error": 0.006,
+        "refusal": 0.002,
+        "invalid": 0.005,
+        "truncated": {
+          "question": 0.002,
+          "booking": 0.002,
+          "long_quote": 0.38
+        },
+        "out_tokens": {
+          "question": 72,
+          "booking": 87,
+          "long_quote": 150
+        }
+      },
+      "r42x": {
+        "error": 0.006,
+        "refusal": 0.002,
+        "invalid": 0.72,
+        "truncated": {
+          "question": 0.002,
+          "booking": 0.002,
+          "long_quote": 0.01
+        },
+        "out_tokens": {
+          "question": 72,
+          "booking": 87,
+          "long_quote": 150
+        }
+      },
+      "r43": {
+        "error": 0.006,
+        "refusal": 0.002,
+        "invalid": 0.005,
+        "truncated": {
+          "question": 0.002,
+          "booking": 0.002,
+          "long_quote": 0.01
+        },
+        "out_tokens": {
+          "question": 72,
+          "booking": 87,
+          "long_quote": 135
+        }
+      }
+    }
+  }
+}

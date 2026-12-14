@@ -1,0 +1,264 @@
+{
+ "_about": "Latency targets, levers and assumptions for lesson 14.4. Made up for the lesson. The traces in 04_traces.jsonl come from a seeded simulator: they are not measurements of Claude. Targets are p95 values in seconds. `margin` is the share of a target a forecast must stay under before the team trusts it. The numbers under `assumptions` and every `quality_loss` (points lost on the team's eval) are placeholders for what your own eval and your own probe runs would give you. `fast_cost_factor` reflects the fast mode price list read when the lesson was written: check the pricing page before you rely on it.",
+ "routes": {
+  "booking_chat": {
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "screen": "chat on a tablet",
+   "interface": "chat",
+   "feels": "first feedback, then total",
+   "targets": {
+    "feedback": 1.5,
+    "total": 8.0
+   },
+   "max_quality_loss": 3.0,
+   "prefix_tokens": 6200,
+   "prefetchable": "get_customer",
+   "turns_per_conversation": 5,
+   "hard_deadline_s": 12.0
+  },
+  "parts_lookup": {
+   "model": "claude-haiku-5-5",
+   "effort": "low",
+   "screen": "field in a form",
+   "interface": "form",
+   "feels": "total only",
+   "targets": {
+    "total": 1.5
+   },
+   "max_quality_loss": 3.0,
+   "prefix_tokens": 118000
+  },
+  "nightly_report": {
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "screen": "nobody watching",
+   "interface": "none",
+   "feels": "none per request",
+   "targets": {}
+  }
+ },
+ "assumptions": {
+  "effort_thinking_factor": 0.45,
+  "small_model_output_factor": 1.15,
+  "fast_speedup": 2.0,
+  "fast_cost_factor": 2.0,
+  "lane_queue_s": 0.15,
+  "fewer_fields_factor": 0.7,
+  "recorded_short_ratio": 0.4
+ },
+ "levers": [
+  {
+   "key": "stream",
+   "label": "stream the answer text",
+   "moves": "first feedback",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat",
+    "parts_lookup"
+   ]
+  },
+  {
+   "key": "status_line",
+   "label": "status line from the first stream event",
+   "moves": "first feedback",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "priority_lane",
+   "label": "interactive requests skip the shared queue",
+   "moves": "queue",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "cache_prefix",
+   "label": "cache the stable prefix",
+   "moves": "wait before each call",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "prewarm",
+   "label": "pre-warm the cached prefix",
+   "moves": "wait before each call",
+   "quality_loss": 0.0,
+   "routes": [
+    "parts_lookup"
+   ]
+  },
+  {
+   "key": "lower_effort",
+   "label": "lower the effort level",
+   "moves": "thinking tokens",
+   "quality_loss": 2.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "thinking_off",
+   "label": "turn thinking off",
+   "moves": "thinking tokens",
+   "quality_loss": 4.0,
+   "routes": [
+    "parts_lookup"
+   ]
+  },
+  {
+   "key": "short_answer",
+   "label": "ask for a shorter answer",
+   "moves": "answer tokens",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "fewer_fields",
+   "label": "return fewer JSON fields",
+   "moves": "answer tokens",
+   "quality_loss": 0.0,
+   "routes": [
+    "parts_lookup"
+   ]
+  },
+  {
+   "key": "parallel_tools",
+   "label": "run the two tools side by side",
+   "moves": "tool time",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "prefetch",
+   "label": "fetch the customer record before the chat starts",
+   "moves": "tool time",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "smaller_model",
+   "label": "move to the smallest model",
+   "moves": "tokens per second, base wait",
+   "quality_loss": 5.0,
+   "routes": [
+    "booking_chat"
+   ]
+  },
+  {
+   "key": "fast_mode",
+   "label": "fast mode on the same model",
+   "moves": "tokens per second",
+   "quality_loss": 0.0,
+   "routes": [
+    "booking_chat"
+   ]
+  }
+ ],
+ "request_checks": [
+  {
+   "name": "booking, low effort, streamed",
+   "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 2000,
+    "stream": true,
+    "output_config": {
+     "effort": "low"
+    }
+   }
+  },
+  {
+   "name": "booking, fast mode",
+   "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 2000,
+    "stream": true,
+    "speed": "fast"
+   }
+  },
+  {
+   "name": "booking, thinking switched off",
+   "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 2000,
+    "thinking": {
+     "type": "disabled"
+    }
+   }
+  },
+  {
+   "name": "parts, fast mode",
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 600,
+    "speed": "fast"
+   }
+  },
+  {
+   "name": "parts, thinking off at low effort",
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 600,
+    "thinking": {
+     "type": "disabled"
+    },
+    "output_config": {
+     "effort": "low"
+    }
+   }
+  },
+  {
+   "name": "parts, thinking off at max effort",
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 600,
+    "thinking": {
+     "type": "disabled"
+    },
+    "output_config": {
+     "effort": "max"
+    }
+   }
+  },
+  {
+   "name": "mid tier, no up-front thinking",
+   "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 2000,
+    "thinking": {
+     "type": "between_tools",
+     "display": "omitted"
+    }
+   }
+  },
+  {
+   "name": "parts pre-warm, automatic caching",
+   "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 0,
+    "cache_control": {
+     "type": "ephemeral"
+    },
+    "system": "<the parts catalogue>"
+   }
+  }
+ ],
+ "live_question": "Can I bring my road bike in for a brake service this week? Free slots: Tue 09:30, Tue 14:00, Wed 11:15, Thu 16:45, Fri 10:00. Customer: Priya, two earlier visits, usual mechanic Sam.",
+ "scripted_replies": {
+  "long": "Hello Priya, and thank you for getting in touch with Spoke & Sprocket! I can see you would like to bring your road bike in for a brake service this week, and I am happy to help you with that. We currently have five free slots: Tuesday at 09:30, Tuesday at 14:00, Wednesday at 11:15, Thursday at 16:45 and Friday at 10:00. A brake service usually takes about forty-five minutes, and Sam, your usual mechanic, is in on all of those days. Please remember that we ask for at least four hours' notice if you need to cancel or move a booking, and that parts are charged on top of the labour price. Just let me know which slot suits you best and I will book it straight away. Is there anything else I can help you with today?",
+  "short": "Tuesday 09:30 and Tuesday 14:00 are the earliest free slots for a brake service, and Sam is in on both. The job takes about forty-five minutes. Which one shall I book?"
+ },
+ "margin": 0.9
+}

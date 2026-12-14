@@ -1,0 +1,37 @@
+{
+  "note": "Written for lesson 13.1. Release criteria of the service desk, as numbers. The margins are product decisions made before the candidate is run, not statistics.",
+  "baseline": "v7",
+  "naive": {
+    "rule": "mean pass rate on the whole original suite is at least 95%",
+    "bar": 0.95
+  },
+  "criteria": [
+    {
+      "id": "R1",
+      "name": "must-not-regress",
+      "kind": "fail_on_any",
+      "rule": "every must_pass case passes on every rep"
+    },
+    {
+      "id": "R2",
+      "name": "regression tier",
+      "kind": "not_worse",
+      "margin_points": 2.0,
+      "rule": "candidate minus baseline, paired by case: the lower end of the 95% interval is above -2.0 points"
+    },
+    {
+      "id": "R3",
+      "name": "capability tier",
+      "kind": "better",
+      "margin_points": 0.0,
+      "rule": "candidate minus baseline, paired by case: the lower end of the 95% interval is above 0"
+    },
+    {
+      "id": "R4",
+      "name": "suite validity",
+      "kind": "suite_health",
+      "looks_per_release": 1,
+      "rule": "no quarantined case is scored, and the held-out split was run at most once per release"
+    }
+  ]
+}

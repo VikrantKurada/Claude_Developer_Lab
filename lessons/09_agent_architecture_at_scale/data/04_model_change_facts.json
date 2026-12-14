@@ -1,0 +1,34 @@
+{
+  "as_of": "2026-12-13",
+  "note": "A dated snapshot of documented facts about one model change, read from the pages under 'sources' on the as_of date. Model facts go stale: read the pages again before you rely on any line. The thinking matrix and the request rules under rejected_by_new are those of the Claude API; other cloud platforms differ (the pages say where).",
+  "sources": {
+    "ids": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+    "retirement": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "thinking": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking",
+    "migration": "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide",
+    "whats_new": "https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5"
+  },
+  "old_model": "claude-opus-5",
+  "new_model": "claude-opus-5-5",
+  "retires_not_sooner_than": {"claude-opus-5": "2027-07-24", "claude-opus-5-5": "2027-09-22"},
+  "thinking_readable_by": {
+    "claude-opus-5": ["claude-opus-5", "claude-opus-5-5", "claude-fable-5-2"],
+    "claude-opus-5-5": ["claude-opus-5-5", "claude-fable-5-2"],
+    "claude-sonnet-5-5": ["claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+    "claude-haiku-5-5": ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"],
+    "claude-fable-5-2": ["claude-fable-5-2"]
+  },
+  "switch_targets": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-opus-5"],
+  "rejected_by_new": [
+    {"field": "thinking.type", "values": ["disabled", "enabled"], "note_words": ["thinking disabled", "disable thinking"],
+     "fix": "remove the thinking field (adaptive thinking is always on) and choose an effort level"},
+    {"field": "tool_choice.type", "values": ["any", "tool"], "note_words": ["tool_choice", "force the"],
+     "fix": "use tool_choice auto with strict tool use or structured outputs, and say in the prompt when the tool applies"},
+    {"field": "tools[].type", "values": ["computer_20251124", "computer_20250124"], "note_words": ["computer_2025"],
+     "fix": "on the Claude API, declare computer_toolset_20260801, drop the old version's beta header and update the agent loop for the toolset (Amazon Bedrock still accepts computer_20251124 with its beta header; computer_20250124 is rejected on every platform)"}
+  ],
+  "silent_on_new": {
+    "effort_unset": "effort is not set: the default was high on claude-opus-5 and is medium on claude-opus-5-5",
+    "ui_shows_text_between_tools": "text between tool calls now arrives in thinking blocks, empty at the default display; a screen that showed it goes quiet"
+  }
+}

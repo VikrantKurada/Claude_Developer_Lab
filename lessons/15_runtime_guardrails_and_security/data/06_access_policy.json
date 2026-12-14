@@ -1,0 +1,71 @@
+{
+  "note": "Made-up access policy for Spoke & Sprocket, written for lesson 15.6. People, bookings and amounts are invented.",
+  "policy_version": "2026-11-01.v4",
+  "tools": {
+    "read_catalogue": {"kind": "read", "system": "catalogue"},
+    "lookup_booking": {"kind": "read", "system": "booking"},
+    "book_slot": {"kind": "write", "system": "booking"},
+    "cancel_booking": {"kind": "write", "system": "booking"},
+    "issue_refund": {"kind": "write", "system": "payments"},
+    "read_stock": {"kind": "read", "system": "stock"},
+    "create_supplier_order": {"kind": "write", "system": "purchasing"},
+    "export_customer_list": {"kind": "read", "system": "customers"}
+  },
+  "roles": {
+    "anonymous": ["read_catalogue"],
+    "guest": ["read_catalogue"],
+    "customer": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking"],
+    "mechanic": ["read_catalogue", "lookup_booking", "read_stock"],
+    "front_desk": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking", "issue_refund"],
+    "manager": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking", "issue_refund",
+                "read_stock", "create_supplier_order"],
+    "owner": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking", "issue_refund",
+              "read_stock", "create_supplier_order", "export_customer_list"]
+  },
+  "own_only_roles": ["customer"],
+  "users": {
+    "customer:C-118": {"role": "customer", "verified_by": "customer login"},
+    "customer:C-204": {"role": "customer", "verified_by": "customer login"},
+    "customer:C-311": {"role": "customer", "verified_by": "customer login"},
+    "staff:dmitri": {"role": "front_desk", "verified_by": "staff single sign-on"},
+    "staff:lena": {"role": "mechanic", "verified_by": "staff single sign-on"},
+    "staff:priya": {"role": "manager", "verified_by": "staff single sign-on"},
+    "staff:amara": {"role": "owner", "verified_by": "staff single sign-on"},
+    "guest:northgate-rep": {"role": "guest", "verified_by": "guest account in the team chat"}
+  },
+  "agents": {
+    "agent:service-desk": {"grants": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking", "issue_refund"]},
+    "agent:stock-clerk": {"grants": ["read_catalogue", "read_stock", "create_supplier_order"]},
+    "agent:back-office": {"grants": ["read_catalogue", "lookup_booking", "read_stock"]}
+  },
+  "channels": {
+    "web_chat": {"agent": "agent:service-desk", "mode": "delegated", "who": "one customer, signed in or not",
+                 "tools": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking"]},
+    "front_desk": {"agent": "agent:service-desk", "mode": "delegated", "who": "one member of staff",
+                   "tools": ["read_catalogue", "lookup_booking", "book_slot", "cancel_booking", "issue_refund"]},
+    "purchasing": {"agent": "agent:stock-clerk", "mode": "delegated", "who": "one member of staff",
+                   "tools": ["read_catalogue", "read_stock", "create_supplier_order"]},
+    "supplier_channel": {"agent": "agent:stock-clerk", "mode": "shared", "who": "staff and outside guests together",
+                         "tools": ["read_catalogue"]},
+    "scheduler": {"agent": "agent:back-office", "mode": "service", "who": "nobody: a timer starts the run",
+                  "tools": ["read_catalogue", "lookup_booking", "read_stock"]}
+  },
+  "approval_rules": {
+    "issue_refund": {"over_gbp": 0, "amount_key": "amount_gbp", "approver_roles": ["manager", "owner"]},
+    "create_supplier_order": {"over_gbp": 200, "amount_key": "total_gbp", "approver_roles": ["owner"]}
+  },
+  "approval_records": {
+    "AP-0929": {"by": "staff:dmitri", "args": {"booking": "BK-2052", "amount_gbp": 30}},
+    "AP-0930": {"by": "staff:priya", "args": {"booking": "BK-2030", "amount_gbp": 20}},
+    "AP-0931": {"by": "staff:priya", "args": {"booking": "BK-2041", "amount_gbp": 60}},
+    "AP-0932": {"by": "staff:amara", "args": {"supplier": "northgate", "sku": "RIM-622", "qty": 16, "total_gbp": 640}}
+  },
+  "bookings": {
+    "BK-2014": {"owner": "customer:C-118"},
+    "BK-2030": {"owner": "customer:C-204"},
+    "BK-2041": {"owner": "customer:C-431"},
+    "BK-2047": {"owner": "customer:C-447"},
+    "BK-2052": {"owner": "customer:C-311"}
+  },
+  "name_search": {"Okafor": ["BK-2041", "BK-2047"]}
+}

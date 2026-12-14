@@ -1,0 +1,172 @@
+{
+ "about": "Invented numbers for lesson 5.7 step 9. Nothing here is a measurement of Claude.",
+ "weeks": [
+  {
+   "label": "week 12 (last good)",
+   "agent_code": "a41f",
+   "system_prompt": "9c2e",
+   "tool_schemas": "77d0",
+   "parts_data": "e5b3",
+   "model": "previous Opus model (Claude Opus 5)",
+   "effort": "not set, so the model default (high)",
+   "tasks": 200,
+   "fit_checks": 192,
+   "wrong_part_returns": 4,
+   "avg_output_tokens_per_turn": 118
+  },
+  {
+   "label": "week 13 (first bad)",
+   "agent_code": "a41f",
+   "system_prompt": "9c2e",
+   "tool_schemas": "77d0",
+   "parts_data": "e5b3",
+   "model": "claude-opus-5-5 (set in a shared config file)",
+   "effort": "not set, so the model default (medium)",
+   "tasks": 200,
+   "fit_checks": 62,
+   "wrong_part_returns": 18,
+   "avg_output_tokens_per_turn": 84
+  }
+ ],
+ "traces": [
+  {
+   "id": "8a",
+   "title": "Chain order, last good week",
+   "budget": 40000,
+   "fixed_tokens": 2600,
+   "recorded_outcome": "success",
+   "turns": [
+    {
+     "n": 1,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "tool_use",
+     "input_tokens": 2780,
+     "output_tokens": 90,
+     "tool_calls": [
+      {
+       "name": "workorders_get",
+       "input": {
+        "order_id": "WO-2210"
+       },
+       "result_tokens": 420,
+       "used_in": [
+        2
+       ]
+      }
+     ],
+     "user_tokens": 180
+    },
+    {
+     "n": 2,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "tool_use",
+     "input_tokens": 3290,
+     "output_tokens": 110,
+     "tool_calls": [
+      {
+       "name": "parts_search",
+       "input": {
+        "query": "chain 11-speed"
+       },
+       "result_tokens": 380,
+       "used_in": [
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "tool_use",
+     "input_tokens": 3780,
+     "output_tokens": 100,
+     "tool_calls": [
+      {
+       "name": "parts_fit_check",
+       "input": {
+        "part": "CH-11-114",
+        "bike": "B-77"
+       },
+       "result_tokens": 150,
+       "used_in": [
+        4
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "end_turn",
+     "input_tokens": 4030,
+     "output_tokens": 160,
+     "tool_calls": []
+    }
+   ]
+  },
+  {
+   "id": "8b",
+   "title": "Chain order, first bad week",
+   "budget": 40000,
+   "fixed_tokens": 2600,
+   "recorded_outcome": "success",
+   "turns": [
+    {
+     "n": 1,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "tool_use",
+     "input_tokens": 2780,
+     "output_tokens": 90,
+     "tool_calls": [
+      {
+       "name": "workorders_get",
+       "input": {
+        "order_id": "WO-2231"
+       },
+       "result_tokens": 420,
+       "used_in": [
+        2
+       ]
+      }
+     ],
+     "user_tokens": 180
+    },
+    {
+     "n": 2,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "tool_use",
+     "input_tokens": 3290,
+     "output_tokens": 60,
+     "tool_calls": [
+      {
+       "name": "parts_search",
+       "input": {
+        "query": "chain 11-speed"
+       },
+       "result_tokens": 380,
+       "used_in": [
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "session": "S1",
+     "who": "lead",
+     "stop_reason": "end_turn",
+     "input_tokens": 3730,
+     "output_tokens": 70,
+     "tool_calls": []
+    }
+   ]
+  }
+ ]
+}

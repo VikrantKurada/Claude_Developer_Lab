@@ -1,0 +1,7 @@
+[
+  {
+    "name": "log-helper",
+    "command": "tail -F ./logs/app.log",
+    "description": "Application log"
+  }
+]

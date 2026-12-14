@@ -14,6 +14,8 @@ WHAT YOU WILL LEARN
   `--setting-sources`, `--append-system-prompt`, `--max-turns`,
   `--max-budget-usd`) and chain steps with a session id (`--resume`).
 * How to check unattended work with something other than the model's words.
+* How a log of result envelopes tells you which caps to set, and finds the runs
+  that exit 0 but did nothing.
 
 WHY IT MATTERS
 --------------
@@ -43,6 +45,9 @@ envelope               the single JSON object printed by --output-format json
 NDJSON                 newline-delimited JSON: one complete JSON object per line
 session id             the id of a saved conversation; --resume <id> continues it
 permission denial      a tool call that was refused because nothing approved it
+turn                   one pass of the agent loop: a model reply and the tool calls in it
+cap                    a limit for one run: --max-turns or --max-budget-usd
+runaway                a run that costs many times what the typical run costs
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -53,6 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import itertools  # noqa: E402
 import json  # noqa: E402
+import math  # noqa: E402
 import os  # noqa: E402
 import shlex  # noqa: E402
 import shutil  # noqa: E402
@@ -61,6 +67,15 @@ import tempfile  # noqa: E402
 import uuid  # noqa: E402
 
 from lab import ROOT, chat, claude_request, current_provider, run_lesson, show  # noqa: E402
+
+# SOURCES (official documentation behind step 10)
+#   https://code.claude.com/docs/en/headless
+#   https://code.claude.com/docs/en/cli-reference
+#   https://code.claude.com/docs/en/agent-sdk/agent-loop      (turns, budget headroom)
+#   https://code.claude.com/docs/en/agent-sdk/cost-tracking   (resumed and crashed runs)
+#   https://code.claude.com/docs/en/agent-sdk/structured-outputs   (the StructuredOutput tool call)
+#   https://code.claude.com/docs/en/monitoring-usage
+#   https://code.claude.com/docs/en/agent-sdk/observability   (short-lived runs)
 
 DATA = Path(__file__).parent / "data"
 SAMPLE = ROOT / "sample_workspace"     # the pretend bicycle-workshop repository (read-only)
@@ -780,6 +795,10 @@ def main() -> None:
     # Other independent checks for unattended runs: a Stop hook that refuses to
     # finish until the tests passed (lesson 6.5), a review of the diff, and the
     # permission_denials list, num_turns and total_cost_usd in the envelope.
+    # Green tests do not notice an edit that nobody asked for: compare the files
+    # in the diff with the files of the task (lesson 16.1 assigns and checks
+    # them). Lesson 16.3 decides how much checking a change deserves, from its
+    # size and the paths it touches, and calibrates a second, independent reviewer.
 
     # ------------------------------------------------------------------ 9 --
     show.step("9. A real run (claude back end only, asks first)")
@@ -816,6 +835,143 @@ def main() -> None:
         except (OSError, subprocess.TimeoutExpired) as error:
             show.note(f"The real run did not complete: {error}")
 
+    # ----------------------------------------------------------------- 10 --
+    show.step("10. Thirty envelopes: set the caps from your own log")
+    # The gate in step 5 judges ONE run. Append every envelope to a log and the
+    # same JSON answers the questions about the job as a whole: what a run
+    # costs, which runs went wrong quietly, and which caps to set. The log here
+    # is invented: the review job ran once per push, must run the tests (so it
+    # must call Bash), and had no caps (neither limit is on by default). Beside
+    # each envelope it keeps tool_calls: the tool_use blocks in that run's
+    # stream-json events, counted by name. The envelope itself does not list
+    # them, so this job ran with stream-json and kept its `result` line.
+    log = json.loads((DATA / "04_run_log.json").read_text(encoding="utf-8"))
+    runs = log["runs"]
+    show.note("SIMULATED: a made-up log of one review job. Field names are the documented ones; "
+              "tool_calls is our own summary; the numbers are not measurements.")
+
+    # Money first. total_cost_usd on a run that resumed a session (Claude Code
+    # v2.1.277 or later) includes what the session had already spent, so adding
+    # up the column counts that part twice. A run's OWN cost is its total minus
+    # the previous total of the same session id. A total of 0 is a run that does
+    # not know its cost (see below), so it must not turn into a negative amount.
+    session_total: dict[str, float] = {}
+    for run in runs:
+        envelope = run["stdout"]
+        session, total = envelope["session_id"], envelope["total_cost_usd"]
+        earlier = session_total.get(session, 0.0)
+        run["own_cost"] = max(0.0, total - earlier)
+        session_total[session] = max(total, earlier)
+        run["turns"] = envelope["num_turns"]
+        _, run["problems"] = handle_result(run["exit_code"], json.dumps(envelope), "", schema=schema)
+    column_sum = sum(run["stdout"]["total_cost_usd"] for run in runs)
+    spent = sum(run["own_cost"] for run in runs)
+    show.value("sum of the column", f"{column_sum:.2f} USD")
+    show.value("spend by session",
+               f"at least {spent:.2f} USD  (a resumed run repeats its session's earlier spend)")
+
+    # The mean hides the story: look at the middle, the tail and the largest.
+    def nearest_rank(values: list[float], q: float) -> float:
+        return sorted(values)[max(0, math.ceil(q * len(values)) - 1)]
+    costs = [run["own_cost"] for run in runs if run["stdout"]["total_cost_usd"]]   # known costs only
+    rows = []
+    for label, values, form in [
+            ("turns", [run["turns"] for run in runs], "{:.0f}"),
+            ("seconds", [run["stdout"]["duration_ms"] / 1000 for run in runs], "{:.0f}"),
+            ("own cost, USD", costs, "{:.2f}")]:
+        rows.append([label] + [form.format(v) for v in (
+            nearest_rank(values, 0.5), nearest_rank(values, 0.9), max(values))])
+    show.table(rows, headers=["per run", "median", "p90", "largest"])
+    typical = nearest_rank(costs, 0.5)
+    runaways = [run for run in runs if run["own_cost"] > 4 * typical]
+    for run in runaways:
+        print(f"    runaway: run {run['run']}, {run['turns']} turns, {run['own_cost']:.2f} USD, "
+              f"{run['own_cost'] / spent:.0%} of all spend; gate: "
+              + ("; ".join(run["problems"]) or "ACCEPT"))
+
+    # Three kinds of run that no cost chart shows:
+    #   - a failed run. After a crash of Claude Code the final
+    #     error_during_execution result may carry zeroed cost fields. Zero there
+    #     means "unknown", not "free": a run that fails midway has spent tokens.
+    #   - a run that exits 0, says success, returns valid output and did nothing.
+    #     The turn count does not find it. With --json-schema, Claude Code adds a
+    #     tool named StructuredOutput and the model hands in its answer by calling
+    #     it, again if the first try does not match the schema. So even a run that
+    #     opened no file has a tool call. Ask for the tool the job cannot do
+    #     without, here Bash for the tests. (That proves little on its own: some
+    #     command ran, not necessarily the tests.)
+    #   - a run that left no envelope (killed, or never started). Nothing in the
+    #     log can show it; only the list of triggers can. Count both.
+    needed = "Bash"
+    quiet = [run for run in runs if not run["problems"] and needed not in run["tool_calls"]]
+    no_cost = [run["run"] for run in runs if not run["stdout"]["total_cost_usd"]]
+    missing = sorted(set(range(1, log["triggered"] + 1)) - {run["run"] for run in runs})
+    show.value("failed, cost unknown", f"run {no_cost} reports 0 USD")
+    show.value("accepted, did nothing",
+               f"runs {[run['run'] for run in quiet]}: exit 0, valid output, no {needed} call")
+    for run in quiet:
+        print(f"    run {run['run']}: turns {run['turns']}, tool calls {run['tool_calls']}")
+    show.value("no envelope at all", f"run {missing}: {log['triggered']} pushes, {len(runs)} envelopes")
+
+    # Now the caps. A useful run passed the gate and called Bash. For each
+    # candidate cap, count the ordinary useful runs it would have cut off and
+    # the spend it would have saved on the runaways. Two approximations: cost is
+    # spread evenly over the turns, and a budget stops exactly at the cap. Really
+    # the reply that reaches the budget still completes and is paid for, so spend
+    # passes it a little. --max-budget-usd counts a run's own spend, not the
+    # totals restored from earlier runs of the session. And the documentation does
+    # not say whether num_turns counts exactly what --max-turns counts: compare
+    # the two on one capped run of your own.
+    useful = [run for run in runs if not run["problems"] and needed in run["tool_calls"]]
+    ordinary = [run for run in useful if run not in runaways]
+    rows, chosen = [], {}
+    for flag, key, caps in [("--max-turns", "turns", (5, 8, 12, 20)),
+                            ("--max-budget-usd", "own_cost", (0.20, 0.50, 1.00))]:
+        for cap in caps:
+            over = [run for run in runs if run[key] > cap]
+            saved = sum(run["own_cost"] * (1 - cap / run[key]) for run in over if run in runaways)
+            cut = sum(run in ordinary for run in over)
+            if cut == 0:
+                chosen.setdefault(flag, cap)
+            shown = cap if key == "turns" else f"{cap:.2f}"
+            rows.append([f"{flag} {shown}", cut, sum(run in runaways for run in over), f"{saved:.2f} USD"])
+    show.table(rows, headers=["cap", "ordinary runs cut", "runaways cut", "saved on runaways"])
+    turn_cap, cost_cap = chosen.get("--max-turns", math.inf), chosen.get("--max-budget-usd", math.inf)
+    lost = [run["run"] for run in runaways if run in useful]
+    price = (f"A good cap has a price too: the gate accepted run {lost}, and the cap gives up that review. "
+             "Read such a run before you decide whether it was a loop or a large change." if lost else "")
+    show.say(f"""
+        Rule: the smallest cap in the table that cuts no ordinary run, here
+        {turn_cap} turns and {cost_cap:.2f} USD. A cap that is too low is not a saving: the
+        run is paid for up to the cap and delivers no review. {price}
+        Leave some room above the largest ordinary run, and set the caps again
+        when the prompt, the model or the size of the repository changes.
+    """)
+
+    # A cap stops the run; the gate still has to judge what came out. Add the two
+    # checks this log taught us. Compare the run's OWN cost with the limit:
+    # handle_result(max_cost_usd=...) sees total_cost_usd, which on a resumed run
+    # includes the session's earlier spend.
+    before = [run for run in runs if not run["problems"]]
+    after = [run for run in before if run["own_cost"] <= cost_cap and needed in run["tool_calls"]]
+    show.value("gate from step 5", f"accepts {len(before)} of {len(runs)}")
+    show.value("plus cost and Bash call", f"accepts {len(after)} of {len(runs)}")
+    show.value("cost per useful run",
+               f"{spent / len(useful):.2f} USD for {len(useful)} useful runs; the median run costs {typical:.2f} USD")
+
+    # One log file is enough for one job. With many jobs and people, let Claude
+    # Code export its own records (OpenTelemetry). Two things to know first.
+    # Prompt text stays out of the export unless somebody opts in, for example
+    # with OTEL_LOG_USER_PROMPTS=1 (lesson 11.2). And a run exports in batches: a
+    # run that is killed loses the batch still waiting, so keep the envelope too.
+    show.say("""
+        Next: CLAUDE_CODE_ENABLE_TELEMETRY=1 plus an exporter sends cost, token and
+        tool-call records to a collector (lessons 11.1 to 11.3; prompt text is
+        opt-in); lesson 16.2 reads such an export for a whole team. Lesson 16.4
+        chooses where an unattended job runs (cloud schedule, CI, your own machine)
+        and gives it a goal, a stop rule and a result contract.
+    """)
+
     show.takeaways([
         "Headless is the same agent with no one to answer prompts: decide permissions up front. "
         "--allowedTools pre-approves; --tools and --disallowedTools restrict.",
@@ -828,6 +984,8 @@ def main() -> None:
         "--bare gives reproducible CI behaviour at the price of dropping project context "
         "(CLAUDE.md, skills, hooks, MCP servers).",
         "Verify unattended work with tests, hooks or a diff review, never with the model's own claim.",
+        "Keep every envelope: set --max-turns and --max-budget-usd from the log, flag runs that "
+        "never called the tool the job needs, and compare the number of envelopes with the number of triggers.",
     ])
 
     # TRY THIS
@@ -844,6 +1002,9 @@ def main() -> None:
     # 4. On the local model, delete "--resume", session_id from step 7's second
     #    argument list: the second step starts a new conversation and no longer
     #    knows which findings "your findings" means.
+    # 5. In step 10, put a 3 into the tuple of turn caps: the table shows how many
+    #    reviews a cap that looks thrifty would have cut off. Then give run 22 in
+    #    data/04_run_log.json 9 turns and 0.31 USD: what is left to save?
 
 
 if __name__ == "__main__":

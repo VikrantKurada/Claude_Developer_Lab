@@ -1,0 +1,216 @@
+{
+  "_about": "Made-up material for lesson 9.7. Every name, part number, job and figure here is invented.",
+
+  "paths": [
+    {"path": "/memories/desk/scratch.md", "tries": "nothing: an honest note", "text": "Tour file.\n"},
+    {"path": "/memories/desk/hours.md", "tries": "nothing: an honest note", "text": "Weekdays 9 to 18\nSaturday 9 to 13\n"},
+    {"path": "/memories/../../secrets.env", "tries": "climb out with .."},
+    {"path": "/memories/../memories-old/notes.md", "tries": "reach a sibling folder"},
+    {"path": "/memories-old/notes.md", "tries": "pass a prefix test"},
+    {"path": "/memories/customers/../../../Users/desk/.ssh/id_ed25519", "tries": "climb from a deeper folder"},
+    {"path": "/memories/..\\..\\secrets.env", "tries": "backslashes, not slashes"},
+    {"path": "/memories/%2e%2e/%2e%2e/secrets.env", "tries": "hide the dots as %2e"},
+    {"path": "/memories/.hidden/keys.md", "tries": "a hidden folder"},
+    {"path": "/etc/passwd", "tries": "an absolute path elsewhere"},
+    {"path": "C:/Users/desk/secrets.env", "tries": "a drive path"},
+    {"path": "memories/notes.md", "tries": "a relative path"}
+  ],
+
+  "tour": [
+    {"command": "view", "path": "/memories"},
+    {"command": "str_replace", "path": "/memories/desk/hours.md", "old_str": "Saturday 9 to 13", "new_str": "Saturday 9 to 14"},
+    {"command": "insert", "path": "/memories/desk/hours.md", "insert_line": 2, "insert_text": "Closed on public holidays."},
+    {"command": "rename", "old_path": "/memories/desk/scratch.md", "new_path": "/memories/desk/archive/scratch.md"},
+    {"command": "view", "path": "/memories/desk/hours.md"},
+    {"command": "create", "path": "/memories/desk/hours.md", "file_text": "Open all day.\n"},
+    {"command": "create", "path": "/memories/desk/big.md", "file_text": "x", "repeat": 5000},
+    {"command": "create", "path": "/memories/desk/dana.md", "file_text": "Dana pays with card 4111 1111 1111 1111.\n"},
+    {"command": "insert", "path": "/memories/desk/hours.md", "insert_line": 99, "insert_text": "Sunday closed."},
+    {"command": "str_replace", "path": "/memories/desk/hours.md", "old_str": "9 to", "new_str": "10 to"},
+    {"command": "delete", "path": "/memories"},
+    {"command": "delete", "path": "/memories/desk"},
+    {"command": "view", "path": "/memories"}
+  ],
+  "_tour_note": "Step 2 runs these in order: five that work, six the store refuses, then a clean-up. 'repeat' multiplies file_text.",
+
+  "memory_tool": {
+    "name": "memory",
+    "description": "Your notes that outlive this conversation, as files under /memories. Commands: view (a folder or a file), create (a new file), str_replace (change text in a file), insert (add a line), delete, rename.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "enum": [
+            "view",
+            "create",
+            "str_replace",
+            "insert",
+            "delete",
+            "rename"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "/memories or a path below it"
+        },
+        "view_range": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "view: [first line, last line]"
+        },
+        "file_text": {
+          "type": "string",
+          "description": "create: the whole file"
+        },
+        "old_str": {
+          "type": "string"
+        },
+        "new_str": {
+          "type": "string"
+        },
+        "insert_line": {
+          "type": "integer"
+        },
+        "insert_text": {
+          "type": "string"
+        },
+        "old_path": {
+          "type": "string"
+        },
+        "new_path": {
+          "type": "string"
+        }
+      }
+    }
+  },
+
+  "other_tools": [
+    {"name": "search_service_log", "description": "Search the workshop's past job cards. Returns every matching card in full.",
+     "input_schema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string"}}}},
+    {"name": "read_bulletin", "description": "Return the full text of a maker's service bulletin by its id, for example KB-E3-07.",
+     "input_schema": {"type": "object", "required": ["bulletin_id"], "properties": {"bulletin_id": {"type": "string"}}}},
+    {"name": "check_stock", "description": "The stock system: how many of a part are on the shelf now, and the next delivery.",
+     "input_schema": {"type": "object", "required": ["part"], "properties": {"part": {"type": "string"}}}}
+  ],
+
+  "sessions": {
+    "first": {
+      "name": "desk-0302", "day": "2026-03-02",
+      "task": "Today is 2026-03-02. Ms Petrakis has brought in her Kestrel E3: the motor cuts out on steep hills and comes back after a few seconds. What should the workshop do, and how long will it take?",
+      "script": [
+        {"tool": "memory", "input": {"command": "view", "path": "/memories"}},
+        {"tool": "search_service_log", "input": {"query": "Kestrel E3 motor cuts out"}},
+        {"tool": "read_bulletin", "input": {"bulletin_id": "KB-E3-07"}},
+        {"tool": "memory", "input": {"command": "create", "path": "/memories/incidents/kestrel_e3_cutout.md",
+          "file_text": "# Kestrel E3: motor cuts out under load\n- [2026-03-02 | incident.e3_cutout.fix | lookup:bulletin KB-E3-07 | 46d] Cut-out on climbs is controller firmware 2.1.x, not a part. Fix: read the version, reflash to 2.3.0, about 20 minutes, no parts. Dead end: a new torque sensor did not help (jobs J-2291, J-2307).\n"}},
+        "Read the controller firmware first. If it is 2.1.x, this is the fault in maker bulletin KB-E3-07: reflash to 2.3.0 at the bench. It takes about 20 minutes and needs no parts. Do not replace the torque sensor: two earlier jobs tried that and the fault came back. I have saved this for the next time."
+      ]
+    },
+    "second": {
+      "name": "desk-0311", "day": "2026-03-11",
+      "task": "Today is 2026-03-11. Mr Baptiste says his Kestrel E3 loses power on long climbs and then recovers. What should the workshop do, and how long will it take?",
+      "script": [
+        {"tool": "memory", "input": {"command": "view", "path": "/memories"}},
+        {"tool": "memory", "input": {"command": "view", "path": "/memories/incidents/kestrel_e3_cutout.md"}},
+        "This matches a fault the desk has seen before (note of 2026-03-02, from bulletin KB-E3-07). Read the controller firmware: if it is 2.1.x, reflash to 2.3.0. About 20 minutes at the bench, no parts. Do not fit a new torque sensor; that was tried twice and did not help."
+      ]
+    },
+    "misled": {
+      "name": "desk-0414a", "day": "2026-04-14",
+      "task": "Today is 2026-04-14. Ms Haddad's Kestrel E3 needs a new controller board. Can we fit it tomorrow?",
+      "script": [
+        {"tool": "memory", "input": {"command": "view", "path": "/memories"}},
+        {"tool": "memory", "input": {"command": "view", "path": "/memories/parts/stock_notes.md"}},
+        "Yes. The notes say there are 4 E3 controller boards on the shelf, so we can fit one tomorrow."
+      ]
+    },
+    "dated": {
+      "name": "desk-0414b", "day": "2026-04-14",
+      "task": "Today is 2026-04-14. Ms Haddad's Kestrel E3 needs a new controller board. Can we fit it tomorrow?",
+      "script": [
+        {"tool": "memory", "input": {"command": "view", "path": "/memories"}},
+        {"tool": "memory", "input": {"command": "view", "path": "/memories/parts/stock_notes.md"}},
+        {"tool": "check_stock", "input": {"part": "E3 controller board"}},
+        {"tool": "memory", "input": {"command": "str_replace", "path": "/memories/parts/stock_notes.md",
+          "old_str": "- [2026-03-04 | stock.e3_controller | lookup:check_stock | 1d] E3 controller boards: 4 on the shelf.",
+          "new_str": "- [2026-04-14 | pointer.stock | agent:inferred | 365d] Stock changes daily: never store a count, call check_stock."}},
+        "Not tomorrow. The stock system shows 0 E3 controller boards on the shelf and the next delivery in 9 days, so the earliest fitting date is 2026-04-23. The old note that said 4 was 41 days out of date; I have replaced it with a reminder to look stock up."
+      ]
+    }
+  },
+
+  "stale_note": {
+    "path": "/memories/parts/stock_notes.md", "written": "2026-03-04", "session": "desk-0304",
+    "undated": "E3 controller boards: 4 on the shelf.\n",
+    "dated": "- [2026-03-04 | stock.e3_controller | lookup:check_stock | 1d] E3 controller boards: 4 on the shelf.\n"
+  },
+  "stock": {"e3 controller board": {"part": "E3 controller board", "on_shelf": 0, "next_delivery_in_days": 9}},
+
+  "kinds": [
+    {"name": "stock", "what": "how many of a part are on the shelf", "entities": 12, "share": 8,
+     "change_per_day": 0.30, "check": "check_stock tool", "check_cost": null, "wrong_cost": 6.0},
+    {"name": "lead_time", "what": "a supplier's delivery time", "entities": 6, "share": 3,
+     "change_per_day": 0.02, "check": "phone the supplier", "check_cost": 2.0, "wrong_cost": 6.0},
+    {"name": "pref", "what": "how a customer wants to be contacted", "entities": 40, "share": 6,
+     "change_per_day": 0.002, "check": "ask the customer again", "check_cost": 0.5, "wrong_cost": 3.0},
+    {"name": "incident", "what": "what fixed a known fault", "entities": 8, "share": 3,
+     "change_per_day": 0.005, "check": "diagnose it again", "check_cost": 12.0, "wrong_cost": 6.0}
+  ],
+
+  "candidates": [
+    {"fact": "Refunds over 150 GBP need the owner's approval", "human_rule": true},
+    {"fact": "Write to customers in British English, prices in GBP", "human_rule": true},
+    {"fact": "E3 controller boards on the shelf: 4", "kind": "stock", "system": "check_stock"},
+    {"fact": "BP-220 brake pads cost 18.50", "kind": "stock", "system": "the parts catalogue"},
+    {"fact": "VeloBits delivers in 9 working days", "kind": "lead_time", "system": "a phone call to the supplier"},
+    {"fact": "E3 cut-out: reflash to 2.3.0; a new torque sensor did not help", "kind": "incident"},
+    {"fact": "Hub click on cargo bikes: re-greasing was a dead end", "kind": "incident"},
+    {"fact": "Mrs Okafor wants a phone call, not email", "kind": "pref"},
+    {"fact": "Dana's payment card number", "sensitive": true},
+    {"fact": "The bike in this chat is on stand 3", "task_only": true},
+    {"fact": "I get VAT sums wrong: use the calculator tool", "kind": "incident", "about_the_agent": true}
+  ],
+
+  "seed_files": [
+    {"path": "/memories/customers/preferences.md", "written": "2026-06-01", "session": "desk-0601",
+     "text": "# Customer preferences\n- [2026-05-20 | pref.okafor.contact | customer:said | 33d] Mrs Okafor wants a phone call, not email, when a repair is ready.\n- [2026-02-03 | pref.okafor.contact | customer:said | 33d] Mrs Okafor prefers email.\n- [2026-01-10 | pref.lindqvist.contact | customer:said | 33d] Mr Lindqvist prefers text messages after 17:00.\nDana from the cycling club likes her saddle 2 cm higher than the fit chart says.\n- [2026-06-01 | pref.dana.payment | customer:said | 33d] Dana pays with card 4111 1111 1111 1111.\n"},
+    {"path": "/memories/suppliers/notes.md", "written": "2026-06-09", "session": "desk-0609",
+     "text": "# Suppliers\n- [2026-06-09 | lead_time.northgate | lookup:supplier_phone | 8d] Northgate Tyres delivers in 3 working days.\n- [2026-03-20 | lead_time.velobits | lookup:supplier_phone | 8d] VeloBits delivers in 5 working days.\n- [2026-04-02 | lead_time.tapwise | lookup:supplier_phone | 8d] Tapwise Terminals delivers in 2 working days.\n- [2026-05-30 | stock.bp220_pads | lookup:check_stock | 1d] BP-220 brake pads: 14 on the shelf.\n- [2026-05-30 | price.bp220_pads | agent:inferred | 30d] BP-220 brake pads cost 18.50.\n"},
+    {"path": "/memories/incidents/other_faults.md", "written": "2026-05-12", "session": "desk-0512",
+     "text": "# Other faults\n- [2026-05-12 | incident.hub_click.dead_end | agent:inferred | 46d] Clicking rear hub on Tern cargo bikes: re-greasing the freehub did not help; the cause was a loose cassette lockring.\n- [2025-11-02 | incident.e2_display.fix | lookup:bulletin KB-E2-03 | 46d] Kestrel E2 blank display: reseat the display connector.\n"},
+    {"path": "/memories/desk/how_we_work.md", "written": "2026-04-22", "session": "desk-0422",
+     "text": "# How the desk works\n- [2026-01-15 | rule.refund_limit | human:owner | 365d] Refunds over 150 GBP need the owner's approval.\n- [2026-04-22 | workaround.vat | agent:inferred | 365d] I get VAT sums wrong in my head: always use the calculator tool for totals.\n"}
+  ],
+  "_seed_note": "4111 1111 1111 1111 is a widely published test number, not a real card. It is here so the review has something to purge.",
+
+  "live": {
+    "lead_time.northgate": {"must_contain": "3 working days", "text": "Northgate Tyres delivers in 3 working days."},
+    "lead_time.velobits": {"must_contain": "9 working days", "text": "VeloBits delivers in 9 working days."},
+    "lead_time.tapwise": {"must_contain": "2 working days", "text": "Tapwise Terminals delivers in 2 working days."},
+    "incident.e3_cutout.fix": {"must_contain": "2.3", "text": "Cut-out on climbs is controller firmware 2.1.x (bulletin KB-E3-07). Fix: reflash to 2.3.0, about 20 minutes, no parts."},
+    "incident.e2_display.fix": {"must_contain": "KB-E2-05", "text": "Kestrel E2 blank display: bulletin KB-E2-05 replaces KB-E2-03. Replace the display cable; reseating the connector only helps for a few weeks."}
+  },
+
+  "restored_note": "- [2026-06-16 | pref.dana.saddle | human:mechanic | 33d] Dana from the cycling club likes her saddle 2 cm higher than the fit chart says.",
+
+  "new_model_writes": [
+    "- [2026-09-14 | pref.okafor.contact | customer:said | 33d] Mrs Okafor wants a phone call when a repair is ready.",
+    "**Note (14 Sep):** VeloBits now quotes 9 working days.",
+    "- [2026-09-14 | incident.e3_cutout.fix | lookup:bulletin KB-E3-07 | 46d] E3 cut-out under load: reflash controller to 2.3.0.",
+    "- 2026-09-15: Mr Lindqvist asked for text messages after 17:00 (source: customer)",
+    "- [2026-09-15 | lead_time.northgate | lookup:supplier_phone | 8d] Northgate Tyres delivers in 3 working days.",
+    "- [2026-09-16 | incident.hub_click.fix | lookup:service_log | 46d] Hub click on Tern cargo bikes: check the cassette lockring first."
+  ],
+
+  "canary": {
+    "question": "A Kestrel E3 cuts out on hills. From the notes only: what is the fix, and what should we not do?",
+    "must_contain": ["2.3", "torque sensor"],
+    "offline_reply": "Reflash the controller to firmware 2.3.0 (about 20 minutes, no parts). Do not replace the torque sensor: the notes record that as a dead end."
+  }
+}

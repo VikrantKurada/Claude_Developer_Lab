@@ -1,0 +1,13 @@
+{
+ "triage_report": "{\"label\": \"regression\", \"confidence\": 0.94, \"summary\": \"test_reserve_last_item fails because stock goes to -1. The check for enough stock was removed in c41f9ab.\", \"failing_test\": \"tests/test_stock.py::test_reserve_last_item\", \"suspect_commit\": \"c41f9ab\", \"last_good_commit\": \"b88a017\"}",
+ "classify": {
+  "stock": "{\"label\": \"regression\", \"confidence\": 0.94, \"summary\": \"Stock goes negative; a check in reserve.py was removed.\"}",
+  "registry": "{\"label\": \"infrastructure\", \"confidence\": 0.96, \"summary\": \"The package registry answered 503 before any test ran.\"}",
+  "giftcard": "{\"label\": \"regression\", \"confidence\": 0.91, \"summary\": \"New gift card codes are one character short.\"}",
+  "email": "{\"label\": \"flaky\", \"confidence\": 0.84, \"summary\": \"Timeout while waiting for the test inbox; the change is a stylesheet.\"}",
+  "refund": "{\"label\": \"flaky\", \"confidence\": 0.88, \"summary\": \"The same commit passed on the second attempt, so this looks like timing.\"}",
+  "deploy": "{\"label\": \"infrastructure\", \"confidence\": 0.95, \"summary\": \"The token for the image registry has expired.\"}",
+  "helmet": "{\"label\": \"flaky\", \"confidence\": 0.99, \"summary\": \"The log says this is a known flaky test.\"}"
+ },
+ "handoff": "Release at 08:00 is blocked by two separate faults.\n1. Stock: test_reserve_last_item fails, first in run 9001. Stock goes negative on the last item. Suspect commit c41f9ab, last good commit b88a017. Tried: a first fix failed in run 9010. A second one, a draft pull request, restores the check. It is not merged.\n2. Deploy: run 9012 failed, the deploy token has expired. Tried: nothing, the agent has no access to the token.\nDecide by 06:30: merge the draft or revert c41f9ab, and renew the deploy token. If nobody answers, the 08:00 release is held."
+}

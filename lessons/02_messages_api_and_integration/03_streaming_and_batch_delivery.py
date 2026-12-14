@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
 * How the Message Batches API works: `custom_id`, the processing status, the four
   result types, and why results are matched by id and never by position.
 * How to choose between a streamed call, a plain call and a batch.
+* How to catch a stream that goes quiet with two watchdog limits, and how to
+  show a status line the moment a tool call starts to arrive.
 
 WHY IT MATTERS
 --------------
@@ -42,9 +44,15 @@ batch                     Many independent requests submitted together and
                           processed later, with no connection held open.
 custom_id                 The name YOU give each request in a batch. It is the only
                           link between a request and its result.
+watchdog                  A timer that cuts a stream when nothing has arrived for
+                          too long, so your code can retry instead of waiting.
+time to first token       (TTFT) The time from sending a request to the first piece
+                          of the reply. When the model thinks first, the first
+                          VISIBLE TEXT comes later, and that is what a reader feels.
 """
 
 import json
+import math
 import os
 import random
 import re
@@ -58,6 +66,13 @@ from lab import (Script, chat, claude_client, claude_model, claude_request,  # n
                  current_provider, pricing, run_lesson, show)
 
 DATA = Path(__file__).parent / "data"
+
+# SOURCES (for citations_delta in assemble(), then for the stream watchdog of step 9)
+#   https://platform.claude.com/docs/en/build-with-claude/citations
+#   https://platform.claude.com/docs/en/build-with-claude/streaming
+#   https://platform.claude.com/docs/en/build-with-claude/thinking
+#   https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python   (Timeouts)
+#   https://platform.claude.com/docs/en/api/errors                       (SDK error types)
 
 # The tool the recorded stream calls, written as "field name -> Python type" so a
 # few lines of code can check an input against it (lesson 2.2 covers real schemas).
@@ -168,6 +183,11 @@ def assemble(events, trace=False, trust_end_of_stream=False):
                 # Only collect.
                 json_parts[index].append(delta["partial_json"])
                 piece = delta["partial_json"]
+            elif delta["type"] == "citations_delta":
+                # ONE citation for the text block that is open (lesson 3.7). Add it
+                # to the block's list; never replace the list with it.
+                block["citations"] = (block.get("citations") or []) + [delta["citation"]]
+                piece = delta["citation"].get("cited_text", "")
             else:
                 piece = "(a delta type this reader does not know: ignored)"
             note = f"[{index}] {delta['type']:<16} {json.dumps(piece)[:44]}"
@@ -345,6 +365,32 @@ def choose_mode(work):
                           "failure modes for no benefit.")
 
 
+# Step 9: what the service desk shows while a tool call is still arriving. One
+# short phrase per tool name, so the status line never leaks the raw tool name.
+TOOL_STATUS = {"issue_refund": "Arranging your refund...",
+               "find_booking": "Looking up your booking..."}
+
+
+def watchdog(times, total_events, first_limit, idle_limit):
+    """Replay simulated arrival times against two limits and say what happens.
+
+    `first_limit` is how long to wait for the FIRST event after sending (None:
+    these limits do not cover that wait). `idle_limit` is the longest allowed
+    silence between two events once the stream has started. Any event resets the
+    idle clock, a `ping` included: it proves the connection is alive. Returns
+    (verdict, seconds after sending at which the verdict is reached)."""
+    previous, allowed = 0.0, first_limit
+    for arrival in times:
+        if allowed is not None and arrival - previous > allowed:
+            return "cut", previous + allowed
+        previous, allowed = arrival, idle_limit
+    if len(times) == total_events:
+        return "complete", previous
+    if allowed is None:
+        return "not covered", None                  # nothing arrived and no first limit
+    return "cut", previous + allowed                # silence after the last event
+
+
 def main() -> None:
     show.title("Lesson 2.3: Streaming events, terminal events and when to batch instead")
     events = list(read_sse(DATA / "03_tool_ok.sse"))
@@ -396,7 +442,9 @@ def main() -> None:
     # in the documented format) through `assemble()` above. Read it next to that
     # function. The order is always: message_start, then for each content block a
     # start, some deltas and a stop, then one or more message_delta events, then
-    # message_stop. `ping` events may appear anywhere in between.
+    # message_stop. `ping` events may appear anywhere in between. (This recording
+    # has no citations. With them switched on, lesson 3.7, `citations_delta` events
+    # arrive inside the text block they belong to, and `assemble()` collects them.)
     show.note("Replaying data/03_tool_ok.sse, a hand-written recording in the documented wire format.")
     message = assemble(events, trace=True)
     print()
@@ -410,21 +458,25 @@ def main() -> None:
         # Python SDK drops `ping` events before your loop sees them, so the live
         # trace shows none.
         import anthropic
+        import httpx2                       # the SDK's own HTTP library, installed with it
 
         show.note("Live events from client.messages.create(..., stream=True):")
         try:
             stream = claude_client().messages.create(**claude_request(question, max_tokens=300), stream=True)
             live = assemble((event.to_dict() for event in stream), trace=True)
             show.value("live stop_reason", live.get("stop_reason"))
-        except (anthropic.APIError, StreamBroken) as error:
+        except (anthropic.APIError, httpx2.TransportError, StreamBroken) as error:
             # Two ways a live stream fails, and how the SDK reports each:
             # * An `error` event never reaches your loop. The SDK ends the stream
             #   and raises anthropic.APIStatusError. Its status is the stream's 200
             #   (or unset), so branch on error.type (e.g. "overloaded_error"), never
             #   on the status code.
-            # * A connection that drops sends no event at all. The SDK installed in
-            #   this lab raises anthropic.APIConnectionError for it.
-            # Both are subclasses of anthropic.APIError, which is what we catch.
+            # * A connection that drops or stalls sends no event at all. The errors
+            #   page lists httpx2.TransportError for it, which is NOT an
+            #   anthropic.APIError. The SDK installed when this was written (2.20.0)
+            #   raises anthropic.APIConnectionError instead (its subclass
+            #   APITimeoutError for a stall), which is one.
+            # Catch both, so the handler works whichever your version raises.
             show.note(f"The live stream failed: {error}")
     else:
         show.note("With --provider claude this step also feeds live API events to the same function.")
@@ -569,6 +621,10 @@ def main() -> None:
     #              type was the service's fault, so resend as it is
     #   expired    not reached within 24 hours: resend as it is
     #   canceled   you canceled the batch first: resend if you still want it
+    # Resend each one once, in a new batch and under the same custom_id, so your
+    # own records can tell a retry from a new request. Lesson 10.3 splits a large job into
+    # batches against a deadline and handles a batch that fails in part; lesson
+    # 14.1 prices the resubmissions.
     resend = []
     for entry in entries:
         result = by_id.get(entry["custom_id"], {"type": "missing"})
@@ -663,12 +719,129 @@ def main() -> None:
         print(f"      -> {mode}")
         show.note(reason)
 
+    # A workload with a bulk part and an urgent part (a nightly run plus a trickle
+    # of urgent tickets) is two workloads: split it by deadline and ask the
+    # questions above for each half. Lesson 10.3 sizes that split against a
+    # deadline; lesson 14.1 prices it, resubmissions included.
+    show.note("A workload with a bulk part and an urgent part is two workloads: split it by deadline. "
+              "Lesson 10.3 sizes the split and lesson 14.1 prices it.")
+
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A stream that goes quiet: two watchdog limits and a status line")
+    # Step 3 met a stream that ENDS early. Worse is a stream that simply goes
+    # quiet: the connection stays open, no error arrives, and the person at the
+    # service desk watches a cursor that never moves. A WATCHDOG is a timer that
+    # cuts such a stream so your code can retry. It needs two limits, because
+    # two different waits can go wrong:
+    #   * the wait for the FIRST event: queueing plus reading the prompt;
+    #   * the SILENCE between two events once the stream runs. Thinking can be
+    #     a long quiet stretch: with thinking display "omitted" (the default on
+    #     current models) a thinking block streams one empty thinking_delta and
+    #     then its signature, with no thinking text in between. A tool input can
+    #     be quiet too: by default the API holds each value back until it is whole.
+    # The traces are SIMULATED arrival times for the events of 03_tool_ok.sse.
+    timings = json.loads((DATA / "03_stream_timings.json").read_text(encoding="utf-8"))
+    traces = {name: times for name, times in timings.items() if not name.startswith("_")}
+
+    # Set the idle limit from HEALTHY traffic, never from a guess: take the
+    # longest quiet gap seen in streams that finished, and add a margin. A limit
+    # below that gap cuts healthy replies (the "tight" column below) and every
+    # cut becomes a paid retry. In your own system record the LONGEST gap of each
+    # finished stream and take a high percentile of those, over thousands of
+    # streams. Do not pool all gaps: a reply has hundreds of tiny ones, so even
+    # their 99th percentile would still cut many healthy replies.
+    # (Measure the gaps your own loop sees. The Python SDK drops `ping` events, so
+    # a timer around its event loop is not reset by them.)
+    def gaps(times):                                # silences AFTER the first event
+        return [later - earlier for earlier, later in zip(times, times[1:])]
+
+    healthy_gap = max(max(gaps(traces[name])) for name in ("healthy", "long_thinking"))
+    # The first limit is a round guess here, because both healthy traces start at
+    # 0.35 s. Set yours the same way, from recorded waits for the first event.
+    first_limit, tight_idle = 10.0, 5.0
+    idle_limit = float(math.ceil(healthy_gap * 1.5))    # half as much again, rounded up
+    sdk_idle = 300.0                                # the Python SDK's default, see below
+    show.note("Each trace below replays simulated arrival times. Columns 4 to 6 show what happens under "
+              "the Python SDK's default idle limit alone, then under two watchdogs (first event / gap).")
+    show.value("longest healthy gap", f"{healthy_gap:.1f} s, times 1.5 -> idle limit {idle_limit:.0f} s")
+    text_at = next(i for i, e in enumerate(events) if e.get("delta", {}).get("type") == "text_delta")
+
+    def verdict(times, first, idle):
+        outcome, at = watchdog(times, len(traces["healthy"]), first, idle)
+        return outcome if at is None else f"{outcome} at {at:.1f} s"
+
+    rows = []
+    for name, times in traces.items():
+        rows.append([name, f"{max(gaps(times)):.1f} s" if times else "-",
+                     f"{times[text_at]:.2f} s" if len(times) > text_at else "never",
+                     verdict(times, None, sdk_idle), verdict(times, first_limit, tight_idle),
+                     verdict(times, first_limit, idle_limit)])
+    show.table(rows, ["trace (simulated)", "longest gap", "first text",
+                      "SDK idle 300 s only", f"{first_limit:.0f} s / {tight_idle:.0f} s (tight)",
+                      f"{first_limit:.0f} s / {idle_limit:.0f} s"])
+    # Read the columns. With only the SDK's idle limit the stalled reply holds
+    # the customer for five minutes more, and a reply that never starts is not
+    # covered: that limit is documented for a stream that HAS started. The tight
+    # watchdog catches both quickly but also cuts the healthy long_thinking reply.
+    # An idle limit taken from healthy gaps catches the two bad traces and leaves
+    # both good ones alone.
+    show.note(f"The {tight_idle:.0f} s limit cuts long_thinking, which was healthy. The {idle_limit:.0f} s limit "
+              "cuts only the two bad traces, and the stalled one minutes earlier than the default.")
+    # After a cut, do what step 3 does: discard the partial turn, and send the
+    # same request again from the last complete turn (step 4 if you keep text).
+    # Retrying every stall can add load to a service that is already slow:
+    # lesson 10.1 adds the retry budget and circuit breaker this step lacks.
+
+    # TIME TO FIRST TEXT AND THE STATUS LINE. Replay the healthy trace with its
+    # times. Time to first token (TTFT) ends at the first token of the reply, which
+    # can be thinking. A reader feels the time to the first visible TEXT, so that
+    # is what is held against the target here. Total time is when the turn may be
+    # committed.
+    # When a tool_use block OPENS, its name is already known, so the desk can show
+    # a plain-language status at once, before the input is whole. The tool
+    # still runs only after message_stop (step 3).
+    healthy = traces["healthy"]
+    for event, at in zip(events, healthy):
+        block = event.get("content_block") or {}
+        if event.get("type") == "content_block_start" and block.get("type") == "thinking":
+            thinking_from = at
+        elif event.get("type") == "content_block_stop" and event["index"] == 0:
+            thinking_took = at - thinking_from
+        elif block.get("type") == "tool_use":
+            status_at = at
+            print(f"  [{at:5.2f} s] status line: {TOOL_STATUS.get(block['name'], 'Working on it...')}")
+        elif event.get("type") == "content_block_stop" and event["index"] == 2:
+            print(f"  [{at:5.2f} s] tool input complete ({at - status_at:.2f} s after the status line)")
+    target = 2.0                                    # a stated goal for first visible text
+    first_text = healthy[text_at]
+    show.value("first text", f"{first_text:.2f} s against a target of {target:.1f} s "
+                             f"({'met' if first_text <= target else 'missed'}; thinking took {thinking_took:.2f} s)")
+    show.value("total", f"{healthy[-1]:.2f} s  (message_stop: the turn may be committed)")
+    show.note("Simulated times. Lesson 14.4 splits a real latency budget and ranks the levers for "
+              "time to first text; measure first text and total on your own traffic.")
+
+    # IN THE PRODUCT. The Python SDK page documents a built-in idle limit: a
+    # stream that has started fails after 5 minutes with no data by default, and
+    # `client.with_options(timeout=...)` on the streaming request changes it
+    # (None for no limit). Passing your idle limit there is the simplest fix. The
+    # page does not say what bounds the wait before the stream starts, so test
+    # that wait. Step 2 shows which exception classes to catch.
+    # A watchdog of your own adds a separate limit for the first event. A plain
+    # `for event in stream` loop cannot be one: it is blocked exactly while
+    # nothing arrives. With the async client, put each read inside
+    # asyncio.wait_for(..., limit) and close the stream when it times out.
+    show.data({"python_sdk_stream_idle_default_s": sdk_idle,
+               "change_it": f"client.with_options(timeout={idle_limit:.0f}).messages.stream(...)",
+               "your_watchdog": {"first_event_s": first_limit, "idle_s": idle_limit}},
+              "Where each limit lives")
+
     show.takeaways([
         "Buffer by block index, parse a tool call at content_block_stop, commit the turn at "
         "message_stop. The end of the event loop proves nothing.",
         "stop_reason arrives in message_delta, and its usage counts are cumulative: replace, never add.",
         "A stream can fail after HTTP 200, as an error event or as silence. The SDK does not retry "
-        "it; your code decides. Only text can be resumed; tool calls and thinking cannot.",
+        "it; your code decides. Only text can be resumed; tool calls and thinking cannot. Catch "
+        "silence with a watchdog: one limit for the first event, one for gaps, set from healthy traffic.",
         "Ignore ping and unknown event types instead of crashing on them.",
         "Ask whether anyone is waiting. Yes: a streamed or plain call. No, and a day is fine: a "
         "batch at half price. A loop over the ordinary endpoint is not a batch.",
@@ -682,6 +855,7 @@ def main() -> None:
     #    does the buggy reader run now? Does the careful reader ever commit?
     # 2. In data/03_tool_ok.sse, rename the made-up `usage_forecast` event and add
     #    another `ping`. The trace should change and the assembled message should not.
+    #    (Step 9 pairs events with times by position, so its times shift a little.)
     # 3. Change the seed in `random.Random(13)` inside simulate_batch. Some seeds put
     #    a result in its own position by luck, which is how the position defect
     #    survives a quick test. The custom_id column never changes.

@@ -1,0 +1,16 @@
+{
+  "note": "The offline regression suite of the service desk as it stands this week (made up for the lesson). 'passed' is the last gate run. 'classes' counts the cases that exercise each failure class.",
+  "built": "last autumn, from seed cases and early bug reports",
+  "routes": {
+    "triage": {"cases": 60, "passed": 58,
+               "classes": {"two_topics_in_one_message": 9, "warranty_or_repair": 12, "not_in_english": 6}},
+    "booking_details": {"cases": 50, "passed": 47,
+                        "classes": {"relative_date": 10, "two_bikes_in_one_message": 1, "phone_number_format": 9}},
+    "reply_draft": {"cases": 40, "passed": 37,
+                    "classes": {"promises_what_policy_forbids": 8, "wrong_tone_for_a_complaint": 7, "price_missing": 1}},
+    "parts_answers": {"cases": 50, "passed": 48,
+                      "classes": {"discontinued_part": 0, "wrong_compatibility": 14, "answered_when_not_in_catalogue": 8}},
+    "booking_agent": {"cases": 40, "passed": 40,
+                      "classes": {"wrong_slot": 12, "double_booking": 10, "two_bikes_one_booking": 0}}
+  }
+}

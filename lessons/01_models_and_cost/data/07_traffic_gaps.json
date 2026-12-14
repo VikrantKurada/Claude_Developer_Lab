@@ -1,0 +1,17 @@
+{
+  "note": "Made-up gaps between requests for four routes at Spoke & Sprocket, in seconds. Each route sends the same house-rules prefix. Simulated traffic, not a measurement: replace it with the gaps from your own request log.",
+  "routes": [
+    {"name": "service desk chat",
+     "gaps_seconds": [40, 75, 20, 130, 95, 60, 180, 45, 110, 30, 70]},
+    {"name": "mechanic's work-order helper",
+     "gaps_seconds": [540, 900, 1260, 420, 1800, 660, 1500, 720, 960, 1140, 600]},
+    {"name": "website questions",
+     "gaps_seconds": [30, 45, 2400, 60, 20, 3000, 90, 40, 4200, 50, 35]},
+    {"name": "nightly parts report",
+     "gaps_seconds": [86400, 86400, 86400, 86400]}
+  ],
+  "burst": {
+    "note": "The first customers when the service desk opens: all sent within the same second.",
+    "size": 6
+  }
+}

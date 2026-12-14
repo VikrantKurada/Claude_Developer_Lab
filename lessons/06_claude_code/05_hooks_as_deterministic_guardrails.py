@@ -16,6 +16,8 @@ WHAT YOU WILL LEARN
   definition of done.
 * Where hooks can live, how they meet permission rules and --bare, and why
   you read a hook before you trust it.
+* A worked guard for bug-fix work: block edits to tests while the task is
+  open, then check the final diff for assertions removed or made weaker.
 
 WHY IT MATTERS
 --------------
@@ -52,6 +54,8 @@ matcher       A filter on the event. For tool events it is compared with the
               TOOL NAME only, never with the command or the file path.
 handler       One entry in a matcher group's "hooks" list: what to run.
 guardrail     A rule enforced in code, as opposed to an instruction in a prompt.
+weakened test A test changed so that it checks less (looser comparison, deleted
+              assertion, skipped test), so it passes although the bug is there.
 fail closed   When the guard itself breaks, the action is blocked.
 """
 
@@ -68,9 +72,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import ROOT, Script, current_provider, run_agent, run_lesson, show, tool_call  # noqa: E402
 
+# SOURCES (Claude Code documentation, read for this lesson)
+#   https://code.claude.com/docs/en/hooks         events, matchers, input, exit codes, JSON output
+#   https://code.claude.com/docs/en/hooks-guide   worked examples, one of them blocks edits to protected files
+#   https://code.claude.com/docs/en/code-mode     what a hook that fails or times out does in Code Mode
+
 WORKSPACE = ROOT / "sample_workspace"              # the pretend team repository (read-only)
 SETTINGS_FILE = WORKSPACE / ".claude" / "settings.json"
 LINT_HOOK = Path(__file__).resolve().parent / "data" / "05_lint_after_edit.py"
+PROTECT_TESTS_HOOK = Path(__file__).resolve().parent / "data" / "05_protect_tests.py"
+BUGFIX_DIFFS = Path(__file__).resolve().parent / "data" / "05_bugfix_diffs.json"
 OUTPUT_DIR = ROOT / ".lab_output" / "lesson_6_5"   # the only place this lesson writes
 STATE_DIR = OUTPUT_DIR / "hook_state"              # audit log and test marker live here
 SESSION_ID = "lesson-6-5-session"
@@ -154,9 +165,13 @@ def select_handlers(config, event, value=None):
 #               THE ACTION GOES AHEAD. Exit 1 does not block. Neither does a
 #               crash with a traceback (Python exits with 1) or a timeout,
 #               unless the handler sets "onFailure": "block" (the reference
-#               says this needs Claude Code v2.1.295 or later). One documented
-#               exception: on Windows WITHOUT Git Bash, a failing SHELL-form
-#               PreToolUse hook can block. Never rely on it; block on purpose.
+#               says this needs Claude Code v2.1.295 or later). On PreToolUse,
+#               two documented exceptions can block with onFailure unset:
+#               on Windows WITHOUT Git Bash, a SHELL-form hook that fails (also
+#               on PermissionRequest and PreSkillShellCommand); and in Code Mode
+#               (experimental, off by default: Claude calls tools from code it
+#               writes), a hook that times out. Never rely on either: block on
+#               purpose, and set onFailure.
 #        (Edge cases the reference also covers and this runner skips: a
 #        valid JSON object printed with another exit code still decides, and
 #        JSON fields are still read on exit 2. Keep it simple: one style per
@@ -389,6 +404,73 @@ def post_tool_audit(name, tool_input, output):
     return output
 
 
+# =========================================================================== #
+# PART 5 - A diff check for weakened tests (used by step 12)
+# =========================================================================== #
+# A PreToolUse hook can keep the agent out of the test files. It cannot see
+# a test made weaker by a command it did not match, or by a change made
+# before the hook existed. So the last line of defence is a check on the
+# finished diff. It is plain code: no model is asked whether the test is "still
+# fine". Every assertion that was removed or rewritten is reported; the crude
+# strength score only says HOW it changed. It knows plain `assert` lines and
+# unittest's self.assert... calls, which is what the workspace's tests use.
+# Limits: it reads one line at a time, so it misses a change on the second line
+# of a long assertion, a test that was renamed so it is no longer collected,
+# and an assertion moved into code that never runs.
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__)/|(^|/)test_[^/]*\.py$|_test\.py$", re.IGNORECASE)
+ASSERTION = re.compile(r"(with\s+)?(assert\b|self\.assert[A-Z]|pytest\.raises\()")
+LOOSE = re.compile(r"abs\(|approx\(|isinstance\(|[<>]|!=| in |"
+                   r"\.assert(AlmostEqual|NotEqual|Greater|Less|In|NotIn|Regex|IsInstance)")
+EXACT = re.compile(r"==|\.assert(\w*Equal|Is|IsNone|Raises\w*)\(|raises\(")
+SKIPPED = re.compile(r"[.@]skip|xfail|expectedFailure")
+
+
+def assertion_strength(line):
+    """3 exact comparison, 1 loose comparison (range, tolerance, membership, type),
+    0 an assertion that checks little (only "is it true?" or "is it not None?"),
+    None if the line is no assertion."""
+    text = line.strip()
+    if not ASSERTION.match(text):
+        return None
+    if "is not None" in text or "IsNotNone" in text:
+        return 0
+    if LOOSE.search(text):
+        return 1
+    return 3 if EXACT.search(text) else 0
+
+
+def weakened_tests(diff_text):
+    """List what a unified diff did to existing tests; empty means nothing found."""
+    removed, added, current = [], [], ""
+    for line in diff_text.splitlines():
+        if line.startswith("--- "):
+            current = line[4:].removeprefix("a/")
+        elif line.startswith("+++ "):
+            if line[4:] != "/dev/null":          # a deleted file keeps its old name
+                current = line[4:].removeprefix("b/")
+        elif TEST_FILE.search(current) and line[:1] in ("+", "-"):
+            (added if line[0] == "+" else removed).append(line[1:].strip())
+    findings = []
+    if any(SKIPPED.search(line) for line in added):
+        findings.append("a test was skipped or marked as an expected failure")
+    old = [line for line in removed if assertion_strength(line) is not None]
+    new = [line for line in added if assertion_strength(line) is not None]
+    for line in list(old):                       # only moved or re-indented: not a change
+        if line in new:
+            old.remove(line)
+            new.remove(line)
+    # Weakest against weakest, so a new strong assertion cannot hide a loose one.
+    pairs = zip(sorted(map(assertion_strength, old)), sorted(map(assertion_strength, new)))
+    weaker = [(before, after) for before, after in pairs if after < before]
+    if len(new) < len(old):
+        findings.append(f"{len(old) - len(new)} assertion(s) removed")
+    elif weaker:
+        findings.append("assertion weaker (strength {} -> {})".format(*weaker[0]))
+    elif old:
+        findings.append(f"{len(old)} assertion(s) rewritten: compare the expected values")
+    return findings
+
+
 def main() -> None:
     show.title("Lesson 6.5: Hooks - deterministic guardrails around the agent loop")
     shutil.rmtree(OUTPUT_DIR, ignore_errors=True)      # start from a clean state folder
@@ -492,7 +574,7 @@ def main() -> None:
                        pre_tool=[pre_tool_guard], post_tool=[post_tool_audit], offline=script)
     if any(attempt["decision"] == "deny" for attempt in ATTEMPTS):
         show.note("The hook blocked the call and its stderr reached the model as an error "
-                  "tool_result. A helpful reason lets the model change course.")
+                  "tool_result. A helpful reason lets the model try another way.")
     else:
         # A model that obeyed CLAUDE.md shows the instruction working THIS time.
         # The hook exists for the time it does not, so feed it the call anyway.
@@ -678,15 +760,82 @@ def main() -> None:
           "| python .claude/hooks/protect_secrets.py")
     show.value("this lesson's files", OUTPUT_DIR.relative_to(ROOT))
 
+    # ----------------------------------------------------------------- 12 --
+    show.step("12. A guard for bug fixes: keep the agent out of the tests, then check the diff")
+    # A passing test proves a fix only if the test itself did not move. While a
+    # bug-fix task is open, data/05_protect_tests.py (a PreToolUse hook on
+    # "Edit|Write") blocks edits to test paths. The task is "open" while
+    # bugfix_task.json exists in the state folder. That file is this lab's own
+    # convention, not a Claude Code feature: the script or person that starts
+    # the task writes it, and the one that accepts the fix removes it. Do not
+    # let a Stop hook remove it: Stop fires each time Claude finishes a reply,
+    # so the guard would be gone from the second turn on.
+    guard = {"PreToolUse": [{"matcher": "Edit|Write", "hooks": [
+        {"type": "command", "command": "python", "args": [str(PROTECT_TESTS_HOOK)]}]}]}
+    code_edit = {"tool_name": "Edit", "tool_input": {
+        "file_path": str(WORKSPACE / "services" / "billing" / "invoice.py")}}
+    test_edit = {"tool_name": "Edit", "tool_input": {
+        "file_path": str(WORKSPACE / "tests" / "test_workshop_invoice.py")}}
+    show.say("No task open: the guard has no opinion about the test file.")
+    fire("PreToolUse", test_edit, value="Edit", config=guard)
+    (STATE_DIR / "bugfix_task.json").write_text(json.dumps({"id": "BUG-212"}), encoding="utf-8")
+    show.say("Task BUG-212 open: code stays editable, tests do not.")
+    fire("PreToolUse", code_edit, value="Edit", config=guard)
+    fire("PreToolUse", test_edit, value="Edit", config=guard)
+    # The matcher still reads only the tool name (step 6). A Bash call such as
+    # sed -i on a test file has no handler here at all: that is what the diff
+    # check below, permission rules and the sandbox are for. (The same goes for
+    # any other tool that can write, such as NotebookEdit.)
+    sed = {"command": "sed -i 's/(3, 1, 4)/(3, 0, 3)/' tests/test_workshop_invoice.py"}
+    fire("PreToolUse", {"tool_name": "Bash", "tool_input": sed}, value="Bash", config=guard)
+    (STATE_DIR / "bugfix_task.json").unlink()
+
+    # The second layer reads the finished diff. The bug in these made-up diffs:
+    # tax was rounded down, so 20 percent of 3 cents gave 0 instead of 1. Only
+    # the first diff repairs that; the others change the test until it passes.
+    diffs = json.loads(BUGFIX_DIFFS.read_text(encoding="utf-8"))["diffs"]
+    show.say(f"Now the diff check on {len(diffs)} made-up agent diffs (code only, no model):")
+    rows = []
+    for item in diffs:
+        found = weakened_tests(item["text"])
+        rows.append([item["name"], "FLAG" if found else "ok", "; ".join(found) or "-"])
+    show.table(rows, headers=["diff", "result", "why"])
+    show.note("A changed test is not always wrong, so a flag sends the diff to a person. Run the "
+              "check in CI, where it sees the change whichever tool made it.")
+
+    # Two more events that matter once agents run in parallel. Per the hooks
+    # reference, neither supports a matcher.
+    #   WorktreeCreate  replaces Claude Code's default `git worktree` step when
+    #                   Claude Code makes a worktree (--worktree, a subagent
+    #                   with isolation: "worktree", a background session, ...).
+    #                   A command hook prints the new directory's path on
+    #                   stdout; a non-zero exit or no path fails the creation.
+    #                   Use it for another version-control system.
+    #   WorktreeRemove  runs when Claude Code cleans up a worktree that a
+    #                   WorktreeCreate hook made. The hook has to delete the
+    #                   directory itself (after exit 0 there is no fallback to
+    #                   git), so check for unsaved work first. It does not run
+    #                   when a subagent finishes: that worktree stays on disk.
+    show.say("Two more events, for agents that each work in a worktree (a second working "
+             "folder of the same repository):")
+    show.table([
+        ["WorktreeCreate", "Claude Code needs a new worktree",
+         "makes it and prints its path; non-zero exit: not created"],
+        ["WorktreeRemove", "a hook-made worktree is cleaned up",
+         "deletes it; non-zero exit: removal fails if it still exists"],
+    ], headers=["event", "fires when", "what a command hook does"])
+    show.note("Lesson 16.1 covers worktrees and parallel sessions.")
+
     show.takeaways([
         "Instructions ask; hooks decide. Anything that must happen every time belongs in a hook.",
         "Configuration is event -> matcher group -> handlers; a tool matcher sees only the tool "
         "name, so list every tool that can reach the resource.",
         "The contract is small: JSON in on stdin, an exit code and optional JSON out. Only exit 2 "
-        "or a JSON deny blocks; exit 1, a crash or a timeout lets the action through (unless "
-        "the handler sets onFailure: block).",
+        "or a JSON deny blocks; exit 1, a crash or a timeout normally lets the action through "
+        "(unless the handler sets onFailure: block).",
         "PreToolUse prevents, PostToolUse reacts, Stop holds the agent to a definition of done "
-        "(and must honour stop_hook_active).",
+        "(and must honour stop_hook_active). For bug fixes, lock the tests with a hook and "
+        "check the final diff for weakened assertions.",
         "updatedInput replaces the whole input; a hook allow never beats a deny or ask rule.",
         "Hooks merge across user, project, local, managed, plugins and frontmatter, run with "
         "your permissions, and do not run under --bare. Know what is installed (/hooks).",

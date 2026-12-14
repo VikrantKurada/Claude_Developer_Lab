@@ -1,0 +1,101 @@
+{
+  "about": "The trust configuration of the simulated organisation. Every id is made up; real ids have the same prefixes (fdis_, fdrl_, svac_, wrkspc_) followed by an opaque string.",
+  "organization_id": "00000000-0000-0000-0000-000000000000",
+  "audience": "https://api.anthropic.com",
+  "issuers": [
+    {"id": "fdis_FAKE_cluster", "provider": "cluster", "check_jti": true, "max_jwt_lifetime_seconds": 3600},
+    {"id": "fdis_FAKE_ci", "provider": "ci", "check_jti": true, "max_jwt_lifetime_seconds": 3600}
+  ],
+  "service_accounts": [
+    {"id": "svac_FAKE_reorder", "name": "reorder-job", "workspaces": ["wrkspc_FAKE_backoffice"]},
+    {"id": "svac_FAKE_ci", "name": "prompt-tests-ci", "workspaces": ["wrkspc_FAKE_ci"]}
+  ],
+  "rules": [
+    {
+      "id": "fdrl_FAKE_reorder",
+      "name": "reorder-job-prod",
+      "issuer_id": "fdis_FAKE_cluster",
+      "match": {
+        "subject_prefix": "system:serviceaccount:backoffice:reorder-job",
+        "audience": "https://api.anthropic.com"
+      },
+      "target": {"type": "service_account", "service_account_id": "svac_FAKE_reorder"},
+      "workspace_id": "wrkspc_FAKE_backoffice",
+      "oauth_scope": "workspace:inference",
+      "token_lifetime_seconds": 600
+    },
+    {
+      "id": "fdrl_FAKE_ci_main",
+      "name": "prompt-tests-main",
+      "issuer_id": "fdis_FAKE_ci",
+      "match": {
+        "subject_prefix": "repo:spoke-sprocket/service-desk:ref:refs/heads/main",
+        "audience": "https://api.anthropic.com",
+        "claims": {"repository_owner": "spoke-sprocket"}
+      },
+      "target": {"type": "service_account", "service_account_id": "svac_FAKE_ci"},
+      "workspace_id": "wrkspc_FAKE_ci",
+      "oauth_scope": "workspace:developer",
+      "token_lifetime_seconds": 600
+    }
+  ],
+  "candidate_matches": [
+    {"label": "audience only", "provider": "ci",
+     "match": {"audience": "https://api.anthropic.com"}},
+    {"label": "every repository of the organisation", "provider": "ci",
+     "match": {"subject_prefix": "repo:spoke-sprocket/*"}},
+    {"label": "one repository, any trigger", "provider": "ci",
+     "match": {"subject_prefix": "repo:spoke-sprocket/service-desk:*", "audience": "https://api.anthropic.com"}},
+    {"label": "one repository, main branch claim", "provider": "ci",
+     "match": {"subject_prefix": "repo:spoke-sprocket/service-desk:*", "audience": "https://api.anthropic.com",
+               "claims": {"ref": "refs/heads/main"}}},
+    {"label": "exact subject, audience and owner", "provider": "ci",
+     "match": {"subject_prefix": "repo:spoke-sprocket/service-desk:ref:refs/heads/main",
+               "audience": "https://api.anthropic.com", "claims": {"repository_owner": "spoke-sprocket"}}},
+    {"label": "every service account in the cluster", "provider": "cluster",
+     "match": {"subject_prefix": "system:serviceaccount:*"}},
+    {"label": "one namespace, with audience", "provider": "cluster",
+     "match": {"subject_prefix": "system:serviceaccount:backoffice:*", "audience": "https://api.anthropic.com"}},
+    {"label": "exact service account and audience", "provider": "cluster",
+     "match": {"subject_prefix": "system:serviceaccount:backoffice:reorder-job",
+               "audience": "https://api.anthropic.com"}}
+  ],
+  "possible_callers": [
+    {"provider": "ci", "intended": true, "who": "service-desk, push to main",
+     "claims": {"sub": "repo:spoke-sprocket/service-desk:ref:refs/heads/main", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/main"}},
+    {"provider": "ci", "intended": false, "who": "service-desk, push to a feature branch",
+     "claims": {"sub": "repo:spoke-sprocket/service-desk:ref:refs/heads/try-new-prompt", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/try-new-prompt"}},
+    {"provider": "ci", "intended": false, "who": "service-desk, pull request run",
+     "claims": {"sub": "repo:spoke-sprocket/service-desk:pull_request", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/pull/17/merge"}},
+    {"provider": "ci", "intended": false, "who": "service-desk, deploy to environment production",
+     "claims": {"sub": "repo:spoke-sprocket/service-desk:environment:production", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/main"}},
+    {"provider": "ci", "intended": false, "who": "service-desk main, token asked for another audience",
+     "claims": {"sub": "repo:spoke-sprocket/service-desk:ref:refs/heads/main", "aud": "https://storage.spoke-sprocket.example",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/main"}},
+    {"provider": "ci", "intended": false, "who": "website, push to main",
+     "claims": {"sub": "repo:spoke-sprocket/website:ref:refs/heads/main", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/main"}},
+    {"provider": "ci", "intended": false, "who": "website, pull request run",
+     "claims": {"sub": "repo:spoke-sprocket/website:pull_request", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/pull/4/merge"}},
+    {"provider": "ci", "intended": false, "who": "intern-sandbox, push to main",
+     "claims": {"sub": "repo:spoke-sprocket/intern-sandbox:ref:refs/heads/main", "aud": "https://api.anthropic.com",
+                "repository_owner": "spoke-sprocket", "ref": "refs/heads/main"}},
+    {"provider": "cluster", "intended": true, "who": "backoffice/reorder-job, projected token",
+     "claims": {"sub": "system:serviceaccount:backoffice:reorder-job", "aud": ["https://api.anthropic.com"]}},
+    {"provider": "cluster", "intended": false, "who": "backoffice/reorder-job, default-audience token",
+     "claims": {"sub": "system:serviceaccount:backoffice:reorder-job", "aud": ["https://kubernetes.default.svc"]}},
+    {"provider": "cluster", "intended": false, "who": "backoffice/report-job",
+     "claims": {"sub": "system:serviceaccount:backoffice:report-job", "aud": ["https://api.anthropic.com"]}},
+    {"provider": "cluster", "intended": false, "who": "web/storefront",
+     "claims": {"sub": "system:serviceaccount:web:storefront", "aud": ["https://api.anthropic.com"]}},
+    {"provider": "cluster", "intended": false, "who": "default/default, default-audience token",
+     "claims": {"sub": "system:serviceaccount:default:default", "aud": ["https://kubernetes.default.svc"]}},
+    {"provider": "cluster", "intended": false, "who": "monitoring/log-shipper",
+     "claims": {"sub": "system:serviceaccount:monitoring:log-shipper", "aud": ["https://api.anthropic.com"]}}
+  ]
+}

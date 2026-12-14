@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
 * How to test the grader itself (oracle and null runs) before trusting a score.
 * How to record every case (results.jsonl plus one trace file per case) so a
   score can be explained later.
+* How to check the set's coverage with a matrix of expected outcome against
+  where each case came from, and list the gaps.
 
 WHY IT MATTERS
 --------------
@@ -37,6 +39,8 @@ oracle run   feeding the expected answers in as if they were outputs: a correct
              grader must score them about 100%.
 null run     feeding an empty or constant answer: a correct grader must score it
              about 0% (or the share of the most common label, for a classifier).
+coverage     which kinds of input the golden set contains. A coverage gap is a
+             kind you decided the set must have, with no case for it.
 trace        the full exchange for one case, saved so you can read it later.
 """
 
@@ -604,6 +608,60 @@ def main() -> None:
                   "JSON with both keys; whether requested_date is 2026-03-09 or the order date "
                   "still depends on the model.")
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. Coverage: which kinds of input does the set leave out?")
+    # Step 2 counted cases per label. A count does not say whether the cases
+    # are the right MIX. A COVERAGE MATRIX puts one dimension of the cases
+    # (what the answer should be) against another (where the case came from,
+    # and, in the last column, whether the input is irregular). A case tagged
+    # "complaint,irregular" is counted in both of those columns, so a row can
+    # add up to more than its number of cases.
+    #
+    # An empty cell is not a problem by itself: no row needs a case from every
+    # source. Decide which columns every row MUST have, and call only those
+    # empty cells GAPS. Here there are two: prod-log (the best source in step 2)
+    # and irregular (the inputs that break a tidy prompt).
+    # All this needs only the file, so run it whenever the set changes.
+    outcomes = LABELS + ["(extract)"]       # extractions have no label: one row for all
+    columns = ["prod-log", "complaint", "bug-report", "owner", "synthetic", "irregular"]
+    must_have = {"prod-log": "no case from the production logs",
+                 "irregular": "no irregular input (shouting, typos, another language)"}
+    min_cases = 3
+    grid, per_outcome = Counter(), Counter()
+    for case in cases:
+        outcome = case["expected"] if case["tags"][0] == "label" else "(extract)"
+        per_outcome[outcome] += 1
+        for tag in case["tags"][1:]:
+            grid[(outcome, tag)] += 1
+    show.table([[outcome, per_outcome[outcome]] + [grid[(outcome, column)] or "." for column in columns]
+                for outcome in outcomes], ["expected", "cases"] + columns)
+    gaps = [f"{outcome}: {missing}" for outcome in outcomes
+            for column, missing in must_have.items() if not grid[(outcome, column)]]
+    # A thin row is a second warning. With 2 cases, one wrong answer takes that
+    # label from 100% to 50%, so its own pass rate says very little.
+    thin = [f"{outcome} ({per_outcome[outcome]})" for outcome in outcomes
+            if per_outcome[outcome] < min_cases]
+    print()
+    show.value("coverage gaps", len(gaps))
+    for gap in gaps:
+        print(f"    - {gap}")
+    show.value(f"under {min_cases} cases", ", ".join(thin) or "none")
+    show.note("Fill the gaps before you rely on the score: take the missing prod-log cases from "
+              "the logs, and collect or write the irregular ones. This matrix only knows the "
+              "rows and columns you gave it. Comparing the set with live traffic, to find kinds "
+              "of input you never thought of, is lesson 13.1.")
+
+    # A case can also be too EASY. To compare two versions of the app you need
+    # cases that DISCRIMINATE: one version passes them and another fails them.
+    # One run cannot show which cases those are. Lesson 7.4 finds the cases
+    # that pass under every prompt it tried (candidates to make harder), and
+    # lesson 13.1 checks a whole suite for this (it calls it saturation).
+    failed_now = sum(1 for _, _, result in scored if not result["correct"])
+    print()
+    show.value("failed in this run", f"{failed_now} of {len(scored)}")
+    show.note("One run cannot say which cases tell two versions of the app apart. Run a second "
+              "version and look for the cases whose result changes (lesson 7.4).")
+
     show.takeaways([
         "Write the success criterion and the cases before the feature, with a bar a number can meet.",
         "Pick the cheapest grader that truly measures the property: code for closed labels and "
@@ -611,6 +669,8 @@ def main() -> None:
         "A well-formed answer can still be wrong: check values against the expected answer, not "
         "just the shape.",
         "A grader is code and needs its own test: the oracle scores about 100%, the null about 0%.",
+        "Count kinds of input, not just cases: decide which kinds every outcome must have, and "
+        "treat each one with no case as a gap to fill.",
         "Per-case rows and traces make a score explainable later. The eval detects and guards; a "
         "prompt, tool or model change is what fixes.",
     ])
@@ -632,6 +692,10 @@ def main() -> None:
     #    grader too lenient, and the router would still break on the sentence.
     # 4. Open .lab_output/evals/ticket_desk/baseline/results.jsonl and read the
     #    row and trace of a failed case.
+    # 5. Add a case tagged ["label", "owner", "irregular"] with expected
+    #    "technical" to the golden file. In step 9 the gap list goes from 4 to 3
+    #    and "technical" is no longer under 3 cases. (Offline, the new case has
+    #    no scripted reply and fails.)
 
 
 if __name__ == "__main__":

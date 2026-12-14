@@ -1,0 +1,27 @@
+{
+  "note": "Made up for lesson 9.4. This is what the initialiser session writes: the plan, one entry per feature with its tests, every feature starting as not passing. work_tokens is a SIMULATED size (tokens of reading, tool results and edits that building the feature pushes through a context window), not a measurement.",
+  "task": "Rebuild the booking rules of the old desk system as booking_rules.py for the new booking service of Spoke & Sprocket.",
+  "plan": [
+    "One feature per session, in list order, never before the features it depends on.",
+    "A feature passes only when every test of that feature passes. Tests are never edited.",
+    "Every session ends with a restore point and one new line in the progress ledger."
+  ],
+  "features": [
+    {"id": "F01", "function": "slot_minutes", "title": "Minutes on the bench for each service", "depends_on": [], "work_tokens": 150000,
+     "tests": [[["puncture"], 30], [["wheel_true"], 45], [["full_service"], 120], [["unknown"], 0]]},
+    {"id": "F02", "function": "is_open", "title": "Opening hours: Monday (0) to Saturday (5), 9 to 17", "depends_on": [], "work_tokens": 140000,
+     "tests": [[[0, 9], true], [[5, 16], true], [[6, 10], false], [[2, 17], false], [[2, 8], false]]},
+    {"id": "F03", "function": "fits_in_day", "title": "A job must be a known service, start in opening hours and end by closing time", "depends_on": ["F01", "F02"], "work_tokens": 220000,
+     "tests": [[["full_service", 1, 15], true], [["full_service", 1, 16], false], [["puncture", 1, 16], true], [["tune_up", 6, 10], false], [["unknown", 1, 10], false]]},
+    {"id": "F04", "function": "deposit_pence", "title": "A full service needs a 20% deposit; nothing else does", "depends_on": [], "work_tokens": 150000,
+     "tests": [[["full_service", 12000], 2400], [["puncture", 1500], 0], [["tune_up", 6000], 0]]},
+    {"id": "F05", "function": "can_cancel_free", "title": "Free cancellation up to 24 hours before the slot", "depends_on": [], "work_tokens": 90000,
+     "tests": [[[24], true], [[23], false], [[48], true]]},
+    {"id": "F06", "function": "late_cancel_fee_pence", "title": "Late cancellation: 25% of the price, 50% under two hours", "depends_on": ["F05"], "work_tokens": 150000,
+     "tests": [[[30, 6000], 0], [[10, 6000], 1500], [[2, 6000], 1500], [[1, 6000], 3000]]},
+    {"id": "F07", "function": "bench_capacity", "title": "One job per mechanic per hour; half the mechanics are at lunch at 12 and 13", "depends_on": [], "work_tokens": 200000,
+     "tests": [[[4, 10], 4], [[4, 12], 2], [[3, 13], 2], [[1, 12], 1]]},
+    {"id": "F08", "function": "loyalty_discount_pence", "title": "10% off from the fifth visit, at most 2000 pence", "depends_on": [], "work_tokens": 150000,
+     "tests": [[[4, 8000], 0], [[5, 8000], 800], [[9, 30000], 2000]]}
+  ]
+}

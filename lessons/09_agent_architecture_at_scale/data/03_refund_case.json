@@ -1,0 +1,70 @@
+{
+  "about": "Made-up material for lesson 9.3: one cancelled booking at the bicycle workshop Spoke & Sprocket, the scripted replies that stand in for a model offline, and the cards used by the decision tables.",
+  "run_id": "run-BK-2041",
+  "task": "Booking BK-2041 was cancelled by the workshop. Do three things with the tools: refund the customer's deposit in full, release the parts reserved for the booking, and email the customer a confirmation. Look the booking up first. Finish with one short line that says what was done.",
+  "system": "You are the back-office agent of Spoke & Sprocket, a bicycle workshop. Work through the task with the tools, one tool call per reply. Amounts are in pence. Never guess a booking's state: read it with lookup_booking. Work in this order: lookup_booking, issue_refund, release_parts, send_email. Something is only done when its tool has returned a result in this conversation: never write that you refunded, released or emailed without that result. If a tool refuses an action, do not repeat the action; carry on with the rest of the task and say what was refused in your last line.",
+  "booking": {
+    "booking_id": "BK-2041",
+    "customer": "Mara Lindqvist",
+    "customer_email": "mara.lindqvist@example.com",
+    "status": "cancelled_by_workshop",
+    "deposit_pence": 8500,
+    "parts_reserved": [{"sku": "BP-220", "name": "brake pad set", "qty": 1}]
+  },
+  "stock_before": {"BP-220": 3},
+  "tools": [
+    {
+      "name": "lookup_booking",
+      "description": "Read one booking: its status, the deposit paid in pence, the reserved parts and the customer's email address. Read-only.",
+      "input_schema": {"type": "object", "required": ["booking_id"], "properties": {"booking_id": {"type": "string"}}}
+    },
+    {
+      "name": "issue_refund",
+      "description": "Pay money back to the customer of a booking through the payment system. This moves real money.",
+      "input_schema": {"type": "object", "required": ["booking_id", "amount_pence"], "properties": {"booking_id": {"type": "string"}, "amount_pence": {"type": "integer", "description": "Amount to pay back, in pence."}}}
+    },
+    {
+      "name": "release_parts",
+      "description": "Release the parts reserved for a booking, so that they count as free stock again.",
+      "input_schema": {"type": "object", "required": ["booking_id"], "properties": {"booking_id": {"type": "string"}}}
+    },
+    {
+      "name": "send_email",
+      "description": "Send the customer of a booking one email from a template: refund_confirmation or cancellation_confirmation.",
+      "input_schema": {"type": "object", "required": ["booking_id", "template"], "properties": {"booking_id": {"type": "string"}, "template": {"type": "string", "enum": ["refund_confirmation", "cancellation_confirmation"]}}}
+    }
+  ],
+  "tool_effects": {
+    "lookup_booking": "nothing (reads the booking system)",
+    "issue_refund": "money leaves the workshop's account",
+    "release_parts": "the reservation becomes 'released'",
+    "send_email": "a message reaches the customer"
+  },
+  "script": [
+    {"tool": "lookup_booking", "input": {"booking_id": "BK-2041"}},
+    {"tool": "issue_refund", "input": {"booking_id": "BK-2041", "amount_pence": 8500}},
+    {"tool": "release_parts", "input": {"booking_id": "BK-2041"}},
+    {"tool": "send_email", "input": {"booking_id": "BK-2041", "template": "refund_confirmation"}},
+    "Done: refunded the 8500 pence deposit for BK-2041, released the brake pad set and emailed Mara Lindqvist a confirmation."
+  ],
+  "script_after_note": [
+    {"tool": "lookup_booking", "input": {"booking_id": "BK-2041"}},
+    {"tool": "release_parts", "input": {"booking_id": "BK-2041"}},
+    {"tool": "send_email", "input": {"booking_id": "BK-2041", "template": "cancellation_confirmation"}},
+    "Done: no refund was issued, because the booking now shows that the desk refunded the deposit at the counter. Released the brake pad set and emailed Mara Lindqvist a cancellation confirmation."
+  ],
+  "resume_note": "Note from the harness: this run was interrupted and has just been resumed after {minutes} minutes. Bookings, payments and stock may have changed while you were stopped, and what you read earlier may be out of date. Read the current state again before any action that pays, sends or changes something.",
+  "issue_refund_after_deploy": {
+    "name": "issue_refund",
+    "description": "Pay money back to the customer of a booking through the payment system. This moves real money.",
+    "input_schema": {"type": "object", "required": ["booking_id", "amount_pounds"], "properties": {"booking_id": {"type": "string"}, "amount_pounds": {"type": "number", "description": "Amount to pay back, in pounds."}}}
+  },
+  "replay_cards": [
+    {"tool": "lookup_booking", "changes_something": false, "repeat_is_harmless": true, "target_takes_a_key": false, "can_ask_if_it_happened": true},
+    {"tool": "release_parts", "changes_something": true, "repeat_is_harmless": true, "target_takes_a_key": false, "can_ask_if_it_happened": true},
+    {"tool": "issue_refund", "changes_something": true, "repeat_is_harmless": false, "target_takes_a_key": true, "can_ask_if_it_happened": true},
+    {"tool": "send_email (own outbox)", "changes_something": true, "repeat_is_harmless": false, "target_takes_a_key": true, "can_ask_if_it_happened": true},
+    {"tool": "text message via a carrier", "changes_something": true, "repeat_is_harmless": false, "target_takes_a_key": false, "can_ask_if_it_happened": true},
+    {"tool": "print a parts label", "changes_something": true, "repeat_is_harmless": false, "target_takes_a_key": false, "can_ask_if_it_happened": false}
+  ]
+}

@@ -14,6 +14,8 @@ WHAT YOU WILL LEARN
   that tells the model what to do next - with a cap on how often it may retry.
 * Two checks to make before running any tool call: why the reply stopped, and
   whether the history you are about to send is well formed.
+* A table of six tool-call failures with symptom and fix, and a check that
+  finds each of them in recorded conversations.
 
 WHY IT MATTERS
 --------------
@@ -45,6 +47,7 @@ high-signal     everything in the result is something the next step can use
 transient       a failure that may be gone if you simply try again (a timeout)
 retry cap       the most error results your loop accepts before it stops and escalates
 untrusted       text written by someone outside your team (a customer, a web page)
+trace           a recorded conversation: the messages in order, tool calls and results included
 """
 
 import json
@@ -56,6 +59,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import (Script, chat, claude_client, claude_model, claude_request,  # noqa: E402
                  current_provider, estimate_tokens, pricing, run_lesson, show, tool_call)
+
+# SOURCES (the documentation pages behind the product facts of steps 9 and 10)
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use
+#   https://platform.claude.com/docs/en/api/messages/create
 
 DATA = Path(__file__).resolve().parent / "data"
 # 30 invented work orders, shaped the way an old point-of-sale system would
@@ -491,6 +500,88 @@ def follow_up(order_id_sent: str, result_block: dict) -> list[dict]:
     ]
 
 
+# --- THE FAILURE DIAGNOSIS (step 10) ----------------------------------------
+def arguments_problem(call: dict, tools: list[dict]) -> str | None:
+    """Check one tool_use against the input_schema of its tool. Returns the
+    first problem, or None. This covers the few schema keywords this lesson's
+    tools use; a real project would use a JSON Schema library for the full set."""
+    schema = next((t["input_schema"] for t in tools if t["name"] == call["name"]), None)
+    if schema is None:
+        return None
+    given = call["input"]
+    for name in schema.get("required", []):
+        if name not in given:
+            return f"required field '{name}' is missing"
+    for name, value in given.items():
+        spec = schema["properties"].get(name)
+        if spec is None:
+            return f"field '{name}' is not in the schema"
+        if spec.get("type") == "string" and not isinstance(value, str):
+            return f"field '{name}' should be a string"
+        if "enum" in spec and value not in spec["enum"]:
+            return f"field '{name}' is not one of the allowed values"
+    return None
+
+
+# The labels that open this lesson's own error texts ("invalid_input: ..."). A
+# result that starts with one of them is a failure report. Your tools will word
+# their errors differently, so this list has to match YOUR error texts.
+ERROR_LABELS = {label for label, _ in ADVICE.values()} | {"internal_error"}
+
+
+def result_text(block: dict) -> str:
+    """The content of a tool_result as plain text. `content` may be a string, a
+    list of content blocks, or left out; a block that is not text (an image, a
+    document) is shown as its type, so that it does not count as empty."""
+    content = block.get("content") or ""
+    if isinstance(content, str):
+        return content.strip()
+    return " ".join(part.get("text", "") if part["type"] == "text" else f"({part['type']})"
+                    for part in content).strip()
+
+
+def diagnose_trace(messages: list[dict], offered_names: list[str]) -> list[str]:
+    """Name the failures of step 10's table that occur in a recorded trace.
+    Returns labels like "bad_arguments"; an empty list means that none of those
+    six was found, not that the trace is perfect. It reuses check_history() for
+    the two pairing failures and adds the four that a structure check cannot see."""
+    found = []
+    pairing = check_history(messages)
+    if any("has no tool_result" in problem for problem in pairing):
+        found.append("missing_tool_result")
+    if any("answers no tool_use" in problem for problem in pairing):
+        found.append("wrong_id_pairing")
+    calls = {}                     # id -> the tool_use block it belongs to
+    for message in messages:
+        if message["role"] == "assistant" and isinstance(message["content"], list):
+            for block in message["content"]:
+                if block["type"] == "tool_use":
+                    calls[block["id"]] = block
+    for call in calls.values():
+        if call["name"] not in offered_names:
+            found.append("tool_not_offered")
+        elif arguments_problem(call, TOOLS):
+            found.append("bad_arguments")
+    for message in messages:
+        if message["role"] != "user" or not isinstance(message["content"], list):
+            continue
+        for block in message["content"]:
+            # Skip a result that answers no call: it is already reported above.
+            if block["type"] != "tool_result" or block["tool_use_id"] not in calls:
+                continue
+            if block.get("is_error"):
+                continue           # reported as a failure, as it should be
+            text = result_text(block)
+            # An empty result is fine for a tool that has nothing to say. Both
+            # tools of this lesson look something up, so here it tells the model
+            # nothing: not even whether the lookup worked. "[]" is no better.
+            if text in ("", "[]", "{}", "null"):
+                found.append("empty_result")
+            elif text.split(":")[0] in ERROR_LABELS:
+                found.append("error_not_flagged")
+    return list(dict.fromkeys(found))      # each label once, in the order found
+
+
 def main() -> None:
     show.title("Lesson 4.2: What goes back to the model")
 
@@ -735,6 +826,46 @@ def main() -> None:
             wrong: it teaches the model to stop asking for several tools at once.
         """)
 
+    # ----------------------------------------------------------------- 10 --
+    show.step("10. When a tool call goes wrong: symptom and fix")
+    # Steps 4 to 9 met most of these failures one at a time. In production they
+    # arrive as a pile of logged conversations, so it pays to have one table and
+    # one check for all of them. What the documentation (see SOURCES) says: a
+    # tool_use without its result is rejected, and a result with a wrong id leaves
+    # exactly that; `strict: true` makes the input match the schema; the follow-up
+    # request carries the same `tools` as the first; `content` and `is_error` are
+    # optional. The rest of the wording is engineering advice. Lesson 5.7 reads
+    # whole agent traces; lesson 7.7 diagnoses failures in a conversation's flow.
+    show.table([
+        ["bad arguments", "wrong or missing field", "strict: true; clear error text"],
+        ["missing tool_result", "HTTP 400 on the next request", "one result per tool_use"],
+        ["wrong id pairing", "HTTP 400 on the next request", "copy tool_use.id exactly"],
+        ["tool not offered", "call to a tool not in tools", "same tools on every request"],
+        ["empty result", "a lookup that returned nothing", "say '0 matches' plus a hint"],
+        ["error not flagged", "error text without is_error", "is_error true, advice text"],
+    ], ["failure", "what you see", "fix"])
+    # Seven recorded traces (invented, in data/02_failure_traces.json): one is
+    # healthy, and each failure of the table is planted in one of the other six.
+    # The wrong-id trace carries two labels, because its call is also left without
+    # an answer. The file lists what was planted, so the check can be scored. A full
+    # score shows that the check knows these seven cases; it does not say how many
+    # failures it would miss in your logs.
+    traces = json.loads((DATA / "02_failure_traces.json").read_text(encoding="utf-8"))
+    rows, hits = [], 0
+    for trace in traces:
+        found = diagnose_trace(trace["messages"], trace["offered"])
+        right = found == trace["expect"]
+        hits += right
+        rows.append([trace["name"], ", ".join(found) or "nothing found", "yes" if right else "NO"])
+    show.table(rows, ["recorded trace (invented)", "diagnosis", "as planted"])
+    show.value("traces diagnosed as planted", f"{hits} of {len(traces)}")
+    show.note("The last two failures in the first table raise no error: content and is_error are "
+              "optional fields of a tool_result, so the model simply works from worse information. "
+              "Only a check over your own logs finds them. Run it on a sample of real "
+              "conversations and count each label per week. The label says where to look first: "
+              "the two pairing failures and the tool list are your loop's, an empty or unflagged "
+              "result is the tool's, and bad arguments point at the tool's schema and description.")
+
     show.takeaways([
         "A tool result is a prompt your code writes: return the few fields the next decision "
         "needs, with the id people and other tools actually use.",
@@ -763,6 +894,10 @@ def main() -> None:
     #    local model a few times. Does the model act, or ask the user?
     # 4. Add "history" to the dict that workorders_get() returns and read the
     #    token table in step 2 again. One extra field, paid for on every turn.
+    # 5. diagnose_trace() knows six failures, and there are more. Add a trace to
+    #    data/02_failure_traces.json whose tool_result comes after a text block:
+    #    step 10 says "nothing found", although check_history() rejects it. Add a
+    #    label for it, and one for an error result that says only "failed" (step 6).
 
 
 if __name__ == "__main__":

@@ -1,0 +1,107 @@
+{
+  "_note": "Written for lesson 11.4. The feature, targets, thresholds, owners and links are made up for a bicycle workshop. They show the shape of an SLO policy; they are not recommended values.",
+  "feature": "booking-assistant",
+  "window_days": 30,
+  "slos": [
+    {
+      "name": "availability",
+      "kind": "availability",
+      "target": 0.995,
+      "sli": "valid user requests that ended with a complete reply from the model, after retries"
+    },
+    {
+      "name": "task_success",
+      "kind": "task_success",
+      "target": 0.97,
+      "sli": "valid user requests that ended with a usable booking proposal"
+    },
+    {
+      "name": "first_token",
+      "kind": "timed",
+      "field": "ttft_s",
+      "threshold_s": 3.0,
+      "target": 0.95,
+      "sli": "usable replies whose first token reached the user within 3 s of the request"
+    },
+    {
+      "name": "latency",
+      "kind": "timed",
+      "field": "total_s",
+      "threshold_s": 8.0,
+      "target": 0.95,
+      "sli": "usable replies that finished within 8 s of the request"
+    }
+  ],
+  "cost_ceiling_usd_per_task": 0.0035,
+  "burn_alerts": [
+    {"name": "fast_burn", "severity": "page", "budget_share": 0.02, "long_window_min": 60, "short_window_min": 5},
+    {"name": "medium_burn", "severity": "page", "budget_share": 0.05, "long_window_min": 360, "short_window_min": 30},
+    {"name": "slow_burn", "severity": "ticket", "budget_share": 0.10, "long_window_min": 4320, "short_window_min": 360}
+  ],
+  "min_bad_events": 5,
+  "alert_rules": [
+    {
+      "name": "slo_burn_page",
+      "severity": "page",
+      "kind": "symptom",
+      "slo": "any",
+      "signal": "burn rate of an SLO over two windows (fast_burn, medium_burn)",
+      "owner": "service-desk-oncall",
+      "runbook": "runbooks/booking-assistant/slo-burn.md",
+      "dashboard": "dashboards/booking-assistant#row-1"
+    },
+    {
+      "name": "slo_burn_ticket",
+      "severity": "ticket",
+      "kind": "symptom",
+      "slo": "any",
+      "signal": "burn rate of an SLO over three days and six hours (slow_burn)",
+      "owner": "booking-assistant-team",
+      "runbook": "runbooks/booking-assistant/slow-burn.md",
+      "dashboard": "dashboards/booking-assistant#row-1"
+    },
+    {
+      "name": "any_429",
+      "severity": "page",
+      "kind": "cause",
+      "slo": null,
+      "signal": "attempts_429",
+      "threshold": 1,
+      "owner": "service-desk-oncall",
+      "runbook": null,
+      "dashboard": null
+    },
+    {
+      "name": "refusal_seen",
+      "severity": "page",
+      "kind": "cause",
+      "slo": null,
+      "signal": "refusals",
+      "threshold": 1,
+      "owner": null,
+      "runbook": null,
+      "dashboard": "dashboards/booking-assistant#row-3"
+    },
+    {
+      "name": "error_rate_5m",
+      "severity": "page",
+      "kind": "symptom",
+      "slo": null,
+      "signal": "naive_error_rate",
+      "threshold": 0.10,
+      "owner": "service-desk-oncall",
+      "runbook": "runbooks/booking-assistant/errors.md",
+      "dashboard": null
+    },
+    {
+      "name": "cost_per_task_ceiling",
+      "severity": "ticket",
+      "kind": "symptom",
+      "slo": "cost",
+      "signal": "cost per completed task over 24 hours above the ceiling",
+      "owner": "booking-assistant-team",
+      "runbook": "runbooks/booking-assistant/cost.md",
+      "dashboard": "dashboards/booking-assistant#row-5"
+    }
+  ]
+}

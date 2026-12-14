@@ -1,0 +1,1844 @@
+{
+ "note": "Made-up bookings and stock for one week at a bicycle workshop. Durations are simulated, not measured.",
+ "week": "2026-W51",
+ "question": "Which parts are too short for this week's booked jobs, which jobs need them, and what do we need to order?",
+ "tool_seconds": {
+  "list_bookings": 0.4,
+  "get_job": 0.5,
+  "get_stock": 0.7
+ },
+ "slow_calls": {
+  "CS-1150": 2.4,
+  "J-318": 1.3
+ },
+ "jobs": {
+  "J-301": {
+   "job_id": "J-301",
+   "day": "Mon",
+   "slot": "9:00",
+   "customer": {
+    "name": "Callum Reid",
+    "phone": "+44 7700 900100",
+    "prefers": "email"
+   },
+   "bike": "Brompton C Line, 2023",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-04T10:00:00Z"
+  },
+  "J-302": {
+   "job_id": "J-302",
+   "day": "Tue",
+   "slot": "9:00",
+   "customer": {
+    "name": "Elif Demir",
+    "phone": "+44 7700 900101",
+    "prefers": "call"
+   },
+   "bike": "Genesis Croix de Fer, 2019",
+   "service": "Disc brake service",
+   "estimate_minutes": 60,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the disc brake service",
+    "Carry out the disc brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 2
+    },
+    {
+     "sku": "BL-050",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-05T11:07:00Z"
+  },
+  "J-303": {
+   "job_id": "J-303",
+   "day": "Wed",
+   "slot": "9:00",
+   "customer": {
+    "name": "Noor Haddad",
+    "phone": "+44 7700 900102",
+    "prefers": "call"
+   },
+   "bike": "Giant Escape 3, 2021",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-06T12:14:00Z"
+  },
+  "J-304": {
+   "job_id": "J-304",
+   "day": "Thu",
+   "slot": "9:00",
+   "customer": {
+    "name": "Mei Tanaka",
+    "phone": "+44 7700 900103",
+    "prefers": "text"
+   },
+   "bike": "Specialized Diverge gravel, 2021",
+   "service": "Wheel true with spoke replacement",
+   "estimate_minutes": 50,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the wheel true with spoke replacement",
+    "Carry out the wheel true with spoke replacement",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "SP-290",
+     "qty": 4
+    },
+    {
+     "sku": "RM-700",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-07T13:21:00Z"
+  },
+  "J-305": {
+   "job_id": "J-305",
+   "day": "Fri",
+   "slot": "9:00",
+   "customer": {
+    "name": "Farah Qureshi",
+    "phone": "+44 7700 900104",
+    "prefers": "text"
+   },
+   "bike": "Ridgeback Voyage, 2018",
+   "service": "Wheel true with spoke replacement",
+   "estimate_minutes": 50,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the wheel true with spoke replacement",
+    "Carry out the wheel true with spoke replacement",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "SP-290",
+     "qty": 4
+    },
+    {
+     "sku": "RM-700",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-08T14:28:00Z"
+  },
+  "J-306": {
+   "job_id": "J-306",
+   "day": "Mon",
+   "slot": "10:00",
+   "customer": {
+    "name": "Tomasz Nowak",
+    "phone": "+44 7700 900105",
+    "prefers": "email"
+   },
+   "bike": "Trek FX 2 hybrid, 2022",
+   "service": "Full service",
+   "estimate_minutes": 150,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the full service",
+    "Carry out the full service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CB-100",
+     "qty": 2
+    },
+    {
+     "sku": "CB-200",
+     "qty": 2
+    },
+    {
+     "sku": "BT-010",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-09T15:35:00Z"
+  },
+  "J-307": {
+   "job_id": "J-307",
+   "day": "Tue",
+   "slot": "10:00",
+   "customer": {
+    "name": "Daniel Osei",
+    "phone": "+44 7700 900106",
+    "prefers": "email"
+   },
+   "bike": "Giant Escape 3, 2021",
+   "service": "Disc brake service",
+   "estimate_minutes": 60,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the disc brake service",
+    "Carry out the disc brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 2
+    },
+    {
+     "sku": "BL-050",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-10T16:42:00Z"
+  },
+  "J-308": {
+   "job_id": "J-308",
+   "day": "Wed",
+   "slot": "10:00",
+   "customer": {
+    "name": "Farah Qureshi",
+    "phone": "+44 7700 900107",
+    "prefers": "text"
+   },
+   "bike": "Trek FX 2 hybrid, 2022",
+   "service": "Drivetrain refresh, 9-speed",
+   "estimate_minutes": 60,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 9-speed",
+    "Carry out the drivetrain refresh, 9-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-09",
+     "qty": 1
+    },
+    {
+     "sku": "CS-0942",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-11T10:49:00Z"
+  },
+  "J-309": {
+   "job_id": "J-309",
+   "day": "Thu",
+   "slot": "10:00",
+   "customer": {
+    "name": "Callum Reid",
+    "phone": "+44 7700 900108",
+    "prefers": "email"
+   },
+   "bike": "Brompton C Line, 2023",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-12T11:56:00Z"
+  },
+  "J-310": {
+   "job_id": "J-310",
+   "day": "Fri",
+   "slot": "10:00",
+   "customer": {
+    "name": "Sofia Marchetti",
+    "phone": "+44 7700 900109",
+    "prefers": "email"
+   },
+   "bike": "Cube Touring Pro, 2020",
+   "service": "Drivetrain refresh, 9-speed",
+   "estimate_minutes": 60,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 9-speed",
+    "Carry out the drivetrain refresh, 9-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-09",
+     "qty": 1
+    },
+    {
+     "sku": "CS-0942",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer asked to keep the old parts and to be called before any work beyond the estimate.",
+   "booked_at": "2026-12-04T12:03:00Z"
+  },
+  "J-311": {
+   "job_id": "J-311",
+   "day": "Mon",
+   "slot": "11:00",
+   "customer": {
+    "name": "Lucia Ferrand",
+    "phone": "+44 7700 900110",
+    "prefers": "email"
+   },
+   "bike": "Specialized Diverge gravel, 2021",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-05T13:10:00Z"
+  },
+  "J-312": {
+   "job_id": "J-312",
+   "day": "Tue",
+   "slot": "11:00",
+   "customer": {
+    "name": "Tomasz Nowak",
+    "phone": "+44 7700 900111",
+    "prefers": "call"
+   },
+   "bike": "Canyon Grizl AL, 2022",
+   "service": "Tyre and tube fitting, city",
+   "estimate_minutes": 35,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the tyre and tube fitting, city",
+    "Carry out the tyre and tube fitting, city",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "TY-2535",
+     "qty": 2
+    },
+    {
+     "sku": "TU-700",
+     "qty": 2
+    }
+   ],
+   "notes": "Customer asked to keep the old parts and to be called before any work beyond the estimate.",
+   "booked_at": "2026-12-06T14:17:00Z"
+  },
+  "J-313": {
+   "job_id": "J-313",
+   "day": "Wed",
+   "slot": "11:00",
+   "customer": {
+    "name": "Henrik Aalto",
+    "phone": "+44 7700 900112",
+    "prefers": "call"
+   },
+   "bike": "Trek FX 2 hybrid, 2022",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-07T15:24:00Z"
+  },
+  "J-314": {
+   "job_id": "J-314",
+   "day": "Thu",
+   "slot": "11:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900113",
+    "prefers": "email"
+   },
+   "bike": "Marin Muirwoods, 2020",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-08T16:31:00Z"
+  },
+  "J-315": {
+   "job_id": "J-315",
+   "day": "Fri",
+   "slot": "11:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900114",
+    "prefers": "text"
+   },
+   "bike": "Ridgeback Voyage, 2018",
+   "service": "Disc brake service",
+   "estimate_minutes": 60,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the disc brake service",
+    "Carry out the disc brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 2
+    },
+    {
+     "sku": "BL-050",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer asked to keep the old parts and to be called before any work beyond the estimate.",
+   "booked_at": "2026-12-09T10:38:00Z"
+  },
+  "J-316": {
+   "job_id": "J-316",
+   "day": "Mon",
+   "slot": "12:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900115",
+    "prefers": "email"
+   },
+   "bike": "Ridgeback Voyage, 2018",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer asked to keep the old parts and to be called before any work beyond the estimate.",
+   "booked_at": "2026-12-10T11:45:00Z"
+  },
+  "J-317": {
+   "job_id": "J-317",
+   "day": "Tue",
+   "slot": "12:00",
+   "customer": {
+    "name": "Lucia Ferrand",
+    "phone": "+44 7700 900116",
+    "prefers": "text"
+   },
+   "bike": "Marin Muirwoods, 2020",
+   "service": "Drivetrain refresh, 9-speed",
+   "estimate_minutes": 60,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 9-speed",
+    "Carry out the drivetrain refresh, 9-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-09",
+     "qty": 1
+    },
+    {
+     "sku": "CS-0942",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-11T12:52:00Z"
+  },
+  "J-318": {
+   "job_id": "J-318",
+   "day": "Wed",
+   "slot": "12:00",
+   "customer": {
+    "name": "Priya Raman",
+    "phone": "+44 7700 900117",
+    "prefers": "text"
+   },
+   "bike": "Ridgeback Voyage, 2018",
+   "service": "Rim brake service",
+   "estimate_minutes": 45,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the rim brake service",
+    "Carry out the rim brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CB-100",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-12T13:59:00Z"
+  },
+  "J-319": {
+   "job_id": "J-319",
+   "day": "Thu",
+   "slot": "12:00",
+   "customer": {
+    "name": "Jonas Lindqvist",
+    "phone": "+44 7700 900118",
+    "prefers": "call"
+   },
+   "bike": "Giant Escape 3, 2021",
+   "service": "Disc brake service with new rotor",
+   "estimate_minutes": 70,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the disc brake service with new rotor",
+    "Carry out the disc brake service with new rotor",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 1
+    },
+    {
+     "sku": "RT-160",
+     "qty": 1
+    }
+   ],
+   "notes": "Bike is stored outside; expect seized bolts and allow extra time for the old parts to come off.",
+   "booked_at": "2026-12-04T14:06:00Z"
+  },
+  "J-320": {
+   "job_id": "J-320",
+   "day": "Fri",
+   "slot": "12:00",
+   "customer": {
+    "name": "Daniel Osei",
+    "phone": "+44 7700 900119",
+    "prefers": "call"
+   },
+   "bike": "Cube Touring Pro, 2020",
+   "service": "Disc brake service",
+   "estimate_minutes": 60,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the disc brake service",
+    "Carry out the disc brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 2
+    },
+    {
+     "sku": "BL-050",
+     "qty": 1
+    }
+   ],
+   "notes": "Bike is stored outside; expect seized bolts and allow extra time for the old parts to come off.",
+   "booked_at": "2026-12-05T15:13:00Z"
+  },
+  "J-321": {
+   "job_id": "J-321",
+   "day": "Mon",
+   "slot": "13:00",
+   "customer": {
+    "name": "Marta Kowalczyk",
+    "phone": "+44 7700 900120",
+    "prefers": "email"
+   },
+   "bike": "Brompton C Line, 2023",
+   "service": "Tyre and tube fitting, gravel",
+   "estimate_minutes": 35,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the tyre and tube fitting, gravel",
+    "Carry out the tyre and tube fitting, gravel",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "TY-2840",
+     "qty": 2
+    },
+    {
+     "sku": "TU-700",
+     "qty": 2
+    },
+    {
+     "sku": "RM-700",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-06T16:20:00Z"
+  },
+  "J-322": {
+   "job_id": "J-322",
+   "day": "Tue",
+   "slot": "13:00",
+   "customer": {
+    "name": "Sofia Marchetti",
+    "phone": "+44 7700 900121",
+    "prefers": "text"
+   },
+   "bike": "Canyon Grizl AL, 2022",
+   "service": "Rim brake service",
+   "estimate_minutes": 45,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the rim brake service",
+    "Carry out the rim brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CB-100",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-07T10:27:00Z"
+  },
+  "J-323": {
+   "job_id": "J-323",
+   "day": "Wed",
+   "slot": "13:00",
+   "customer": {
+    "name": "Elif Demir",
+    "phone": "+44 7700 900122",
+    "prefers": "text"
+   },
+   "bike": "Canyon Grizl AL, 2022",
+   "service": "Headset service",
+   "estimate_minutes": 50,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the headset service",
+    "Carry out the headset service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "HS-044",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-08T11:34:00Z"
+  },
+  "J-324": {
+   "job_id": "J-324",
+   "day": "Thu",
+   "slot": "13:00",
+   "customer": {
+    "name": "Jonas Lindqvist",
+    "phone": "+44 7700 900123",
+    "prefers": "text"
+   },
+   "bike": "Trek FX 2 hybrid, 2022",
+   "service": "Rim brake service",
+   "estimate_minutes": 45,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the rim brake service",
+    "Carry out the rim brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CB-100",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-09T12:41:00Z"
+  },
+  "J-325": {
+   "job_id": "J-325",
+   "day": "Fri",
+   "slot": "13:00",
+   "customer": {
+    "name": "Daniel Osei",
+    "phone": "+44 7700 900124",
+    "prefers": "call"
+   },
+   "bike": "Giant Escape 3, 2021",
+   "service": "Chain and cable replacement",
+   "estimate_minutes": 40,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the chain and cable replacement",
+    "Carry out the chain and cable replacement",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CB-200",
+     "qty": 2
+    }
+   ],
+   "notes": "Bike is stored outside; expect seized bolts and allow extra time for the old parts to come off.",
+   "booked_at": "2026-12-10T13:48:00Z"
+  },
+  "J-326": {
+   "job_id": "J-326",
+   "day": "Mon",
+   "slot": "14:00",
+   "customer": {
+    "name": "Jonas Lindqvist",
+    "phone": "+44 7700 900125",
+    "prefers": "call"
+   },
+   "bike": "Brompton C Line, 2023",
+   "service": "Drivetrain refresh, 11-speed",
+   "estimate_minutes": 75,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the drivetrain refresh, 11-speed",
+    "Carry out the drivetrain refresh, 11-speed",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CS-1150",
+     "qty": 1
+    },
+    {
+     "sku": "JW-011",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-11T14:55:00Z"
+  },
+  "J-327": {
+   "job_id": "J-327",
+   "day": "Tue",
+   "slot": "14:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900126",
+    "prefers": "email"
+   },
+   "bike": "Marin Muirwoods, 2020",
+   "service": "Full service",
+   "estimate_minutes": 150,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the full service",
+    "Carry out the full service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CB-100",
+     "qty": 2
+    },
+    {
+     "sku": "CB-200",
+     "qty": 2
+    },
+    {
+     "sku": "BT-010",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-12T15:02:00Z"
+  },
+  "J-328": {
+   "job_id": "J-328",
+   "day": "Wed",
+   "slot": "14:00",
+   "customer": {
+    "name": "Priya Raman",
+    "phone": "+44 7700 900127",
+    "prefers": "text"
+   },
+   "bike": "Genesis Croix de Fer, 2019",
+   "service": "Disc brake service",
+   "estimate_minutes": 60,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the disc brake service",
+    "Carry out the disc brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 2
+    },
+    {
+     "sku": "BL-050",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-04T16:09:00Z"
+  },
+  "J-329": {
+   "job_id": "J-329",
+   "day": "Thu",
+   "slot": "14:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900128",
+    "prefers": "email"
+   },
+   "bike": "Ridgeback Voyage, 2018",
+   "service": "Tubeless top-up",
+   "estimate_minutes": 20,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the tubeless top-up",
+    "Carry out the tubeless top-up",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "SL-060",
+     "qty": 2
+    }
+   ],
+   "notes": "Bike is stored outside; expect seized bolts and allow extra time for the old parts to come off.",
+   "booked_at": "2026-12-05T10:16:00Z"
+  },
+  "J-330": {
+   "job_id": "J-330",
+   "day": "Fri",
+   "slot": "14:00",
+   "customer": {
+    "name": "Noor Haddad",
+    "phone": "+44 7700 900129",
+    "prefers": "text"
+   },
+   "bike": "Giant Escape 3, 2021",
+   "service": "Rim brake service",
+   "estimate_minutes": 45,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the rim brake service",
+    "Carry out the rim brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CB-100",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer asked to keep the old parts and to be called before any work beyond the estimate.",
+   "booked_at": "2026-12-06T11:23:00Z"
+  },
+  "J-331": {
+   "job_id": "J-331",
+   "day": "Mon",
+   "slot": "15:00",
+   "customer": {
+    "name": "Henrik Aalto",
+    "phone": "+44 7700 900130",
+    "prefers": "call"
+   },
+   "bike": "Trek FX 2 hybrid, 2022",
+   "service": "Rim brake service",
+   "estimate_minutes": 45,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the rim brake service",
+    "Carry out the rim brake service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CB-100",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-07T12:30:00Z"
+  },
+  "J-332": {
+   "job_id": "J-332",
+   "day": "Tue",
+   "slot": "15:00",
+   "customer": {
+    "name": "Yuki Sato",
+    "phone": "+44 7700 900131",
+    "prefers": "call"
+   },
+   "bike": "Brompton C Line, 2023",
+   "service": "Tubeless top-up",
+   "estimate_minutes": 20,
+   "mechanic": "Ravi",
+   "tasks": [
+    "Inspect and report before starting the tubeless top-up",
+    "Carry out the tubeless top-up",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "SL-060",
+     "qty": 2
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-08T13:37:00Z"
+  },
+  "J-333": {
+   "job_id": "J-333",
+   "day": "Wed",
+   "slot": "15:00",
+   "customer": {
+    "name": "Elif Demir",
+    "phone": "+44 7700 900132",
+    "prefers": "text"
+   },
+   "bike": "Genesis Croix de Fer, 2019",
+   "service": "Full service",
+   "estimate_minutes": 150,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the full service",
+    "Carry out the full service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CB-100",
+     "qty": 2
+    },
+    {
+     "sku": "CB-200",
+     "qty": 2
+    },
+    {
+     "sku": "BT-010",
+     "qty": 1
+    }
+   ],
+   "notes": "Reported a rubbing noise from the rear after wet rides; check alignment before fitting parts.",
+   "booked_at": "2026-12-09T14:44:00Z"
+  },
+  "J-334": {
+   "job_id": "J-334",
+   "day": "Thu",
+   "slot": "15:00",
+   "customer": {
+    "name": "Noor Haddad",
+    "phone": "+44 7700 900133",
+    "prefers": "text"
+   },
+   "bike": "Genesis Croix de Fer, 2019",
+   "service": "Wheel true with spoke replacement",
+   "estimate_minutes": 50,
+   "mechanic": "Bea",
+   "tasks": [
+    "Inspect and report before starting the wheel true with spoke replacement",
+    "Carry out the wheel true with spoke replacement",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "SP-290",
+     "qty": 4
+    },
+    {
+     "sku": "RM-700",
+     "qty": 1
+    }
+   ],
+   "notes": "Second visit for the same fault; previous adjustment lasted two weeks, so replace, do not adjust.",
+   "booked_at": "2026-12-10T15:51:00Z"
+  },
+  "J-335": {
+   "job_id": "J-335",
+   "day": "Fri",
+   "slot": "15:00",
+   "customer": {
+    "name": "Priya Raman",
+    "phone": "+44 7700 900134",
+    "prefers": "email"
+   },
+   "bike": "Genesis Croix de Fer, 2019",
+   "service": "Disc brake service with new rotor",
+   "estimate_minutes": 70,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the disc brake service with new rotor",
+    "Carry out the disc brake service with new rotor",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-310",
+     "qty": 1
+    },
+    {
+     "sku": "RT-160",
+     "qty": 1
+    }
+   ],
+   "notes": "Customer commutes daily and needs the bike back the same day if possible.",
+   "booked_at": "2026-12-11T16:58:00Z"
+  },
+  "J-336": {
+   "job_id": "J-336",
+   "day": "Mon",
+   "slot": "9:00",
+   "customer": {
+    "name": "Farah Qureshi",
+    "phone": "+44 7700 900135",
+    "prefers": "text"
+   },
+   "bike": "Specialized Diverge gravel, 2021",
+   "service": "Full service",
+   "estimate_minutes": 150,
+   "mechanic": "Oskar",
+   "tasks": [
+    "Inspect and report before starting the full service",
+    "Carry out the full service",
+    "Test ride, torque check, clean and return to the collection rack"
+   ],
+   "parts": [
+    {
+     "sku": "BP-220",
+     "qty": 2
+    },
+    {
+     "sku": "CH-11",
+     "qty": 1
+    },
+    {
+     "sku": "CB-100",
+     "qty": 2
+    },
+    {
+     "sku": "CB-200",
+     "qty": 2
+    },
+    {
+     "sku": "BT-010",
+     "qty": 1
+    }
+   ],
+   "notes": "Loan bike requested for the day of the service. Check the loan fleet when confirming.",
+   "booked_at": "2026-12-12T10:05:00Z"
+  }
+ },
+ "stock": {
+  "BP-220": {
+   "sku": "BP-220",
+   "name": "Rim brake pads, pair",
+   "on_hand": 20,
+   "reserved": 5,
+   "bin": "B4-3",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 3,
+   "unit_cost_pence": 640,
+   "reorder_point": 3,
+   "last_counted": "2026-12-01",
+   "last_movements": [
+    {
+     "date": "2026-12-01",
+     "change": -1,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-07",
+     "change": -4,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-03",
+     "change": -4,
+     "reason": "delivery"
+    }
+   ]
+  },
+  "BP-310": {
+   "sku": "BP-310",
+   "name": "Disc brake pads, resin, pair",
+   "on_hand": 14,
+   "reserved": 4,
+   "bin": "A3-2",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 3,
+   "unit_cost_pence": 1150,
+   "reorder_point": 7,
+   "last_counted": "2026-12-06",
+   "last_movements": [
+    {
+     "date": "2026-12-01",
+     "change": -1,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-04",
+     "change": -1,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-08",
+     "change": 6,
+     "reason": "job"
+    }
+   ]
+  },
+  "RT-160": {
+   "sku": "RT-160",
+   "name": "Disc rotor 160 mm",
+   "on_hand": 9,
+   "reserved": 1,
+   "bin": "C3-4",
+   "supplier": "Halden Components",
+   "lead_days": 6,
+   "unit_cost_pence": 1890,
+   "reorder_point": 8,
+   "last_counted": "2026-12-10",
+   "last_movements": [
+    {
+     "date": "2026-12-04",
+     "change": -2,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-03",
+     "change": -4,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-03",
+     "change": 6,
+     "reason": "stock count correction"
+    }
+   ]
+  },
+  "CB-100": {
+   "sku": "CB-100",
+   "name": "Brake inner cable",
+   "on_hand": 22,
+   "reserved": 3,
+   "bin": "C2-2",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 2,
+   "unit_cost_pence": 210,
+   "reorder_point": 3,
+   "last_counted": "2026-12-01",
+   "last_movements": [
+    {
+     "date": "2026-12-08",
+     "change": 12,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-01",
+     "change": -4,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-05",
+     "change": -4,
+     "reason": "delivery"
+    }
+   ]
+  },
+  "CB-200": {
+   "sku": "CB-200",
+   "name": "Gear inner cable",
+   "on_hand": 11,
+   "reserved": 5,
+   "bin": "A9-3",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 2,
+   "unit_cost_pence": 190,
+   "reorder_point": 5,
+   "last_counted": "2026-12-07",
+   "last_movements": [
+    {
+     "date": "2026-12-04",
+     "change": -2,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-04",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-02",
+     "change": -4,
+     "reason": "return to supplier"
+    }
+   ]
+  },
+  "CH-11": {
+   "sku": "CH-11",
+   "name": "Chain, 11-speed",
+   "on_hand": 14,
+   "reserved": 3,
+   "bin": "B1-3",
+   "supplier": "Halden Components",
+   "lead_days": 5,
+   "unit_cost_pence": 2790,
+   "reorder_point": 8,
+   "last_counted": "2026-12-08",
+   "last_movements": [
+    {
+     "date": "2026-12-05",
+     "change": 10,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-04",
+     "change": 12,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-04",
+     "change": -1,
+     "reason": "delivery"
+    }
+   ]
+  },
+  "CH-09": {
+   "sku": "CH-09",
+   "name": "Chain, 9-speed",
+   "on_hand": 4,
+   "reserved": 0,
+   "bin": "D8-3",
+   "supplier": "Halden Components",
+   "lead_days": 5,
+   "unit_cost_pence": 1650,
+   "reorder_point": 5,
+   "last_counted": "2026-12-01",
+   "last_movements": [
+    {
+     "date": "2026-12-03",
+     "change": -4,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-04",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-05",
+     "change": -2,
+     "reason": "return to supplier"
+    }
+   ]
+  },
+  "CS-1150": {
+   "sku": "CS-1150",
+   "name": "Cassette 11-speed 11-50",
+   "on_hand": 6,
+   "reserved": 0,
+   "bin": "A1-3",
+   "supplier": "Halden Components",
+   "lead_days": 9,
+   "unit_cost_pence": 6400,
+   "reorder_point": 5,
+   "last_counted": "2026-12-05",
+   "last_movements": [
+    {
+     "date": "2026-12-01",
+     "change": 6,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-06",
+     "change": 10,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-06",
+     "change": -2,
+     "reason": "stock count correction"
+    }
+   ]
+  },
+  "CS-0942": {
+   "sku": "CS-0942",
+   "name": "Cassette 9-speed 11-36",
+   "on_hand": 5,
+   "reserved": 0,
+   "bin": "B4-1",
+   "supplier": "Halden Components",
+   "lead_days": 9,
+   "unit_cost_pence": 2950,
+   "reorder_point": 7,
+   "last_counted": "2026-12-07",
+   "last_movements": [
+    {
+     "date": "2026-12-04",
+     "change": 12,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-03",
+     "change": -4,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-02",
+     "change": 10,
+     "reason": "delivery"
+    }
+   ]
+  },
+  "JW-011": {
+   "sku": "JW-011",
+   "name": "Jockey wheels, pair",
+   "on_hand": 11,
+   "reserved": 0,
+   "bin": "C4-3",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 4,
+   "unit_cost_pence": 980,
+   "reorder_point": 6,
+   "last_counted": "2026-12-08",
+   "last_movements": [
+    {
+     "date": "2026-12-05",
+     "change": -4,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-02",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-06",
+     "change": 10,
+     "reason": "job"
+    }
+   ]
+  },
+  "TY-2840": {
+   "sku": "TY-2840",
+   "name": "Tyre 700x40 gravel",
+   "on_hand": 1,
+   "reserved": 0,
+   "bin": "B5-4",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 4,
+   "unit_cost_pence": 3200,
+   "reorder_point": 7,
+   "last_counted": "2026-12-05",
+   "last_movements": [
+    {
+     "date": "2026-12-07",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-06",
+     "change": -2,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-11",
+     "change": 6,
+     "reason": "job"
+    }
+   ]
+  },
+  "TY-2535": {
+   "sku": "TY-2535",
+   "name": "Tyre 700x35 city",
+   "on_hand": 10,
+   "reserved": 0,
+   "bin": "A6-3",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 4,
+   "unit_cost_pence": 2400,
+   "reorder_point": 6,
+   "last_counted": "2026-12-09",
+   "last_movements": [
+    {
+     "date": "2026-12-08",
+     "change": -1,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-05",
+     "change": 10,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-06",
+     "change": 10,
+     "reason": "job"
+    }
+   ]
+  },
+  "TU-700": {
+   "sku": "TU-700",
+   "name": "Inner tube 700x28-45",
+   "on_hand": 11,
+   "reserved": 3,
+   "bin": "A2-3",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 2,
+   "unit_cost_pence": 450,
+   "reorder_point": 4,
+   "last_counted": "2026-12-03",
+   "last_movements": [
+    {
+     "date": "2026-12-04",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-01",
+     "change": 12,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-06",
+     "change": 10,
+     "reason": "job"
+    }
+   ]
+  },
+  "SP-290": {
+   "sku": "SP-290",
+   "name": "Spoke 290 mm, stainless",
+   "on_hand": 9,
+   "reserved": 0,
+   "bin": "A5-4",
+   "supplier": "Halden Components",
+   "lead_days": 7,
+   "unit_cost_pence": 60,
+   "reorder_point": 3,
+   "last_counted": "2026-12-09",
+   "last_movements": [
+    {
+     "date": "2026-12-08",
+     "change": 6,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-06",
+     "change": -2,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-08",
+     "change": 6,
+     "reason": "job"
+    }
+   ]
+  },
+  "RM-700": {
+   "sku": "RM-700",
+   "name": "Rim tape 700c",
+   "on_hand": 8,
+   "reserved": 3,
+   "bin": "B1-1",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 2,
+   "unit_cost_pence": 180,
+   "reorder_point": 4,
+   "last_counted": "2026-12-09",
+   "last_movements": [
+    {
+     "date": "2026-12-02",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-10",
+     "change": 12,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-11",
+     "change": -4,
+     "reason": "stock count correction"
+    }
+   ]
+  },
+  "BT-010": {
+   "sku": "BT-010",
+   "name": "Bar tape, black",
+   "on_hand": 12,
+   "reserved": 0,
+   "bin": "B2-3",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 3,
+   "unit_cost_pence": 1400,
+   "reorder_point": 6,
+   "last_counted": "2026-12-07",
+   "last_movements": [
+    {
+     "date": "2026-12-09",
+     "change": 10,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-11",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-08",
+     "change": 10,
+     "reason": "job"
+    }
+   ]
+  },
+  "BB-068": {
+   "sku": "BB-068",
+   "name": "Bottom bracket 68 mm threaded",
+   "on_hand": 10,
+   "reserved": 2,
+   "bin": "D9-3",
+   "supplier": "Halden Components",
+   "lead_days": 8,
+   "unit_cost_pence": 2300,
+   "reorder_point": 8,
+   "last_counted": "2026-12-01",
+   "last_movements": [
+    {
+     "date": "2026-12-06",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-04",
+     "change": -2,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-01",
+     "change": -1,
+     "reason": "stock count correction"
+    }
+   ]
+  },
+  "HS-044": {
+   "sku": "HS-044",
+   "name": "Headset bearings 44 mm",
+   "on_hand": 2,
+   "reserved": 0,
+   "bin": "D1-1",
+   "supplier": "Halden Components",
+   "lead_days": 8,
+   "unit_cost_pence": 1750,
+   "reorder_point": 2,
+   "last_counted": "2026-12-04",
+   "last_movements": [
+    {
+     "date": "2026-12-07",
+     "change": 10,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-03",
+     "change": -2,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-05",
+     "change": -1,
+     "reason": "stock count correction"
+    }
+   ]
+  },
+  "GR-001": {
+   "sku": "GR-001",
+   "name": "Grips, lock-on, pair",
+   "on_hand": 11,
+   "reserved": 3,
+   "bin": "A1-1",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 3,
+   "unit_cost_pence": 1300,
+   "reorder_point": 6,
+   "last_counted": "2026-12-02",
+   "last_movements": [
+    {
+     "date": "2026-12-05",
+     "change": -4,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-06",
+     "change": -4,
+     "reason": "stock count correction"
+    },
+    {
+     "date": "2026-12-04",
+     "change": -1,
+     "reason": "delivery"
+    }
+   ]
+  },
+  "PD-020": {
+   "sku": "PD-020",
+   "name": "Flat pedals, pair",
+   "on_hand": 8,
+   "reserved": 3,
+   "bin": "B3-3",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 4,
+   "unit_cost_pence": 2100,
+   "reorder_point": 6,
+   "last_counted": "2026-12-11",
+   "last_movements": [
+    {
+     "date": "2026-12-10",
+     "change": -1,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-08",
+     "change": 6,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-02",
+     "change": -1,
+     "reason": "job"
+    }
+   ]
+  },
+  "BL-050": {
+   "sku": "BL-050",
+   "name": "Mineral oil brake fluid 50 ml",
+   "on_hand": 14,
+   "reserved": 0,
+   "bin": "A5-3",
+   "supplier": "Northgate Cycle Parts",
+   "lead_days": 3,
+   "unit_cost_pence": 520,
+   "reorder_point": 2,
+   "last_counted": "2026-12-04",
+   "last_movements": [
+    {
+     "date": "2026-12-07",
+     "change": -2,
+     "reason": "delivery"
+    },
+    {
+     "date": "2026-12-11",
+     "change": -4,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-11",
+     "change": 12,
+     "reason": "job"
+    }
+   ]
+  },
+  "SL-060": {
+   "sku": "SL-060",
+   "name": "Tubeless sealant 60 ml",
+   "on_hand": 13,
+   "reserved": 0,
+   "bin": "C7-1",
+   "supplier": "Brightwater Wholesale",
+   "lead_days": 2,
+   "unit_cost_pence": 390,
+   "reorder_point": 4,
+   "last_counted": "2026-12-08",
+   "last_movements": [
+    {
+     "date": "2026-12-10",
+     "change": -4,
+     "reason": "return to supplier"
+    },
+    {
+     "date": "2026-12-11",
+     "change": -4,
+     "reason": "job"
+    },
+    {
+     "date": "2026-12-06",
+     "change": 6,
+     "reason": "job"
+    }
+   ]
+  }
+ }
+}

@@ -13,6 +13,8 @@ WHAT YOU WILL LEARN
 * Hybrids: a workflow with one agentic step, and an agent whose irreversible
   action sits behind a check written in code.
 * Which steps stay in code however capable the model is.
+* How a small pilot on recorded tasks turns the choice into a rate: tasks
+  solved, cost per completed task, and what one more completed task costs.
 
 WHY IT MATTERS
 --------------
@@ -47,6 +49,12 @@ audit trail The record that lets someone later answer "what happened to this
 gate        A check in code that an action must pass before it is carried out.
 digest      A short fingerprint computed from some data. Equal data gives an
             equal digest, so a log can prove WHAT a step saw without storing it.
+pilot       A small trial before the real build: the same few dozen tasks, run
+            on a rough version of each design, with every result checked.
+completed   A task whose end result was right and that nobody had to finish by
+task        hand. A failed run is still billed, so costs are divided by these.
+95% interval  The range the true rate plausibly lies in, given how few tasks were
+            tried. Fewer tasks, wider range (lesson 7.3).
 """
 
 # --- Standard opening of every lesson (explained in lesson 0.1) --------------
@@ -57,8 +65,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import hashlib  # noqa: E402
 import json     # noqa: E402
+import math     # noqa: E402
+import statistics  # noqa: E402
 
-from lab import Script, chat, current_provider, run_agent, run_lesson, show, tool_call  # noqa: E402
+from lab import Script, chat, current_provider, pricing, run_agent, run_lesson, show, tool_call  # noqa: E402
+
+# SOURCES for step 9 (its prices come from lab/pricing.py, its runs are made up)
+#   https://www.anthropic.com/engineering/building-effective-agents
 
 # --- The shared scenario ------------------------------------------------------
 # All three builds handle the same five expense claims against the same policy.
@@ -70,6 +83,8 @@ CLAIMS = _claims_file["claims"]                 # what each employee typed
 RECEIPTS = _claims_file["receipts_on_file"]     # what the bookkeeping system holds
 POLICY = json.loads((DATA / "01_expense_policy.json").read_text(encoding="utf-8"))
 CARDS = json.loads((DATA / "01_scenario_cards.json").read_text(encoding="utf-8"))["cards"]
+PILOT = json.loads((DATA / "01_pilot_runs.json").read_text(encoding="utf-8"))   # step 9 (made-up runs)
+PILOT_MODEL = "claude-opus-5-5"                 # the list prices step 9 uses (lab/pricing.py)
 
 CATEGORIES = list(POLICY["limits_eur"])               # travel, meals, lodging, other
 CURRENCIES = list(POLICY["exchange_rates_to_eur"])    # EUR, USD, JPY
@@ -481,6 +496,63 @@ def recommend_pattern(card: dict) -> tuple[str, list[str]]:
     return "agent", reasons
 
 
+# ============================================================================ #
+# THE PILOT: A RATE PER RUNG (step 9)
+# ============================================================================ #
+
+def likely_range(solved: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """The 95% interval for a success rate (the Wilson formula, which behaves
+    well for small n and for rates near 0 or 1). Check: 8 of 10 gives 49% to 94%."""
+    rate, scale = solved / n, 1 + z * z / n
+    middle = (rate + z * z / (2 * n)) / scale
+    half = z * math.sqrt(rate * (1 - rate) / n + z * z / (4 * n * n)) / scale
+    return max(0.0, middle - half), min(1.0, middle + half)
+
+
+def range_text(solved: int, n: int) -> str:
+    """The interval for a table. An upper end just under 1 prints as ">99%": a
+    rounded "100%" would claim more than a run with a failure in it can show."""
+    low, high = likely_range(solved, n)
+    return f"{low:.0%} to " + (">99%" if 0.995 <= high < 1 else f"{high:.0%}")
+
+
+def pilot_summary(runs: list[list]) -> dict:
+    """One rung on one job: how often it worked, and what that cost."""
+    rows = [dict(zip(PILOT["fields"], run)) for run in runs]
+    # long_prompt=False: a run's tokens are summed over its calls, and a sum of
+    # short prompts is not one long prompt (lab/pricing.py).
+    costs = [pricing.cost_usd(PILOT_MODEL, input_tokens=r["input_tokens"],
+                              output_tokens=r["output_tokens"], long_prompt=False) for r in rows]
+    solved = [bool(r["solved"]) for r in rows]
+    return {"solved": solved, "done": sum(solved), "n": len(rows), "bill": sum(costs),
+            "calls": [r["model_calls"] for r in rows], "seconds": [r["seconds"] for r in rows]}
+
+
+def compare_rungs(low: dict, high: dict, failure_usd: float) -> dict:
+    """Is the climb from `low` to `high` paid for? Two tests; it must pass both.
+
+    1. IS THE GAIN REAL? Both rungs ran the SAME tasks, so only the tasks where
+       they disagree carry information. If the rungs were equally good, each
+       disagreement would be a coin flip. `luck` is the chance that a coin would
+       favour the higher rung at least this strongly (a SIGN TEST). Above 5% we
+       do not call it a gain, and the simpler design keeps the job.
+    2. IS IT WORTH ITS PRICE? The extra spend divided by the extra completed
+       tasks is the price of ONE MORE completed task. Compare it with what a
+       failed task costs you when a person has to finish it."""
+    gained = sum(h and not l for l, h in zip(low["solved"], high["solved"]))
+    lost = sum(l and not h for l, h in zip(low["solved"], high["solved"]))
+    flips = gained + lost
+    luck = sum(math.comb(flips, k) for k in range(gained, flips + 1)) / 2 ** flips
+    price = (high["bill"] - low["bill"]) / (gained - lost) if gained > lost else None
+    if price is None or luck > 0.05:
+        verdict = "stay: no proven gain"
+    elif price >= failure_usd:
+        verdict = "stay: gain too dear"
+    else:
+        verdict = "climb"
+    return {"gained": gained, "lost": lost, "luck": luck, "price": price, "verdict": verdict}
+
+
 def main() -> None:
     show.title("Lesson 5.1: Workflow or agent - decide before you build")
 
@@ -665,6 +737,8 @@ def main() -> None:
         table shows: when an agent gets one wrong, you debug a transcript, not a
         step. Pay all three only where the inputs are too varied for fixed steps.
     """)
+    show.note("One run of each build is an anecdote, and it says nothing about how often each one "
+              "is RIGHT. Step 9 puts a rate on every rung from a pilot.")
 
     # ------------------------------------------------------------------ 7 --
     show.step("7. The hybrid: the model explores, code guards the door")
@@ -757,6 +831,95 @@ def main() -> None:
             print(f"      - {reason}")
     print()
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A pilot: from one run each to a rate per rung")
+    # The helper in step 8 reasons from a description, so its answer is a
+    # HYPOTHESIS. Anthropic's "Building effective agents" article says to add
+    # complexity only when it demonstrably improves outcomes (SOURCES, top of the
+    # file). The demonstration is cheap: take a few dozen past tasks whose right
+    # answer is known, run ALL of them on a rough version of each rung, and record
+    # five numbers per run: solved or not, model calls, input tokens, output
+    # tokens and seconds. Use the same tasks on every rung. A rung that happened to get
+    # easier tasks would look better than it is.
+    #
+    # data/01_pilot_runs.json holds such a pilot for two cards: C2 (the steps can
+    # be listed) and C3 (they cannot). Both get all three rungs, including the
+    # ones the helper advised against: a pilot that tries only the favourite
+    # cannot prove it wrong.
+    summaries = {job: {rung: pilot_summary(runs) for rung, runs in rungs.items()}
+                 for job, rungs in PILOT["runs"].items()}
+    rate_rows = []
+    for job, rungs in summaries.items():
+        for rung, s in rungs.items():
+            rate_rows.append([job, rung, f"{s['done']}/{s['n']}", range_text(s["done"], s["n"]),
+                              f"{statistics.median(s['calls']):.0f} ({max(s['calls'])})",
+                              f"{statistics.median(s['seconds']):.0f} ({max(s['seconds']):.0f})",
+                              f"${s['bill'] / s['n']:.4f}",
+                              f"${s['bill'] / s['done']:.4f}" if s["done"] else "none solved"])
+    show.table(rate_rows, ["job", "rung", "solved", "95% interval", "calls (max)", "sec (max)",
+                           "$ / run", "$ / completed"])
+    show.note(f"The runs are MADE UP, not a measurement of Claude. Prices: {PILOT_MODEL} list prices "
+              f"({pricing.PRICE_SNAPSHOT}), no caching. Calls and seconds: median, then the worst run.")
+    cheapest = {job: min((r for r in rungs if rungs[r]["done"]), key=lambda r: rungs[r]["bill"] / rungs[r]["done"],
+                         default="none") for job, rungs in summaries.items()}
+    show.say(f"""
+        Now each rung has a rate. But do not simply pick the lowest "$ / completed":
+        that would be the {cheapest['C2']} for C2 and the {cheapest['C3']} for C3. The column
+        spreads the model bill over the successes and leaves out what happens after a
+        failure: a person has to finish that task. So ask about the CLIMB instead:
+        what does one MORE completed task cost, and what does a failed one cost?
+    """)
+    # Walk up the ladder. Each rung is compared with the rung that holds the job
+    # so far, and a tie goes to the simpler design. "a failure costs" is only the
+    # staff time to finish the task by hand. Harm that cannot be undone (a wrong
+    # payment) is not averaged into it: the gates of step 7 exist for that.
+    climb_rows, chosen = [], {}
+    for job, rungs in summaries.items():
+        failure_usd = PILOT["cost_of_a_failure_usd"][job]
+        holder = next(iter(rungs))
+        for rung in list(rungs)[1:]:
+            c = compare_rungs(rungs[holder], rungs[rung], failure_usd)
+            climb_rows.append([job, f"{holder} -> {rung}", f"+{c['gained']} / -{c['lost']}",
+                               "<0.1%" if c["luck"] < 0.001 else f"{c['luck']:.1%}",
+                               "no gain" if c["price"] is None else f"${c['price']:.3f}",
+                               f"${failure_usd:.2f}", c["verdict"]])
+            if c["verdict"] == "climb":
+                holder = rung
+        chosen[job] = holder
+    show.table(climb_rows, ["job", "climb", "won / lost", "by luck", "one more costs", "a failure costs", "verdict"])
+    show.note("won / lost: tasks that only the higher rung solved / only the lower one solved. by luck: how "
+              "often coin flips would favour the higher rung at least this strongly; above 5% we do not call "
+              "it a gain. a failure costs: staff time to finish the task by hand (made up, like the runs).")
+    print()
+    # Back to the helper: does the pilot support its answer? The pilot ran the
+    # agent without gates, so "agent with gated actions" is checked against it.
+    for card in CARDS:
+        if card["id"] in chosen:
+            pattern, best = recommend_pattern(card)[0], chosen[card["id"]]
+            s = summaries[card["id"]][best]
+            tried = {"agent with gated actions": "agent"}.get(pattern, pattern)
+            if tried not in summaries[card["id"]]:      # e.g. a hybrid, after you edit a card
+                finding = "the pilot did not run the helper's design, so it cannot judge it"
+            elif tried == best:
+                finding = "the evidence agrees"
+            else:
+                finding = "they disagree, so check the card and the failed runs"
+            show.value(f"{card['id']} helper / pilot", f"{pattern} / {best}: {finding}")
+            each = f"${s['bill'] / s['done']:.4f} per completed task" if s["done"] else "none completed"
+            show.note(f"Rate to quote: {s['done']} of {s['n']} pilot tasks solved "
+                      f"(95% interval {range_text(s['done'], s['n'])}), {each}, "
+                      f"slowest run {max(s['seconds']):.0f} s.")
+    # WHY ONE RUN EACH IS NOT ENOUGH, counted on these same tasks.
+    same = sum(a <= w for w, a in zip(summaries["C3"]["workflow"]["solved"], summaries["C3"]["agent"]["solved"]))
+    show.say(f"""
+        Had the team tried just one C3 task, the chance was {same} in {summaries['C3']['agent']['n']} of
+        drawing one on which the agent did no better than the workflow. Quote a rate
+        with its interval: 40 tasks can show a big gap and cannot settle a small one.
+        Nor can they show that a rare, costly mistake never happens: gates do that job.
+    """)
+    show.note("Lesson 9.5 takes over once the system runs: thousands of logged tasks, break-even per group "
+              "of tasks, shadow run, rollback. Lesson 13.2 covers repeated trials of the same agent task.")
+
     show.takeaways([
         "Decide the design before writing the loop. The decision turns on whether the steps "
         "can be listed in advance, how varied the inputs are, the cost of one wrong step, "
@@ -771,6 +934,8 @@ def main() -> None:
         "much a design error as an agent for a three-step form. Hybrids are normal.",
         "Compare cost per completed task, not per call: an agent's calls and tokens grow "
         "with every turn of its loop.",
+        "Test the choice with a pilot: the same few dozen tasks on every rung. Climb when the "
+        "gain is more than luck and one more completed task costs less than a failed one.",
     ])
 
     # TRY THIS
@@ -779,7 +944,8 @@ def main() -> None:
     #    C3 and run with --offline. The recommendation becomes "agent with gated
     #    actions" and a new reason appears. Then set "steps_enumerable": false on
     #    C2: a costly, audited process whose path cannot be listed is still an
-    #    agent, but never a free one.
+    #    agent, but never a free one. Step 9 then reports that the pilot disagrees
+    #    with the helper for C2: the agent solved no more tasks than the workflow.
     # 2. In data/01_expense_policy.json lower the "meals" limit from 60 to 30 and
     #    run with --offline. The workflow's decision for EC-102 changes in step 3
     #    without a single prompt being edited. In step 7 the scripted agent still
@@ -794,6 +960,10 @@ def main() -> None:
     #    run_agent(...) call to see a local model's path settle down. Current
     #    Claude models reject a non-default temperature (chat() leaves it out),
     #    which is one more reason to gate what matters.
+    # 5. In data/01_pilot_runs.json set "cost_of_a_failure_usd" for C3 to 0.30 and
+    #    run with --offline. The agent still solves twice as many tasks, but one
+    #    more completed task now costs more than a failed one, so step 9 keeps the
+    #    workflow and reports that helper and pilot disagree.
 
 
 if __name__ == "__main__":

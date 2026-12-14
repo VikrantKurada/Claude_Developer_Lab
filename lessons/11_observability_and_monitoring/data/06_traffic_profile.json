@@ -1,0 +1,28 @@
+{
+  "about": "A made-up day of traffic for the Spoke & Sprocket service-desk agent. Every share and rate in this file was invented for lesson 11.6, so that the arithmetic has something to work on. None of it is a measurement of any model or of any real shop.",
+  "runs": 10000,
+  "seed": 1116,
+  "max_turns": 16,
+  "max_tokens": 1024,
+  "prefix_tokens": 2400,
+  "tokens_per_tool_step": 380,
+  "hour_weights": {"7": 3, "8": 6, "9": 9, "10": 10, "11": 10, "12": 9, "13": 9, "14": 9, "15": 9, "16": 8, "17": 7, "18": 5, "19": 3, "20": 2, "21": 1},
+  "routes": {
+    "booking":       {"share": 0.45, "tools": ["find_slot", "create_booking"],       "check_stock": 0.12, "sizes": [0.78, 0.19, 0.03]},
+    "parts":         {"share": 0.30, "tools": ["check_stock"],                       "check_stock": 1.00, "sizes": [0.80, 0.16, 0.04]},
+    "repair_status": {"share": 0.17, "tools": ["get_work_order"],                    "check_stock": 0.00, "sizes": [0.75, 0.20, 0.05]},
+    "warranty":      {"share": 0.08, "tools": ["get_work_order", "warranty_lookup"], "check_stock": 0.00, "sizes": [0.25, 0.35, 0.40]}
+  },
+  "size_buckets": {"short": [300, 1500], "medium": [1500, 6000], "long": [6000, 14000]},
+  "tenants": {"t01": 0.24, "t02": 0.17, "t03": 0.13, "t04": 0.10, "t05": 0.09, "t06": 0.07, "t07": 0.06, "t08": 0.05, "t09": 0.015, "t10": 0.035, "t11": 0.025, "t12": 0.015},
+  "small_model_share": {"short": 0.88, "medium": 0.60, "long": 0.12},
+  "rollout": {"old": "v7", "new": "v8", "fixed": "v8.1", "from_hour": 14, "share": 0.5},
+  "faults": {
+    "empty_stock_share": 0.25,
+    "loop_on_empty_stock": {"v7": 0.0, "v8": 0.85, "v8.1": 0.0},
+    "cut_off_on_long": {"small": 0.40, "mid": 0.20},
+    "refusing_tenant": {"tenant": "t09", "p": 0.40},
+    "background_tool_failure": {"small": 0.028, "mid": 0.010},
+    "recovered_tool_error": 0.03
+  }
+}

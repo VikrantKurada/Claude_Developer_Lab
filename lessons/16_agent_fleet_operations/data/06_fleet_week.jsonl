@@ -1,0 +1,202 @@
+{"day": 1, "hour": 8, "host": "dev-02", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-04", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-12", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 8, "host": "dev-18", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-19", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "c03d5512", "incident": "stale-policy"}
+{"day": 1, "hour": 8, "host": "dev-21", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-23", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-26", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-27", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-35", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-36", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-36", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 8, "host": "dev-39", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-40", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-42", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 8, "host": "dev-56", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 8, "host": "dev-58", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 8, "host": "dev-59", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-03", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-05", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-09", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-11", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-12", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-15", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-24", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-25", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-28", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-31", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-32", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-33", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-34", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-38", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-43", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-45", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-47", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 9, "host": "dev-49", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-50", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-51", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-52", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-53", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-55", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-56", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-57", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 9, "host": "dev-60", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 10, "host": "dev-01", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-02", "event": "api_error", "status_code": 429}
+{"day": 1, "hour": 10, "host": "dev-04", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 10, "host": "dev-06", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-07", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-08", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-10", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-13", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-14", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-16", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-17", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-18", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 1, "hour": 10, "host": "dev-20", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-22", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-29", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-30", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-32", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 1, "hour": 10, "host": "dev-36", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 1, "hour": 10, "host": "dev-37", "event": "api_error", "status_code": 429}
+{"day": 1, "hour": 10, "host": "dev-37", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-44", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-46", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-48", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "9f2c61d0"}
+{"day": 1, "hour": 10, "host": "dev-54", "event": "managed_settings_resolved", "trigger": "startup", "sources": ["file"], "sha": "41b7e8aa"}
+{"day": 1, "hour": 11, "host": "dev-01", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 1, "hour": 11, "host": "dev-06", "event": "api_error", "status_code": 529}
+{"day": 1, "hour": 11, "host": "dev-54", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 1, "hour": 12, "host": "dev-33", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 1, "hour": 12, "host": "dev-37", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 12, "host": "dev-51", "event": "api_error", "status_code": 500}
+{"day": 1, "hour": 13, "host": "dev-02", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 1, "hour": 13, "host": "dev-07", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Bash"}
+{"day": 1, "hour": 13, "host": "dev-10", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 1, "hour": 13, "host": "dev-12", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Bash"}
+{"day": 1, "hour": 13, "host": "dev-14", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 1, "hour": 13, "host": "dev-27", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 1, "hour": 13, "host": "dev-47", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 1, "hour": 14, "host": "dev-33", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 14, "host": "dev-49", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 15, "host": "dev-11", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 1, "hour": 15, "host": "dev-20", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 1, "hour": 16, "host": "dev-08", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 1, "hour": 16, "host": "dev-08", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Bash"}
+{"day": 1, "hour": 16, "host": "dev-19", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 1, "hour": 16, "host": "dev-25", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 1, "hour": 17, "host": "dev-30", "event": "api_error", "status_code": 529}
+{"day": 1, "hour": 17, "host": "dev-57", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 1, "hour": 17, "host": "dev-58", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 2, "hour": 9, "host": "dev-35", "event": "managed_settings_resolved", "trigger": "refused", "error_type": "version_below_minimum", "sources": ["file"], "incident": "cannot-start"}
+{"day": 2, "hour": 9, "host": "dev-55", "event": "managed_settings_resolved", "trigger": "refused", "error_type": "version_below_minimum", "sources": ["file"], "incident": "cannot-start"}
+{"day": 2, "hour": 10, "host": "dev-14", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Bash"}
+{"day": 2, "hour": 11, "host": "dev-08", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 2, "hour": 11, "host": "dev-15", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 2, "hour": 11, "host": "dev-20", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 2, "hour": 11, "host": "dev-36", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 2, "hour": 12, "host": "dev-25", "event": "api_error", "status_code": 529}
+{"day": 2, "hour": 12, "host": "dev-34", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 2, "hour": 14, "host": "dev-09", "event": "api_error", "status_code": 500}
+{"day": 2, "hour": 14, "host": "dev-09", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 2, "hour": 14, "host": "dev-20", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 2, "hour": 15, "host": "dev-29", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 2, "hour": 17, "host": "dev-19", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 2, "hour": 17, "host": "dev-51", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 8, "host": "dev-06", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 3, "hour": 8, "host": "dev-30", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 3, "hour": 10, "host": "dev-02", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 3, "hour": 10, "host": "dev-05", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 3, "hour": 10, "host": "dev-35", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 3, "hour": 10, "host": "dev-38", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 3, "hour": 10, "host": "dev-50", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 3, "hour": 11, "host": "dev-04", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-05", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-13", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-16", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-29", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-30", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-33", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-39", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-39", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 11, "host": "dev-40", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-47", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-53", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-53", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 3, "hour": 11, "host": "dev-54", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 11, "host": "dev-55", "event": "api_error", "status_code": 503, "incident": "gateway-down"}
+{"day": 3, "hour": 12, "host": "dev-40", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 3, "hour": 12, "host": "dev-45", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 13, "host": "dev-11", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 3, "hour": 13, "host": "dev-54", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 3, "hour": 13, "host": "dev-56", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 14, "host": "dev-43", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 14, "host": "dev-55", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 3, "hour": 16, "host": "dev-59", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 3, "hour": 17, "host": "dev-15", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 3, "hour": 17, "host": "dev-25", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 3, "hour": 17, "host": "dev-43", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 3, "hour": 17, "host": "dev-46", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 4, "hour": 8, "host": "dev-28", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 8, "host": "dev-42", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 8, "host": "dev-57", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 9, "host": "dev-09", "event": "api_error", "status_code": 429}
+{"day": 4, "hour": 9, "host": "dev-55", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 4, "hour": 10, "host": "dev-11", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 4, "hour": 10, "host": "dev-25", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 4, "hour": 10, "host": "dev-32", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 10, "host": "dev-44", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 4, "hour": 10, "host": "dev-46", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 4, "hour": 10, "host": "dev-55", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 11, "host": "dev-06", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 4, "hour": 11, "host": "dev-29", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 11, "host": "dev-38", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 4, "hour": 12, "host": "dev-06", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 4, "hour": 12, "host": "dev-29", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 12, "host": "dev-34", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 12, "host": "dev-58", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 4, "hour": 13, "host": "dev-54", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 4, "hour": 14, "host": "dev-05", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 14, "host": "dev-28", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 4, "hour": 14, "host": "dev-35", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 4, "hour": 14, "host": "dev-40", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 15, "host": "dev-19", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "bypassPermissions", "incident": "stale-policy"}
+{"day": 4, "hour": 15, "host": "dev-22", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 4, "hour": 16, "host": "dev-45", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 4, "hour": 16, "host": "dev-48", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 4, "hour": 17, "host": "dev-23", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 17, "host": "dev-31", "event": "mcp_server_connection", "status": "failed", "server_scope": "project", "transport_type": "http"}
+{"day": 4, "hour": 17, "host": "dev-36", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 17, "host": "dev-38", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 4, "hour": 17, "host": "dev-43", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 8, "host": "dev-06", "event": "api_error", "status_code": 529}
+{"day": 5, "hour": 8, "host": "dev-59", "event": "api_error", "status_code": 500}
+{"day": 5, "hour": 9, "host": "dev-06", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 5, "hour": 9, "host": "dev-17", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 5, "hour": 9, "host": "dev-47", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Edit"}
+{"day": 5, "hour": 10, "host": "dev-11", "event": "api_error", "status_code": 429}
+{"day": 5, "hour": 10, "host": "dev-34", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 5, "hour": 10, "host": "dev-35", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 10, "host": "dev-47", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 5, "hour": 11, "host": "dev-43", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 12, "host": "dev-01", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 12, "host": "dev-06", "event": "api_error", "status_code": 529}
+{"day": 5, "hour": 12, "host": "dev-12", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "acceptEdits"}
+{"day": 5, "hour": 12, "host": "dev-29", "event": "api_error", "status_code": 429}
+{"day": 5, "hour": 12, "host": "dev-34", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 13, "host": "dev-32", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 5, "hour": 13, "host": "dev-38", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 13, "host": "dev-57", "event": "permission_mode_changed", "from_mode": "default", "to_mode": "plan"}
+{"day": 5, "hour": 14, "host": "dev-10", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Bash"}
+{"day": 5, "hour": 14, "host": "dev-11", "event": "tool_decision", "decision": "reject", "source": "user_reject", "tool_name": "Read"}
+{"day": 5, "hour": 14, "host": "dev-13", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 5, "hour": 14, "host": "dev-23", "event": "mcp_server_connection", "status": "failed", "server_scope": "user", "transport_type": "http"}
+{"day": 5, "hour": 15, "host": "dev-06", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}
+{"day": 5, "hour": 15, "host": "dev-37", "event": "api_error", "status_code": 429}
+{"day": 5, "hour": 16, "host": "dev-18", "event": "api_error", "status_code": 429}
+{"day": 5, "hour": 16, "host": "dev-20", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 5, "hour": 16, "host": "dev-28", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Edit"}
+{"day": 5, "hour": 16, "host": "dev-40", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Read"}
+{"day": 5, "hour": 17, "host": "dev-42", "event": "tool_decision", "decision": "reject", "source": "config", "tool_name": "Bash"}

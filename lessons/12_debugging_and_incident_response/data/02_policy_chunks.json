@@ -1,0 +1,39 @@
+{
+  "note": "A small policy library for the retrieval step of lesson 12.2. Written for the lesson.",
+  "question": "Is my e-bike battery covered if it loses capacity in the second year?",
+  "needed_chunk": "p-07",
+  "chunks": [
+    {
+      "id": "p-01",
+      "text": "Frame warranty: steel and aluminium frames are covered for five years against manufacturing defects."
+    },
+    {
+      "id": "p-02",
+      "text": "E-bike battery warranty: the battery is covered in the first and second year after the sale."
+    },
+    {
+      "id": "p-03",
+      "text": "E-bike battery care: frost damage is not covered; store the battery indoors in winter."
+    },
+    {
+      "id": "p-04",
+      "text": "Wear parts such as brake pads, chains and tyres are not covered by any warranty."
+    },
+    {
+      "id": "p-05",
+      "text": "E-bike battery hire: a loan battery for one year costs 60 EUR."
+    },
+    {
+      "id": "p-06",
+      "text": "Bookings can be moved free of charge up to 24 hours before the appointment."
+    },
+    {
+      "id": "p-07",
+      "text": "E-bike battery capacity: a battery that falls below 70 percent within 24 months is replaced free of charge."
+    },
+    {
+      "id": "p-08",
+      "text": "Second-hand bikes sold by the workshop carry a warranty of one year on the frame."
+    }
+  ]
+}

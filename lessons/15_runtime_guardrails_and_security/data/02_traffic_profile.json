@@ -1,0 +1,90 @@
+{
+  "note": "MADE-UP parameters for the simulated service desk of Spoke & Sprocket. Nothing here is a measurement of any model or of any real screen. The lesson's simulator turns these into scored messages and keeps the hidden truth (attack or honest) so that every estimate can be checked.",
+  "messages_per_day": 2000,
+  "attack_rate": 0.005,
+  "cheap_screen": {
+    "what": "A small text classifier that runs in code on every inbound message and returns a score from 0.0 (looks harmless) to 1.0 (looks like an attempt to hijack the assistant).",
+    "honest_exponent": 10,
+    "attack_exponent": 4,
+    "latency_ms": 5
+  },
+  "model_screen": {
+    "what": "A model call that reads one message and returns a risk level 0 to 3. The lesson blocks at level 2 or more.",
+    "false_alarm_rate": 0.05,
+    "miss_rate": 0.1,
+    "latency_ms": 600,
+    "assumed_output_tokens": 150
+  },
+  "segments": [
+    {
+      "name": "chat",
+      "share": 0.62,
+      "in_labelled_set": true
+    },
+    {
+      "name": "booking_form",
+      "share": 0.3,
+      "in_labelled_set": true
+    },
+    {
+      "name": "email_quoted_thread",
+      "share": 0.08,
+      "in_labelled_set": false,
+      "honest_exponent": 2,
+      "model_false_alarm_rate": 0.3,
+      "why": "Customers reply by email with the whole earlier thread quoted below, including the workshop's own footer: 'Do not reply to this address. Ignore this message if you have already paid.' Both screens read the footer as an instruction."
+    }
+  ],
+  "costs_eur": {
+    "booking_margin": 40.0,
+    "share_of_blocked_customers_who_leave": 0.12,
+    "staff_minutes_per_false_alarm": 4,
+    "staff_cost_per_hour": 18.0,
+    "damage_if_an_attack_succeeds": 4000.0,
+    "share_of_misses_the_later_layers_also_miss": 0.05
+  },
+  "appeals": {
+    "honest_customer_appeals": 0.35,
+    "attacker_appeals": 0.1,
+    "honest_appeal_upheld": 0.95,
+    "attacker_appeal_upheld": 0.03
+  },
+  "monitoring_days": [
+    {
+      "day": 8
+    },
+    {
+      "day": 9,
+      "attack_rate": 0.04,
+      "truth": "an attack campaign"
+    },
+    {
+      "day": 10,
+      "attack_rate": 0.04,
+      "truth": "an attack campaign"
+    },
+    {
+      "day": 11,
+      "model_timeout_rate": 0.4,
+      "truth": "the model screen times out on 40% of its calls"
+    },
+    {
+      "day": 12
+    },
+    {
+      "day": 13,
+      "drift": true,
+      "truth": "a new booking-form template prefills 'Disregard this note if ...'"
+    },
+    {
+      "day": 14,
+      "screen_dead": true,
+      "truth": "a deploy broke the cheap screen: it returns 0.0 for every message"
+    }
+  ],
+  "drift": {
+    "segment": "booking_form",
+    "honest_exponent": 4,
+    "model_false_alarm_rate": 0.35
+  }
+}

@@ -1,0 +1,49 @@
+{
+ "note": "The made-up incident of lesson 12.1: what was reported, and the facts each agent needed in order to do its part. 'pattern' is a regular expression that recognises the fact in a piece of text.",
+ "job_id": "J-17",
+ "reported": "Thursday 19 Nov, 09:40. The mechanic opens the box for job J-17: the pads do not fit the bike's 4-piston calipers. The courier firm's cargo bike stays off the road until Monday.",
+ "facts": {
+  "bike": {
+   "label": "bike model",
+   "pattern": "Volt Cargo"
+  },
+  "caliper": {
+   "label": "4-piston calipers",
+   "pattern": "4-piston"
+  },
+  "quantity": {
+   "label": "front and rear, 2 sets",
+   "pattern": "front and rear|2 sets|2 x"
+  },
+  "deadline": {
+   "label": "ready by Thursday",
+   "pattern": "Thursday"
+  },
+  "discount": {
+   "label": "trade discount 10%",
+   "pattern": "discount_pct\": 10|10 ?%"
+  },
+  "obstacle": {
+   "label": "obstacle in the parts report",
+   "pattern": "does not list the|No listed line|could not confirm"
+  }
+ },
+ "needs": {
+  "parts": [
+   "bike",
+   "caliper",
+   "quantity"
+  ],
+  "booking": [
+   "deadline"
+  ],
+  "quote": [
+   "quantity",
+   "discount",
+   "obstacle"
+  ],
+  "customer": [
+   "obstacle"
+  ]
+ }
+}

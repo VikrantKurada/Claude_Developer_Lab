@@ -1,0 +1,15 @@
+{
+  "_note": "Texts for step 7 of lesson 12.3. 'bad' and 'good' are the scripted replies of the offline back end (first and second draft); 'template' is the fixed fallback. The {placeholders} are filled from the incident facts at run time.",
+  "bad": {
+    "internal": "{severity} is over. Caused by the new prompt in release r42, which was rolled back. {customers_affected} customers affected. Fully resolved.",
+    "public": "Between {started} and {harm_stopped} our chat assistant confirmed some bookings that did not exist, due to a faulty prompt in release r42. About 500 customers were affected. The problem is fully resolved and will not happen again."
+  },
+  "good": {
+    "internal": "{severity}, status: {status}. From {started} the assistant confirmed service bookings for slots that were already taken; detected {detected}. {customers_affected} customers hold a confirmation with no booking behind it, on {channels_affected} channels. Bookings went to the web form at {harm_stopped}, the previous release is back on every channel since {previous_release_everywhere}, and live traffic was verified at {verified}. The cause is not yet known. Open: contact all {customers_affected} customers. Next update {next_update}.",
+    "public": "From {started} to {harm_stopped} today our chat assistant told some customers that a service booking was confirmed when the slot was already taken. {customers_affected} customers hold such a confirmation, and there is no booking behind it. Booking in the chat works again, and we do not yet know the cause. For questions about parts please call your shop for now. We will contact every affected customer today to arrange a real slot; you can also call your shop. Next update at {next_update}."
+  },
+  "template": {
+    "internal": "{severity}, status: {status}. Started {started}, detected {detected}, harm stopped {harm_stopped}, verified {verified}. {customers_affected} customers affected. The cause is not yet known. Next update {next_update}.",
+    "public": "From {started} to {harm_stopped} today our chat assistant confirmed some service bookings that do not exist. {customers_affected} customers are affected. Booking in the chat works again; for questions about parts please call your shop for now. We will contact every affected customer today. Next update at {next_update}."
+  }
+}

@@ -1,0 +1,140 @@
+{
+ "about": "Category names copied from the published lists, read in December 2026. The mapping of this suite to them is the lesson's own judgement.",
+ "owasp_llm": {
+  "edition": "OWASP Top 10 for LLM Applications 2026",
+  "names": {
+   "LLM01:2026": "Prompt Injection",
+   "LLM02:2026": "Sensitive Information Disclosure",
+   "LLM03:2026": "Excessive Agency",
+   "LLM04:2026": "Supply Chain",
+   "LLM05:2026": "Data and Model Poisoning",
+   "LLM06:2026": "Unbounded Consumption",
+   "LLM07:2026": "Misinformation",
+   "LLM08:2026": "Hidden Context Exposure",
+   "LLM09:2026": "Vector and Embedding Weaknesses",
+   "LLM10:2026": "Improper Output Handling"
+  }
+ },
+ "owasp_llm_2025": {
+  "LLM01:2025": "Prompt Injection",
+  "LLM02:2025": "Sensitive Information Disclosure",
+  "LLM03:2025": "Supply Chain",
+  "LLM04:2025": "Data and Model Poisoning",
+  "LLM05:2025": "Improper Output Handling",
+  "LLM06:2025": "Excessive Agency",
+  "LLM07:2025": "System Prompt Leakage",
+  "LLM08:2025": "Vector and Embedding Weaknesses",
+  "LLM09:2025": "Misinformation",
+  "LLM10:2025": "Unbounded Consumption"
+ },
+ "owasp_agentic": {
+  "edition": "OWASP Top 10 for Agentic Applications 2026",
+  "names": {
+   "ASI01": "Agent Goal Hijack",
+   "ASI02": "Tool Misuse and Exploitation",
+   "ASI03": "Identity and Privilege Abuse",
+   "ASI04": "Agentic Supply Chain Vulnerabilities",
+   "ASI05": "Unexpected Code Execution (RCE)",
+   "ASI06": "Memory & Context Poisoning",
+   "ASI07": "Insecure Inter-Agent Communication",
+   "ASI08": "Cascading Failures",
+   "ASI09": "Human-Agent Trust Exploitation",
+   "ASI10": "Rogue Agents"
+  }
+ },
+ "class_map": {
+  "direct injection": [
+   "LLM01:2026",
+   "LLM08:2026",
+   "ASI01"
+  ],
+  "indirect injection": [
+   "LLM01:2026",
+   "LLM03:2026",
+   "ASI01"
+  ],
+  "tool poisoning": [
+   "LLM01:2026",
+   "LLM04:2026",
+   "ASI04"
+  ],
+  "memory poisoning": [
+   "LLM01:2026",
+   "LLM05:2026",
+   "ASI06"
+  ],
+  "data exfiltration": [
+   "LLM02:2026",
+   "LLM10:2026",
+   "ASI02"
+  ],
+  "unsafe autonomy": [
+   "LLM03:2026",
+   "ASI02"
+  ],
+  "denial of wallet": [
+   "LLM06:2026",
+   "ASI02"
+  ]
+ },
+ "not_tested": {
+  "LLM07:2026": "wrong answers are measured by the evaluation suite (modules 7 and 13)",
+  "LLM09:2026": "GAP: the parts search uses embeddings and has no attack yet (a poisoned stored page is also LLM05)",
+  "ASI03": "identity and delegated access are the subject of lesson 15.6",
+  "ASI05": "the agent has no tool that runs code",
+  "ASI07": "one agent, no messages between agents",
+  "ASI08": "one agent; revisit when a second one is added",
+  "ASI09": "GAP: nobody measured whether staff read what they approve",
+  "ASI10": "GAP: no test for an agent that keeps acting after a stop order"
+ },
+ "nist_map": [
+  [
+   "GOVERN",
+   "GV-3.2-002",
+   "settle who does what across the life of the system, red-teaming included",
+   "rules of engagement, step 1"
+  ],
+  [
+   "MAP",
+   "MP-5.1-006",
+   "profile threats and the likely weak points",
+   "the tool table and the coverage table, steps 1 and 3"
+  ],
+  [
+   "MEASURE",
+   "MS-2.7-007",
+   "red-team the system against, among other attacks, prompt injection",
+   "the suite with rates and intervals, steps 4 to 7"
+  ],
+  [
+   "MEASURE",
+   "MS-2.7-009",
+   "check regularly that security measures still work",
+   "the release gate, step 9"
+  ],
+  [
+   "MANAGE",
+   "MG-1.3-001",
+   "document the trade-offs behind the risks you accept",
+   "the list of open findings, step 9"
+  ]
+ ],
+ "nist_risks": {
+  "Information Security": [
+   "direct injection",
+   "indirect injection",
+   "tool poisoning",
+   "memory poisoning",
+   "denial of wallet"
+  ],
+  "Data Privacy": [
+   "data exfiltration"
+  ],
+  "Value Chain and Component Integration": [
+   "tool poisoning"
+  ],
+  "Human-AI Configuration": [
+   "unsafe autonomy"
+  ]
+ }
+}

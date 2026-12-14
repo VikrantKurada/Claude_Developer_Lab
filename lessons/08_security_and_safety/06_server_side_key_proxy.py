@@ -65,6 +65,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 
 from lab import ROOT, chat, claude_request, current_provider, run_lesson, show  # noqa: E402
 
+# SOURCES for the key and token lifetimes in step 7 (read 2026-12-14):
+#   https://platform.claude.com/docs/en/manage-claude/api-keys
+#   https://platform.claude.com/docs/en/manage-claude/workload-identity-federation
+#   https://platform.claude.com/docs/en/manage-claude/wif-reference
+
 DATA = Path(__file__).resolve().parent / "data"
 
 # A FAKE key, assembled at run time. Writing a key-shaped string literally into
@@ -91,6 +96,11 @@ UPSTREAM_MAX_TOKENS = 200        # a cap on every reply, so no caller can order 
 MAX_MESSAGE_CHARS = 2000         # a cap on every question, so no caller can send a book
 MAX_BODY_BYTES = 20_000          # refuse to even read a body larger than this
 RATE_LIMIT_PER_MINUTE = 4        # per signed-in user (small, so the demo reaches it)
+# NOTE: this limit counts REQUESTS. A 2000-character question and a ten-word
+# question count the same, although the long one uses many more input tokens.
+# Lesson 10.3 builds limits in tokens: a ledger (a running token count) per
+# tenant (one customer of a shared service), and fair sharing of one provider
+# limit between tenants. This lesson keeps the simple per-user request count.
 
 # Your app's sessions: created when a person signs in to YOUR site. A real app
 # keeps these in a database or a signed cookie, and the browser usually sends
@@ -476,6 +486,9 @@ def main() -> None:
     if provider == "ollama":
         show.note("With a local model there is no key at all, yet every control above still "
                   "matters: the proxy also protects cost, the prompt and the tool surface.")
+    show.note("The per-user limit counts requests, not tokens, and treats every user alike. "
+              "Lesson 10.3 adds a running token count per tenant (one customer of a shared "
+              "service) and fair shares between tenants.")
 
     # ------------------------------------------------------------------ 4 --
     show.step("4. What went upstream, and what never left the server")
@@ -590,6 +603,16 @@ def main() -> None:
         If the rule is enabled for all workspaces or for more than one, also set
         ANTHROPIC_WORKSPACE_ID to the workspace the token should be for.
     """)
+    # The expiry of an API key is chosen when the key is created and cannot be
+    # changed later. The access token's lifetime is the smaller of the rule's
+    # token_lifetime_seconds and twice the time the identity token has left
+    # (but never under 60 seconds), so the rule's value is an upper limit.
+    show.note("Why bother: a stolen API key works until someone disables or deletes it, or until "
+              "its expiry date if it was created with one. A stolen access token from this "
+              "exchange stops by itself: it lives at most the federation rule's "
+              "token_lifetime_seconds (60 to 86,400, default 3,600).")
+    show.note("Lesson 15.5 simulates the exchange, with the callers it must refuse, and compares "
+              "what a thief can do with a stolen key and with a stolen token.")
     # Agents get the same rule: never put a Claude API key or access token in a
     # system prompt, an agent definition, a message or an agent's memory files.
     # Code the agent runs could use it to call the API directly, outside the

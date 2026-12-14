@@ -1,0 +1,103 @@
+{
+ "_about": "The planning sheet of the Spoke & Sprocket software team: one row per route, as the team believed it when each route launched. Token sizes are per request. Made up for lesson 14.1. `prefix` is the counted size of the deployed prompt prefix (system prompt and tools); the other numbers are beliefs that step 3 checks.",
+ "routes": {
+  "desk_triage": {
+   "workspace_id": "wrkspc_example_desk_triage",
+   "model": "claude-haiku-5-5",
+   "cached": false,
+   "ttl": "5m",
+   "turns": 1,
+   "prefix": 0,
+   "fresh": 650,
+   "growth": 0,
+   "output": 15,
+   "hit_rate": 0.0,
+   "person_waiting": true,
+   "what": "labels every incoming desk message (question, booking, complaint, urgent)"
+  },
+  "desk_chat": {
+   "workspace_id": "wrkspc_example_desk_chat",
+   "model": "claude-sonnet-5-5",
+   "cached": true,
+   "ttl": "5m",
+   "turns": 4,
+   "prefix": 6000,
+   "fresh": 300,
+   "growth": 450,
+   "output": 260,
+   "hit_rate": 0.95,
+   "person_waiting": true,
+   "what": "answers customers at the service desk, several turns per conversation"
+  },
+  "booking": {
+   "workspace_id": "wrkspc_example_booking",
+   "model": "claude-sonnet-5-5",
+   "cached": true,
+   "ttl": "5m",
+   "turns": 3,
+   "prefix": 2400,
+   "fresh": 500,
+   "growth": 700,
+   "output": 150,
+   "hit_rate": 0.9,
+   "person_waiting": true,
+   "what": "books a workshop slot through a short tool loop"
+  },
+  "parts_agent": {
+   "workspace_id": "wrkspc_example_parts_agent",
+   "model": "claude-opus-5-5",
+   "cached": true,
+   "ttl": "5m",
+   "turns": 8,
+   "prefix": 9000,
+   "fresh": 400,
+   "growth": 1800,
+   "output": 420,
+   "hit_rate": 0.9,
+   "person_waiting": true,
+   "what": "an agent that searches the parts catalogue and checks fit for a bike"
+  },
+  "invoice_coding": {
+   "workspace_id": "wrkspc_example_invoice_coding",
+   "model": "claude-sonnet-5-5",
+   "cached": true,
+   "ttl": "5m",
+   "turns": 1,
+   "prefix": 3500,
+   "fresh": 2800,
+   "growth": 0,
+   "output": 450,
+   "hit_rate": 0.9,
+   "person_waiting": false,
+   "what": "reads a supplier invoice and assigns account codes for the back office"
+  },
+  "catalogue_refresh": {
+   "workspace_id": "wrkspc_example_catalogue_refresh",
+   "model": "claude-opus-5-5",
+   "cached": false,
+   "ttl": "5m",
+   "turns": 1,
+   "prefix": 0,
+   "fresh": 1500,
+   "growth": 0,
+   "output": 900,
+   "hit_rate": 0.0,
+   "person_waiting": false,
+   "what": "rewrites 8,000 part descriptions every week"
+  },
+  "quote_drafts": {
+   "workspace_id": "wrkspc_example_quote_drafts",
+   "model": "claude-opus-5-5",
+   "cached": true,
+   "ttl": "5m",
+   "turns": 1,
+   "prefix": 30000,
+   "fresh": 500,
+   "growth": 0,
+   "output": 700,
+   "hit_rate": 0.8,
+   "person_waiting": true,
+   "what": "drafts a repair quote from the price book for a mechanic at the bench"
+  }
+ }
+}

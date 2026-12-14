@@ -1,0 +1,465 @@
+{
+ "note": "Made up for this lesson: the tasks, the minutes and the code changes are scripted, not measured.",
+ "hot_file": "CHANGELOG.md",
+ "tasks": [
+  {
+   "id": "T1",
+   "slug": "price-model",
+   "title": "New price model: two labour rates replace the hourly rate",
+   "agent_minutes": 50,
+   "review_minutes": 20,
+   "files": [
+    "shop/rates.py",
+    "shop/booking.py",
+    "shop/invoice.py",
+    "tests/test_rates.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/rates.py",
+     "old": [
+      "HOURLY_RATE = 4800"
+     ],
+     "new": [
+      "RATES = {\"standard\": 4800, \"ebike\": 6000}"
+     ]
+    },
+    {
+     "path": "shop/rates.py",
+     "old": [
+      "def labour(minutes):"
+     ],
+     "new": [
+      "def labour(minutes, kind=\"standard\"):"
+     ]
+    },
+    {
+     "path": "shop/rates.py",
+     "old": [
+      "    return quarters * HOURLY_RATE // 4"
+     ],
+     "new": [
+      "    return quarters * RATES[kind] // 4"
+     ]
+    },
+    {
+     "path": "shop/booking.py",
+     "old": [
+      "def estimate(minutes, weekday):"
+     ],
+     "new": [
+      "def estimate(minutes, weekday, kind=\"standard\"):"
+     ]
+    },
+    {
+     "path": "shop/booking.py",
+     "old": [
+      "    price = rates.labour(minutes)"
+     ],
+     "new": [
+      "    price = rates.labour(minutes, kind)"
+     ]
+    },
+    {
+     "path": "shop/invoice.py",
+     "old": [
+      "def total(parts_pence, minutes):"
+     ],
+     "new": [
+      "def total(parts_pence, minutes, kind=\"standard\"):"
+     ]
+    },
+    {
+     "path": "shop/invoice.py",
+     "old": [
+      "    net = parts_pence + rates.labour(minutes)"
+     ],
+     "new": [
+      "    net = parts_pence + rates.labour(minutes, kind)"
+     ]
+    },
+    {
+     "path": "tests/test_rates.py",
+     "old": [
+      "    assert rates.labour(60) == 4800, rates.labour(60)"
+     ],
+     "new": [
+      "    assert rates.labour(60) == 4800, rates.labour(60)",
+      "",
+      "",
+      "def test_ebike_hour():",
+      "    assert rates.labour(60, \"ebike\") == 6000, rates.labour(60, \"ebike\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "slug": "saturday",
+   "title": "Ten percent surcharge on Saturday bookings",
+   "agent_minutes": 20,
+   "review_minutes": 10,
+   "files": [
+    "shop/booking.py",
+    "tests/test_booking.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/booking.py",
+     "old": [
+      "    return price"
+     ],
+     "new": [
+      "    if weekday == \"sat\":",
+      "        price = price * 110 // 100",
+      "    return price"
+     ]
+    },
+    {
+     "path": "tests/test_booking.py",
+     "old": [
+      "    assert booking.estimate(60, \"tue\") == 4800, booking.estimate(60, \"tue\")"
+     ],
+     "new": [
+      "    assert booking.estimate(60, \"tue\") == 4800, booking.estimate(60, \"tue\")",
+      "",
+      "",
+      "def test_saturday_estimate():",
+      "    assert booking.estimate(60, \"sat\") == 5280, booking.estimate(60, \"sat\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "slug": "vat-rounding",
+   "title": "Round VAT on invoices to the nearest penny",
+   "agent_minutes": 25,
+   "review_minutes": 10,
+   "files": [
+    "shop/invoice.py",
+    "tests/test_invoice.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/invoice.py",
+     "old": [
+      "    vat = net * rates.VAT_PERCENT // 100"
+     ],
+     "new": [
+      "    vat = (net * rates.VAT_PERCENT + 50) // 100"
+     ]
+    },
+    {
+     "path": "tests/test_invoice.py",
+     "old": [
+      "    assert invoice.total(1000, 60) == 6960, invoice.total(1000, 60)"
+     ],
+     "new": [
+      "    assert invoice.total(1000, 60) == 6960, invoice.total(1000, 60)",
+      "",
+      "",
+      "def test_vat_is_rounded():",
+      "    assert invoice.total(3, 0) == 4, invoice.total(3, 0)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "slug": "day-sheet",
+   "title": "Day sheet: a report of the labour income of one day",
+   "agent_minutes": 30,
+   "review_minutes": 12,
+   "files": [
+    "shop/daysheet.py",
+    "tests/test_daysheet.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/daysheet.py",
+     "old": [],
+     "new": [
+      "\"\"\"Day sheet: what the workbench earned today.\"\"\"",
+      "",
+      "from shop import rates",
+      "",
+      "",
+      "def labour_income(job_minutes):",
+      "    \"\"\"Income for a list of jobs, in pence, by the minute.\"\"\"",
+      "    return sum(job_minutes) * rates.HOURLY_RATE // 60"
+     ]
+    },
+    {
+     "path": "tests/test_daysheet.py",
+     "old": [],
+     "new": [
+      "from shop import daysheet",
+      "",
+      "",
+      "def test_income_of_two_jobs():",
+      "    assert daysheet.labour_income([60, 30]) == 7200, daysheet.labour_income([60, 30])"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "slug": "shelf-prices",
+   "title": "Catalogue prices include VAT, as on the shelf",
+   "agent_minutes": 20,
+   "review_minutes": 10,
+   "files": [
+    "shop/catalogue.py",
+    "tests/test_catalogue.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/catalogue.py",
+     "old": [
+      "\"\"\"Parts catalogue: prices and stock.\"\"\""
+     ],
+     "new": [
+      "\"\"\"Parts catalogue: prices and stock.\"\"\"",
+      "",
+      "from shop import rates"
+     ]
+    },
+    {
+     "path": "shop/catalogue.py",
+     "old": [
+      "    \"\"\"Price of one part in pence, VAT excluded.\"\"\"",
+      "    return PARTS[sku][\"pence\"]"
+     ],
+     "new": [
+      "    \"\"\"Price of one part in pence, VAT included.\"\"\"",
+      "    return PARTS[sku][\"pence\"] * (100 + rates.VAT_PERCENT) // 100"
+     ]
+    },
+    {
+     "path": "tests/test_catalogue.py",
+     "old": [
+      "    assert catalogue.price(\"TUBE-28\") == 650, catalogue.price(\"TUBE-28\")"
+     ],
+     "new": [
+      "    assert catalogue.price(\"TUBE-28\") == 780, catalogue.price(\"TUBE-28\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T6",
+   "slug": "low-stock",
+   "title": "List the parts that are low on stock",
+   "agent_minutes": 20,
+   "review_minutes": 8,
+   "files": [
+    "shop/catalogue.py",
+    "tests/test_catalogue.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/catalogue.py",
+     "old": [
+      "    return PARTS[sku][\"in_stock\"]"
+     ],
+     "new": [
+      "    return PARTS[sku][\"in_stock\"]",
+      "",
+      "",
+      "def low_stock(limit=3):",
+      "    \"\"\"Parts with fewer than `limit` on the shelf.\"\"\"",
+      "    return [sku for sku in PARTS if in_stock(sku) < limit]"
+     ]
+    },
+    {
+     "path": "tests/test_catalogue.py",
+     "old": [],
+     "new": [
+      "",
+      "",
+      "def test_low_stock():",
+      "    assert catalogue.low_stock() == [\"PAD-R\"], catalogue.low_stock()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T7",
+   "slug": "reminder-text",
+   "title": "The reminder names the collection day",
+   "agent_minutes": 10,
+   "review_minutes": 4,
+   "files": [
+    "shop/reminders.py",
+    "tests/test_reminders.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/reminders.py",
+     "old": [
+      "def ready(name, bike):"
+     ],
+     "new": [
+      "def ready(name, bike, day=\"today\"):"
+     ]
+    },
+    {
+     "path": "shop/reminders.py",
+     "old": [
+      "    return f\"Hello {name}, your {bike} is ready.\""
+     ],
+     "new": [
+      "    return f\"Hello {name}, your {bike} is ready. You can collect it {day}.\""
+     ]
+    },
+    {
+     "path": "tests/test_reminders.py",
+     "old": [
+      "    assert \"city bike\" in reminders.ready(\"Dana\", \"city bike\")"
+     ],
+     "new": [
+      "    assert \"city bike\" in reminders.ready(\"Dana\", \"city bike\")",
+      "",
+      "",
+      "def test_message_names_the_day():",
+      "    assert \"Friday\" in reminders.ready(\"Dana\", \"city bike\", \"on Friday\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T8",
+   "slug": "parts-quote",
+   "title": "Parts quote: a price with VAT for a list of parts",
+   "agent_minutes": 25,
+   "review_minutes": 12,
+   "files": [
+    "shop/quote.py",
+    "tests/test_quote.py"
+   ],
+   "edits": [
+    {
+     "path": "shop/quote.py",
+     "old": [],
+     "new": [
+      "\"\"\"Quotes for a list of parts.\"\"\"",
+      "",
+      "from shop import catalogue, rates",
+      "",
+      "",
+      "def parts_quote(skus):",
+      "    \"\"\"What the customer pays for these parts, in pence, VAT included.\"\"\"",
+      "    net = sum(catalogue.price(sku) for sku in skus)",
+      "    return net * (100 + rates.VAT_PERCENT) // 100"
+     ]
+    },
+    {
+     "path": "tests/test_quote.py",
+     "old": [],
+     "new": [
+      "from shop import quote",
+      "",
+      "",
+      "def test_quote_for_a_tube_and_pads():",
+      "    assert quote.parts_quote([\"TUBE-28\", \"PAD-R\"]) == 2160, quote.parts_quote([\"TUBE-28\", \"PAD-R\"])"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "T9",
+   "slug": "readme",
+   "title": "README: explain how to run the tools",
+   "agent_minutes": 10,
+   "review_minutes": 3,
+   "files": [
+    "README.md"
+   ],
+   "edits": [
+    {
+     "path": "README.md",
+     "old": [
+      "Booking, invoices, catalogue and reminders."
+     ],
+     "new": [
+      "Booking, invoices, catalogue and reminders.",
+      "",
+      "Run the tests before every push."
+     ]
+    }
+   ]
+  }
+ ],
+ "stray_edit": {
+  "task": "T7",
+  "said": "tidied the estimate while I was in there",
+  "edit": {
+   "path": "shop/booking.py",
+   "old": [
+    "    price = rates.labour(minutes)"
+   ],
+   "new": [
+    "    price = rates.labour(max(minutes, 30))"
+   ]
+  }
+ },
+ "repairs": [
+  {
+   "tasks": [
+    "T1",
+    "T4"
+   ],
+   "edits": [
+    {
+     "path": "shop/daysheet.py",
+     "old": [
+      "    return sum(job_minutes) * rates.HOURLY_RATE // 60"
+     ],
+     "new": [
+      "    return sum(job_minutes) * rates.RATES[\"standard\"] // 60"
+     ]
+    }
+   ]
+  },
+  {
+   "tasks": [
+    "T5",
+    "T8"
+   ],
+   "edits": [
+    {
+     "path": "shop/quote.py",
+     "old": [
+      "from shop import catalogue, rates"
+     ],
+     "new": [
+      "from shop import catalogue"
+     ]
+    },
+    {
+     "path": "shop/quote.py",
+     "old": [
+      "    net = sum(catalogue.price(sku) for sku in skus)",
+      "    return net * (100 + rates.VAT_PERCENT) // 100"
+     ],
+     "new": [
+      "    return sum(catalogue.price(sku) for sku in skus)"
+     ]
+    }
+   ]
+  }
+ ],
+ "team": {
+  "worktree_setup_minutes": 4,
+  "merge_check_minutes": 3,
+  "reread_share": 0.5,
+  "steady": {
+   "agent_minutes": 45,
+   "review_minutes": 12,
+   "returned_share": 0.25,
+   "fix_minutes": 20,
+   "block_hours": 4
+  }
+ }
+}

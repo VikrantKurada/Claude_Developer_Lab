@@ -1,0 +1,59 @@
+{
+  "note": "Six claims from run v2, picked so that every kind of disagreement between the code check, a model judge and a person appears once. The 'scripted' replies are what the offline back end plays back; they were written for this lesson and are not a measurement of any judge model.",
+  "items": [
+    {
+      "case": "q01",
+      "claim": 0,
+      "why": "control: exact quote",
+      "scripted": {
+        "verdict": "supported",
+        "quote": "Frames sold by Spoke & Sprocket carry a 5-year warranty against manufacturing defects."
+      }
+    },
+    {
+      "case": "q09",
+      "claim": 0,
+      "why": "true claim, sloppy quote",
+      "scripted": {
+        "verdict": "supported",
+        "quote": "The workshop is open Tuesday to Saturday from 9:00 to 18:00."
+      }
+    },
+    {
+      "case": "q24",
+      "claim": 0,
+      "why": "real quote, wrong subject",
+      "scripted": {
+        "verdict": "not_supported",
+        "quote": ""
+      }
+    },
+    {
+      "case": "q21",
+      "claim": 0,
+      "why": "quote altered to fit",
+      "scripted": {
+        "verdict": "not_supported",
+        "quote": ""
+      }
+    },
+    {
+      "case": "q02",
+      "claim": 1,
+      "why": "extra detail, no quote",
+      "scripted": {
+        "verdict": "not_supported",
+        "quote": ""
+      }
+    },
+    {
+      "case": "q16",
+      "claim": 1,
+      "why": "two passages merged",
+      "scripted": {
+        "verdict": "supported",
+        "quote": "Tighten the rear axle of the Volta e-bike to 35 Nm. Check them again after the first 100 km."
+      }
+    }
+  ]
+}

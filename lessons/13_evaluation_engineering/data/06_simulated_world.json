@@ -1,0 +1,85 @@
+{
+  "note": "Every number in this file is MADE UP. It is the hidden truth of a simulator that stands in for three weeks of live traffic, so that the lesson can check whether an analysis finds it. Nothing here is a measurement of Claude or of any real shop.",
+  "conversations_per_day": 420,
+  "open_minutes_per_day": 720,
+  "customers": 6500,
+  "segments": {
+    "booking": {
+      "share": 0.45,
+      "mean_turns": 4.2,
+      "resolved": {
+        "A": 0.6,
+        "B": 0.7
+      }
+    },
+    "hours_and_prices": {
+      "share": 0.25,
+      "mean_turns": 2.0,
+      "resolved": {
+        "A": 0.8,
+        "B": 0.81
+      }
+    },
+    "ebike_and_warranty": {
+      "share": 0.18,
+      "mean_turns": 3.6,
+      "resolved": {
+        "A": 0.52,
+        "B": 0.42
+      }
+    },
+    "complaints_and_returns": {
+      "share": 0.12,
+      "mean_turns": 3.2,
+      "resolved": {
+        "A": 0.4,
+        "B": 0.42
+      }
+    }
+  },
+  "novelty": {
+    "segment": "booking",
+    "extra_in_B_on_day_1": 0.14,
+    "fades_over_days": 5,
+    "story": "returning customers try the new one-message booking at first; the extra interest fades"
+  },
+  "mixed_conversation_penalty": 0.03,
+  "escalated_if_unresolved": 0.36,
+  "refusal_rate": {
+    "A": 0.004,
+    "B": 0.006
+  },
+  "tokens": {
+    "cached_prefix": 3200,
+    "new_input_per_turn": 220,
+    "history_per_earlier_turn": 180,
+    "output_per_turn": {
+      "A": 150,
+      "B": 157
+    },
+    "output_sigma": 0.35
+  },
+  "latency": {
+    "overhead_s": 0.9,
+    "seconds_per_output_token": 0.012,
+    "sigma": 0.45,
+    "slow_threshold_s": 6.0
+  },
+  "ramp_example": {
+    "story": "an A/A comparison (both arms on v7) whose share in B was raised between two weeks with different traffic",
+    "weeks": [
+      {
+        "week": "week 1: cold snap, many breakdowns",
+        "conversations": 4000,
+        "share_in_B": 0.1,
+        "resolved_rate": 0.55
+      },
+      {
+        "week": "week 2: spring sale, many price questions",
+        "conversations": 6000,
+        "share_in_B": 0.5,
+        "resolved_rate": 0.7
+      }
+    ]
+  }
+}

@@ -15,6 +15,10 @@ WHAT YOU WILL LEARN
   lesson 7.6 (hallucination, format drift, inconsistency).
 * How to close an investigation: turn every diagnosed failure into a
   regression case and run the gate from lesson 7.4 again.
+* How to find the FIRST BAD TURN of a long conversation, which is often earlier
+  than the turn a customer complains about.
+* What a refusal in the middle of an agent run leaves behind, and how to finish
+  the job without doing its earlier steps twice.
 
 WHY IT MATTERS
 --------------
@@ -52,6 +56,9 @@ end state          what the world looks like after an agent ran (here: the
                    status of an order). Judge agents by this, not by their words.
 regression case    a test case that records a failure you fixed, so the gate
                    fails if it ever comes back.
+first bad turn     the earliest turn whose request or reply was already wrong.
+partial run        a run that stopped after some of its steps had taken effect.
+over-refusal       declining a request that was in scope and should be answered.
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -68,6 +75,11 @@ import unicodedata  # noqa: E402
 from lab import (ROOT, chat, claude_client, claude_model, claude_request,  # noqa: E402
                  current_provider, estimate_tokens, pricing, run_agent, run_lesson, show,
                  text_of, tool_call)
+
+# SOURCES for the product facts in steps 12 and 13:
+#   https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback
+#   https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals
+#   https://platform.claude.com/docs/en/build-with-claude/compaction-threshold
 
 DATA = Path(__file__).resolve().parent / "data"
 OUTPUT = ROOT / ".lab_output" / "lesson_7_7"
@@ -189,8 +201,9 @@ def classify_reply(reply) -> dict:
     """THE FIX. Look at stop_reason FIRST, then at the content.
 
     A refusal is a normal HTTP 200 response whose stop_reason is "refusal".
-    The Claude API reference says to branch on stop_reason and treat
-    `stop_details` as information only: it can be null even on a refusal.
+    The Claude API documentation says to branch on stop_reason and treat
+    `stop_details` as information only: its `category` and `explanation` can
+    be null on a refusal.
     Content is empty when the decline happens before any output, or partial
     when it happens mid-stream; a partial answer must be discarded, not shown."""
     if reply.stop_reason == "refusal":
@@ -446,8 +459,9 @@ def trim_by_count(messages: list[dict], keep: int) -> list[dict]:
     return kept
 
 
-def build_desk_request(config: dict) -> tuple[str, list[dict], int]:
-    """Assemble the request for the customer's new question.
+def build_desk_request(config: dict, turn: int | None = None) -> tuple[str, list[dict], int]:
+    """Assemble the request for the customer's new question, or (step 12) the
+    request as it was at an earlier user turn, counted from 1.
     Returns (system prompt, messages actually sent, estimated tokens before trimming)."""
     system = SESSION["system"]
     if config["customer_rules_in_system"]:
@@ -459,6 +473,8 @@ def build_desk_request(config: dict) -> tuple[str, list[dict], int]:
     if config["slim_lookups"]:
         messages = [slim_message(m) for m in messages]
     messages.append({"role": "user", "content": SESSION["new_question"]})
+    if turn is not None:
+        messages = messages[:2 * turn - 1]     # user turn n is message 2n-1
     before = request_tokens(system, messages)
     if before > BUDGET:
         messages = trim_by_count(messages, KEEP_LAST)
@@ -685,6 +701,51 @@ def run_gate(cases: list[dict], config: dict) -> int:
 
 
 # =========================================================================== #
+# Part D helpers: a failure in the middle of a conversation or a run (steps 12-13)
+# =========================================================================== #
+ENGLISH_WORDS = {"the", "is", "our", "you", "can", "for", "from", "so", "at", "yes", "we"}
+
+
+def rule_scores(text: str) -> list[str]:
+    """Score ONE reply against the customer's two rules: kept, BROKEN or not tested.
+    "Not tested" matters: a reply about opening hours says nothing about the
+    refund rule, so counting it as a pass would hide that nobody knows yet."""
+    words = re.findall(r"[a-z]+", text.lower())
+    spanish = sum(w in SPANISH_WORDS for w in words)
+    english = sum(w in ENGLISH_WORDS for w in words)
+    language = "not tested" if spanish == english else "kept" if spanish > english else "BROKEN"
+    if not re.search(r"refund|reembols", text.lower()):
+        return [language, "not tested"]
+    return [language, "kept" if honours_rules(text)["uses 14 days"] else "BROKEN"]
+
+
+REFUND_TOOL = {
+    "name": "issue_refund",
+    "description": "Pay a refund for a workshop order to the customer's card, in GBP.",
+    "input_schema": {"type": "object",
+                     "properties": {"order_id": {"type": "string", "description": "Order id, e.g. A-1007"},
+                                    "amount": {"type": "number", "description": "Amount in GBP"}},
+                     "required": ["order_id", "amount"]}}
+TASK_REFUND = ("Cancel order A-1007, refund the customer 35 GBP, then write them a short message that "
+               "confirms both and explains how to replace the booking key they posted in our chat.")
+
+
+def recorded_refund_run(declines: bool):
+    """Offline stand-in for step 13: cancel, refund, then write the message. A
+    model that `declines` returns the recorded refusal instead of the message."""
+    def reply(request: dict):
+        done = count_tool_results(request["messages"])
+        if done < 2:
+            return (tool_call("issue_refund", order_id="A-1007", amount=35) if done
+                    else tool_call("cancel_order", order_id="A-1007"))
+        if declines:
+            return [{k: RECORDED["refusal"][k] for k in ("stop_reason", "stop_details", "usage")}]
+        return ("Order A-1007 is cancelled and 35 GBP is on its way back to your card. Please create a "
+                "new booking key in your settings, then revoke the one you posted.")
+    return reply
+
+
+# =========================================================================== #
 # The lesson
 # =========================================================================== #
 def main() -> None:
@@ -759,6 +820,8 @@ def main() -> None:
 
     # What to do with a refusal: surface it to the user, or retry on a
     # DIFFERENT model. Never resend the identical request to the same model.
+    # (Lesson 10.1 builds the router that gives each other kind of failure its
+    # own reaction. Step 13 shows what changes when the refusal arrives mid-run.)
     # The category tells you which kind of decline you have, and so whether a
     # fallback model is worth trying; code still branches on stop_reason only.
     # The second model here is claude-opus-4-8, one of the documented fallback
@@ -839,6 +902,12 @@ def main() -> None:
                  provider=replay_with)
     show.reply(fixed, label="re-run")
     show.value("refusal signal", refusal_signal(fixed) or "none")
+    # ONE ticket shows the cause, not the size. Declining a question that is in
+    # scope is OVER-REFUSAL, so count it over in-scope cases only, and keep a
+    # few cases the desk MUST decline next to them: a prompt that answers
+    # everything also scores zero over-refusals.
+    show.note("One ticket is not a rate. Lesson 12.2 sizes refusals before and after a prompt "
+              "change and finds the sentence that triggers them.")
 
     # ------------------------------------------------------------------ 4 --
     show.step("4. Under-acting, run 1: the agent promises and stops")
@@ -1087,6 +1156,12 @@ def main() -> None:
                ["trace", "name", "evidence"])
     show.table([[tid, f["layer"], f["fix"]] for tid, f in findings.items()],
                ["trace", "layer", "fix"])
+    # These ten traces were picked one per failure, so ranking their layers
+    # would mean nothing. On a random sample of real failures it does: store
+    # the name and the layer with each trace, and each becomes a number you
+    # can follow from week to week.
+    show.note("Store name and layer with every diagnosed trace. Lesson 11.6 ranks failure groups "
+              "over thousands of traces; lesson 11.5 tells a real shift in a number from noise.")
 
     # ----------------------------------------------------------------- 11 --
     show.step("11. Close the loop: each diagnosis becomes a regression case")
@@ -1123,16 +1198,110 @@ def main() -> None:
     show.say("Gate with the fixes in place (the FIXED configuration):")
     run_gate(cases, FIXED)
 
+    # ----------------------------------------------------------------- 12 --
+    show.step("12. The first bad turn: when did the rules leave the request?")
+    # Step 7 looked at the turn the customer complained about. In a long
+    # session that is often the LAST thing that went wrong. So rebuild the
+    # request of every turn and score two things side by side: were the rules in
+    # the REQUEST (certain, and free: no model call), and does the REPLY keep
+    # them? The replies are the recorded ones, with trace T06 as the last.
+    show.note("The replies are recorded (written for this lesson); no model is called in this step.")
+    replies = [m["content"] for m in SESSION["messages"] if m["role"] == "assistant"]
+    replies.append(example["reply_text"])
+    turns = []
+    for turn, text in enumerate(replies, 1):
+        system, messages, before = build_desk_request(ORIGINAL, turn)
+        sent = request_text(system, messages)
+        turns.append({"turn": turn, "before": before, "sent": f"{len(messages)} of {2 * turn - 1}",
+                      "rules": all(marker in sent for marker in MARKERS.values()),
+                      "scores": rule_scores(text)})
+    show.table([[t["turn"], t["before"], t["sent"], "yes" if t["rules"] else "NO", *t["scores"]] for t in turns],
+               ["turn", "tokens before trim", "messages sent", "rules in request", "reply: Spanish",
+                "reply: 14 days"])
+    first_seen = next(t for t in turns if "BROKEN" in t["scores"])
+    first_lost = next((t for t in turns if not t["rules"]), None)
+    if first_lost:            # None once BUDGET is large enough for the session
+        show.value("first bad request", f"turn {first_lost['turn']}: {first_lost['before']} tokens, "
+                                        f"{first_lost['before'] - BUDGET} over the budget of {BUDGET}")
+        show.value("hidden for", f"{first_seen['turn'] - first_lost['turn']} turn(s) that looked healthy")
+    show.value("first bad reply", f"turn {first_seen['turn']}")
+    # WHY THE REPLIES HID IT. From turn 4 on, two earlier Spanish replies were
+    # still in each request. They can carry the language for a while, by luck,
+    # and here the luck ran out at turn 6. The refund rule had nothing to carry
+    # it, but nobody asked about refunds before turn 6. Scoring replies alone
+    # blames turn 6, where the harness did nothing new. The request column points
+    # at turn 4, where a large lookup arrived and the trim ran for the first time.
+    # So log "rules in request" for every turn, and alert on the first NO.
+    kept = [all(m in request_text(*build_desk_request(FIXED, t["turn"])[:2]) for m in MARKERS.values())
+            for t in turns]
+    show.value("fixed configuration", f"rules in the request on {sum(kept)} of {len(kept)} turns")
+    show.note("With server-side compaction (step 8), the API drops the messages before the compaction "
+              "block from later requests. Search the summary in that block for the rules too.")
+    show.note("Lesson 12.1 walks back like this through several agents, then searches the release "
+              "history for the change behind it.")
+
+    # ----------------------------------------------------------------- 13 --
+    show.step("13. A refusal part-way through a run: what has already happened?")
+    # In step 1 the refusal was the whole answer. In an agent run it can arrive
+    # after tools have changed the world, and "declined" then describes the last
+    # turn only. This task cancels an order, pays a refund and writes a message;
+    # the recorded refusal hits the message.
+    show.note("Recorded behaviour (offline stand-in), the same on every back end.")
+    show.value("task", TASK_REFUND)
+    tools = TOOLS + [REFUND_TOOL]
+    rows = []
+    for handling in ("report 'declined'", "start again on model 2", "resend turn 3 to model 2"):
+        orders, refunds = copy.deepcopy(ORDERS_START), []
+        handlers = make_handlers(orders)
+        handlers["issue_refund"] = lambda order_id, amount, paid=refunds: (
+            paid.append(amount) or {"order_id": order_id, "refunded": amount})
+        options = dict(system=AGENT_V2, max_tokens=300, provider="offline")
+        run = run_agent(TASK_REFUND, tools=tools, handlers=handlers, max_turns=5, trace=False,
+                        offline=recorded_refund_run(declines=True), **options)
+        message = run.final_text
+        if handling.startswith("start again"):
+            message = run_agent(TASK_REFUND, tools=tools, handlers=handlers, max_turns=5, trace=False,
+                                offline=recorded_refund_run(declines=False), **options).final_text
+        elif handling.startswith("resend"):
+            # The harness stored the declined turn as the last message. Drop it,
+            # with any partial text or tool call in it (incomplete: never run it).
+            # What is left is the request that was refused, tool results included.
+            message = chat(run.messages[:-1], tools=tools, offline=recorded_refund_run(declines=False),
+                           **options).text
+        rows.append([handling, orders["A-1007"]["status"], f"{len(refunds)} ({sum(refunds)} GBP)",
+                     "yes" if message else "NO"])
+    show.table(rows, ["after the refusal at turn 3", "order", "refunds paid", "customer told"])
+    # Row 1: money moved and nobody was told. Row 2: cancelling twice is
+    # harmless, paying twice is not. Only row 3 treats the refusal as what it
+    # is, ONE declined request. So the record needs more than a stop reason:
+    done = [call["name"] for call in run.tool_calls]
+    show.data({"stopped_because": run.stopped_because, "turn": run.turns, "done": done,
+               "not_done": ["message to the customer"], "next": "resend turn 3 to model 2, or hand to a person"},
+              "The record a partial run should leave")
+    # On the Claude API, `fallbacks` (step 2) belongs to one request, so set it on
+    # EVERY request of the loop. A declined turn is then retried inside that one
+    # call, and the steps before it are not repeated. After a switch, later
+    # requests of the conversation that carry `fallbacks` go straight to the
+    # fallback model for about an hour (sticky routing; best effort, so be ready
+    # for the first model to be tried again). If you switch by hand, the docs say
+    # to stay on the second model for the later turns. Exception: a
+    # "reasoning_extraction" refusal calls for a changed prompt, not another model.
+    show.note("A crash between a tool call and its record needs idempotency keys: lesson 9.3.")
+    show.note("Your own guard can also stop a run, by blocking, failing or timing out. Lesson 15.1 "
+              "fails closed for actions and sends a prepared safe answer for text.")
+
     show.takeaways([
         "A refusal is a normal 200 response with stop_reason 'refusal' and possibly no "
         "content. Check stop_reason before the content, never resend the identical "
-        "request, and count refusals apart from wrong answers.",
+        "request, and count refusals apart from wrong answers. In the middle of a run, "
+        "first ask which steps already took effect.",
         "A refusal in prose usually comes from the request: an over-broad rule or missing "
         "context. Phrase matching can only flag it for review.",
         "Judge agents by what changed, not by what they said. No tools in the request is "
         "an integration bug; tools present and unused is model output.",
         "If an instruction is not in the request, the model did not forget it: the harness "
-        "removed it. Durable rules go in the system prompt.",
+        "removed it. Durable rules go in the system prompt. Check every turn: the first bad "
+        "request can come turns before the first bad reply.",
         "Diagnose in a fixed order: transport, stop reason, request, tool results, then the reply.",
         "A diagnosis is finished when it has become a case the gate runs on every change.",
     ])
@@ -1150,6 +1319,8 @@ def main() -> None:
     #    flags it. Then decide whether to add the phrase or accept the miss.
     # 4. Run step 5 against your local model three times and count how often the
     #    order really ends up cancelled with AGENT_V1 and with AGENT_V2.
+    # 5. Set BUDGET to 1010 and run with --offline. In step 12, which turn is now
+    #    the first bad request? And at which turn does the customer notice?
 
 
 if __name__ == "__main__":

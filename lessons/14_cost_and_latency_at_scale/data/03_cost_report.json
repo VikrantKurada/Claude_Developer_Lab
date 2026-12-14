@@ -1,0 +1,98 @@
+{
+  "_note": "RECORDED EXAMPLE (illustrative, not a measurement). Shaped like a response of GET /v1/organizations/analytics/cost with group_by[]=api_key_id; the `group` object is abbreviated to three of its dimensions. Amounts are decimal strings in cents. Planted drift: the row of apikey_EXAMPLE_tom holds three requests that the gateway never logged.",
+  "data": [
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_kettle",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "3562.227940",
+        "list_amount": "3562.227940",
+        "requests": 587
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_canal",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "2618.104480",
+        "list_amount": "2618.104480",
+        "requests": 768
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_riverbend",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "1551.792360",
+        "list_amount": "1551.792360",
+        "requests": 628
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_hilltop",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "912.669250",
+        "list_amount": "912.669250",
+        "requests": 403
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_team_evals",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "341.820000",
+        "list_amount": "341.820000",
+        "requests": 412
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-07-01T00:00:00Z",
+      "group": {
+        "api_key_id": "apikey_EXAMPLE_tom",
+        "workspace_id": null,
+        "model": null
+      },
+      "cost": {
+        "currency": "USD",
+        "amount": "221.625590",
+        "list_amount": "221.625590",
+        "requests": 189
+      }
+    }
+  ],
+  "has_more": false,
+  "next_page": null,
+  "data_refreshed_at": "2026-07-01T09:14:00Z"
+}

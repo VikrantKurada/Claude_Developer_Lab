@@ -1,0 +1,7 @@
+KESTREL CYCLES SERVICE BULLETIN KB-E3-07 (issued 2026-01-30)
+Models: Kestrel E3 with controller firmware 2.1.0 to 2.1.6.
+Symptom: motor assistance cuts out for 2 to 5 seconds under sustained high load (steep climbs, heavy cargo), then returns. No error code is stored.
+Cause: the current limiter in firmware 2.1.x reads a short voltage sag as a fault and opens the motor relay.
+Not the cause: torque sensor, battery contacts, speed magnet. Replacing these parts does not help.
+Remedy: reflash the controller to firmware 2.3.0 or later with the dealer tool. About 20 minutes at the bench. No parts needed.
+Check first: read the firmware version. A bike already on 2.3.0 or later with this symptom needs a different diagnosis: contact Kestrel support.

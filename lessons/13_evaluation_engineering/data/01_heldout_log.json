@@ -1,0 +1,90 @@
+{
+  "note": "Illustrative data written for lesson 13.1. Every run of the held-out split since it was created, and what happened to the prompt straight after it.",
+  "split_created": "2025-06",
+  "looks": [
+    {
+      "date": "2025-07-02",
+      "prompt": "v5-draft-a",
+      "purpose": "compare drafts",
+      "changed_prompt_after": true,
+      "what_happened_next": "kept draft b, the one with the higher held-out score"
+    },
+    {
+      "date": "2025-07-02",
+      "prompt": "v5-draft-b",
+      "purpose": "compare drafts",
+      "changed_prompt_after": true,
+      "what_happened_next": "kept draft b, the one with the higher held-out score"
+    },
+    {
+      "date": "2025-07-20",
+      "prompt": "v5",
+      "purpose": "release check",
+      "changed_prompt_after": false,
+      "what_happened_next": "shipped v5"
+    },
+    {
+      "date": "2025-11-04",
+      "prompt": "v6-draft",
+      "purpose": "debugging",
+      "changed_prompt_after": true,
+      "what_happened_next": "added a rule for the two warranty tickets that failed"
+    },
+    {
+      "date": "2025-11-12",
+      "prompt": "v6",
+      "purpose": "release check",
+      "changed_prompt_after": false,
+      "what_happened_next": "shipped v6"
+    },
+    {
+      "date": "2026-03-03",
+      "prompt": "v7-draft-a",
+      "purpose": "debugging",
+      "changed_prompt_after": true,
+      "what_happened_next": "added examples ex-3 and ex-4, modelled on two failing safety tickets"
+    },
+    {
+      "date": "2026-03-05",
+      "prompt": "v7-draft-b",
+      "purpose": "compare drafts",
+      "changed_prompt_after": true,
+      "what_happened_next": "kept draft b"
+    },
+    {
+      "date": "2026-03-10",
+      "prompt": "v7",
+      "purpose": "release check",
+      "changed_prompt_after": false,
+      "what_happened_next": "shipped v7"
+    },
+    {
+      "date": "2026-10-20",
+      "prompt": "v8-draft-a",
+      "purpose": "compare drafts",
+      "changed_prompt_after": true,
+      "what_happened_next": "dropped draft a"
+    },
+    {
+      "date": "2026-10-22",
+      "prompt": "v8-draft-b",
+      "purpose": "compare drafts",
+      "changed_prompt_after": true,
+      "what_happened_next": "kept draft b"
+    },
+    {
+      "date": "2026-10-27",
+      "prompt": "v8-draft-c",
+      "purpose": "debugging",
+      "changed_prompt_after": true,
+      "what_happened_next": "reworded the booking rule after reading a failing held-out ticket"
+    },
+    {
+      "date": "2026-11-03",
+      "prompt": "v8",
+      "purpose": "release check",
+      "changed_prompt_after": false,
+      "what_happened_next": "candidate for release"
+    }
+  ]
+}

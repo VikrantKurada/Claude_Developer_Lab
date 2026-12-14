@@ -1,0 +1,60 @@
+{"host": "dev-01", "team": "platform", "os": "mac", "cost_by_day": [11.13, 9.8, 8.78, 8.46, 11.7]}
+{"host": "dev-02", "team": "platform", "os": "mac", "cost_by_day": [5.41, 4.53, 4.15, 6.77, 6.96]}
+{"host": "dev-03", "team": "platform", "os": "mac", "cost_by_day": [6.96, 6.52, 7.1, 4.74, 6.23]}
+{"host": "dev-04", "team": "platform", "os": "mac", "cost_by_day": [11.1, 7.14, 8.31, 10.14, 17.12]}
+{"host": "dev-05", "team": "platform", "os": "mac", "cost_by_day": [31.2, 28.9, 36.4, 33.0, 30.7]}
+{"host": "dev-06", "team": "platform", "os": "mac", "cost_by_day": [15.68, 14.21, 12.93, 12.39, 14.51]}
+{"host": "dev-07", "team": "platform", "os": "mac", "cost_by_day": [7.93, 18.24, 8.01, 7.83, 12.09]}
+{"host": "dev-08", "team": "platform", "os": "mac", "cost_by_day": [7.27, 16.62, 7.81, 11.58, 8.57]}
+{"host": "dev-09", "team": "shop-floor", "os": "windows", "cost_by_day": [6.16, 13.56, 9.84, 13.13, 8.07]}
+{"host": "dev-10", "team": "shop-floor", "os": "windows", "cost_by_day": [7.89, 5.72, 4.68, 10.33, 6.3], "label_printer": true}
+{"host": "dev-11", "team": "shop-floor", "os": "mac", "cost_by_day": [4.84, 6.63, 9.62, 11.34, 5.56]}
+{"host": "dev-12", "team": "shop-floor", "os": "mac", "cost_by_day": [16.37, 17.57, 19.1, 9.92, 8.3]}
+{"host": "dev-13", "team": "shop-floor", "os": "windows", "cost_by_day": [5.0, 7.19, 11.3, 11.54, 9.95]}
+{"host": "dev-14", "team": "shop-floor", "os": "windows", "cost_by_day": [7.3, 5.33, 7.72, 5.43, 8.38], "label_printer": true}
+{"host": "dev-15", "team": "shop-floor", "os": "linux", "cost_by_day": [6.41, 10.83, 9.53, 5.12, 5.36], "old_package": true}
+{"host": "dev-16", "team": "shop-floor", "os": "windows", "cost_by_day": [6.21, 6.57, 5.27, 7.63, 4.91]}
+{"host": "dev-17", "team": "shop-floor", "os": "windows", "cost_by_day": [11.44, 8.39, 5.61, 5.26, 11.68]}
+{"host": "dev-18", "team": "shop-floor", "os": "mac", "cost_by_day": [7.67, 14.09, 14.21, 12.89, 9.09]}
+{"host": "dev-19", "team": "shop-floor", "os": "windows", "cost_by_day": [8.88, 7.19, 15.4, 12.08, 11.92], "label_printer": true}
+{"host": "dev-20", "team": "shop-floor", "os": "linux", "cost_by_day": [8.59, 5.68, 6.25, 9.0, 4.62], "label_printer": true, "old_package": true}
+{"host": "dev-21", "team": "shop-floor", "os": "windows", "cost_by_day": [11.89, 9.19, 12.85, 8.91, 8.99], "label_printer": true}
+{"host": "dev-22", "team": "shop-floor", "os": "windows", "cost_by_day": [9.52, 14.67, 14.09, 8.19, 13.48], "label_printer": true}
+{"host": "dev-23", "team": "shop-floor", "os": "mac", "cost_by_day": [7.84, 10.43, 10.7, 9.92, 7.99]}
+{"host": "dev-24", "team": "shop-floor", "os": "windows", "cost_by_day": [9.01, 13.39, 9.48, 9.24, 8.35]}
+{"host": "dev-25", "team": "shop-floor", "os": "mac", "cost_by_day": [6.16, 9.3, 9.36, 8.11, 5.27], "label_printer": true}
+{"host": "dev-26", "team": "shop-floor", "os": "windows", "cost_by_day": [6.58, 4.02, 3.32, 5.8, 4.21], "label_printer": true}
+{"host": "dev-27", "team": "shop-floor", "os": "windows", "cost_by_day": [8.91, 10.84, 11.67, 7.85, 11.96]}
+{"host": "dev-28", "team": "shop-floor", "os": "windows", "cost_by_day": [10.49, 8.64, 5.54, 7.78, 6.44]}
+{"host": "dev-29", "team": "shop-floor", "os": "linux", "cost_by_day": [5.77, 3.05, 6.3, 5.73, 5.2], "old_package": true}
+{"host": "dev-30", "team": "shop-floor", "os": "mac", "cost_by_day": [6.02, 12.19, 14.38, 8.65, 13.51], "label_printer": true}
+{"host": "dev-31", "team": "booking-parts", "os": "mac", "cost_by_day": [7.59, 5.76, 4.91, 7.3, 4.83]}
+{"host": "dev-32", "team": "booking-parts", "os": "mac", "cost_by_day": [5.85, 3.36, 6.31, 4.65, 5.76]}
+{"host": "dev-33", "team": "booking-parts", "os": "mac", "cost_by_day": [6.54, 6.46, 4.13, 141.6, 5.7]}
+{"host": "dev-34", "team": "booking-parts", "os": "mac", "cost_by_day": [7.62, 6.53, 6.81, 6.83, 5.98]}
+{"host": "dev-35", "team": "booking-parts", "os": "linux", "cost_by_day": [6.21, 8.12, 9.79, 8.02, 9.68], "old_package": true}
+{"host": "dev-36", "team": "booking-parts", "os": "mac", "cost_by_day": [13.38, 13.1, 10.62, 10.78, 8.24]}
+{"host": "dev-37", "team": "booking-parts", "os": "windows", "cost_by_day": [8.93, 7.15, 6.44, 5.14, 7.52]}
+{"host": "dev-38", "team": "booking-parts", "os": "windows", "cost_by_day": [7.86, 3.61, 7.82, 8.04, 7.52]}
+{"host": "dev-39", "team": "booking-parts", "os": "linux", "cost_by_day": [11.03, 7.68, 12.8, 12.4, 11.85], "old_package": true}
+{"host": "dev-40", "team": "booking-parts", "os": "mac", "cost_by_day": [12.69, 9.04, 7.69, 18.02, 15.51]}
+{"host": "dev-41", "team": "booking-parts", "os": "windows", "cost_by_day": [0, 0, 0, 0, 0]}
+{"host": "dev-42", "team": "booking-parts", "os": "linux", "cost_by_day": [7.2, 9.04, 10.67, 9.89, 9.16], "old_package": true}
+{"host": "dev-43", "team": "booking-parts", "os": "mac", "cost_by_day": [5.77, 12.68, 12.48, 6.56, 8.22]}
+{"host": "dev-44", "team": "booking-parts", "os": "linux", "cost_by_day": [5.01, 10.95, 6.83, 10.12, 5.87], "old_package": false}
+{"host": "dev-45", "team": "booking-parts", "os": "mac", "cost_by_day": [7.93, 13.34, 8.42, 13.86, 8.06]}
+{"host": "dev-46", "team": "booking-parts", "os": "mac", "cost_by_day": [6.75, 4.45, 6.72, 8.78, 6.79]}
+{"host": "dev-47", "team": "booking-parts", "os": "windows", "cost_by_day": [4.77, 11.51, 7.38, 10.3, 9.5]}
+{"host": "dev-48", "team": "booking-parts", "os": "linux", "cost_by_day": [15.51, 10.38, 13.4, 10.17, 8.01], "old_package": true}
+{"host": "dev-49", "team": "payments", "os": "mac", "cost_by_day": [8.08, 7.9, 14.65, 7.35, 8.04]}
+{"host": "dev-50", "team": "payments", "os": "mac", "cost_by_day": [3.08, 6.64, 6.15, 4.95, 4.64]}
+{"host": "dev-51", "team": "payments", "os": "windows", "cost_by_day": [12.32, 16.84, 10.65, 15.25, 14.19]}
+{"host": "dev-52", "team": "payments", "os": "windows", "cost_by_day": [12.87, 9.59, 15.2, 14.52, 15.96]}
+{"host": "dev-53", "team": "payments", "os": "mac", "cost_by_day": [9.56, 6.88, 10.42, 6.49, 10.58]}
+{"host": "dev-54", "team": "payments", "os": "mac", "cost_by_day": [9.12, 10.47, 6.24, 9.85, 10.13]}
+{"host": "dev-55", "team": "payments", "os": "linux", "cost_by_day": [6.46, 5.13, 7.4, 9.49, 8.01], "old_package": true}
+{"host": "dev-56", "team": "payments", "os": "mac", "cost_by_day": [12.21, 11.1, 9.32, 10.75, 5.69]}
+{"host": "dev-57", "team": "payments", "os": "mac", "cost_by_day": [7.29, 8.21, 9.68, 4.48, 7.81]}
+{"host": "dev-58", "team": "payments", "os": "linux", "cost_by_day": [9.55, 10.93, 8.19, 7.23, 10.75], "old_package": false}
+{"host": "dev-59", "team": "payments", "os": "mac", "cost_by_day": [18.05, 14.33, 8.55, 16.52, 16.87]}
+{"host": "dev-60", "team": "payments", "os": "mac", "cost_by_day": [4.78, 5.58, 5.72, 4.7, 7.95]}

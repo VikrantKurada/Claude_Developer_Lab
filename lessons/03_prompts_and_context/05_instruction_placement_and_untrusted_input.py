@@ -695,6 +695,23 @@ def main() -> None:
         screen is one more soft layer. It adds a call to every request, it can be
         wrong in both directions, and it does not replace step 4.
     """)
+    # POINTER, NOT A STEP. Screening and sanitising protect the model from the
+    # customer's text. The opposite direction matters too: a real customer
+    # message often carries an email address or a phone number, and whatever is
+    # in the request goes to wherever the model runs. With a hosted model that
+    # is someone else's servers. A common remedy is to swap each such value for
+    # a placeholder (for example <EMAIL_1>) before the request, the screening
+    # request above included, and swap it back in the reply. The table of
+    # placeholders and real values stays in your own code. ORDER: sanitise()
+    # first, placeholders second. The other way round, sanitise() escapes the
+    # brackets of your own placeholder and the swap back no longer finds it.
+    # Lesson 15.1 builds the swap, together with filters on the reply.
+    # Lesson 8.2 goes deeper into untrusted content.
+    show.note("Not covered here: personal data in the input (an email address, a phone "
+              "number) can be swapped for placeholders before the request and swapped back "
+              "in the reply; lesson 15.1 builds that. Do it after sanitising, which would "
+              "escape the brackets of a placeholder like <EMAIL_1>. Lesson 8.2 goes deeper "
+              "into untrusted content.")
 
     # ------------------------------------------------------------------ 6 --
     show.step("6. An operator instruction that arrives mid-session")

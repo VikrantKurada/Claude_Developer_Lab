@@ -89,9 +89,11 @@ SURFACES = [
     {"label": "claude -p --bare: CLAUDE.md", "kind": "claude_code", "bare": True, "rule_in": "claude_md"},
     {"label": "claude -p --bare --append-system-prompt", "kind": "claude_code", "bare": True, "rule_in": "system"},
     # Agent SDK: CLAUDE.md loads when the matching "setting source" is enabled.
-    # Leaving `setting_sources` unset enables the user and project sources; an
-    # empty list loads none. Separately, with `system_prompt` unset the SDK uses
-    # a MINIMAL prompt (tool calling only), not the Claude Code prompt.
+    # Leaving `setting_sources` unset loads all three: user, project and local, so
+    # CLAUDE.local.md and .claude/settings.local.json too (lesson 5.4). One
+    # exception: with the `skills` option set, only user and project load. An empty
+    # list loads none. Separately, with `system_prompt` unset the SDK uses a
+    # MINIMAL prompt (tool calling only), not the Claude Code prompt.
     {"label": "Agent SDK defaults: CLAUDE.md", "kind": "agent_sdk", "setting_sources": None, "rule_in": "claude_md"},
     {"label": "Agent SDK setting_sources=[]: CLAUDE.md", "kind": "agent_sdk", "setting_sources": [], "rule_in": "claude_md"},
     {"label": "Agent SDK preset + append", "kind": "agent_sdk", "setting_sources": None, "rule_in": "system"},
@@ -588,6 +590,15 @@ def main() -> None:
                            "with that customer's questions. Chats are kept in the workshop's own store "
                            "and replayed in full on each request.")
     print_review(revised, rules)
+    # The [platform] rule asks about three features on two platforms. The wider
+    # question is a PARITY CHECK: does the target platform offer everything this
+    # request uses? The "Availability" section of a feature's documentation page
+    # names the platforms. Google Cloud has two offerings with different feature
+    # lists, one managed by Google (the rule's "Vertex AI"; the SDK client is
+    # AnthropicVertex) and one by Anthropic, so look up the one you will use.
+    show.note("The [platform] finding on claims_intake is a small parity check: does the platform offer "
+              "every feature the design uses? Lesson 10.1 runs a wider one before a failover: several request "
+              "shapes against Amazon Bedrock, Google Cloud (Google managed) and Claude Platform on AWS.")
 
     show.takeaways([
         "Ask of every surface: is this text a system instruction, context only, or absent? "

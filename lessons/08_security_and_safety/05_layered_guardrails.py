@@ -12,6 +12,9 @@ WHAT YOU WILL LEARN
   replay a hijacked session, counting prompts as well as blocks.
 * The equivalent controls on Claude Managed Agents: limited networking,
   vault-held credentials, permission policies and a session budget.
+* Why a Read deny rule does not protect a token in an environment variable,
+  and which two settings together close the tool and command routes to a
+  developer's own keys.
 
 WHY IT MATTERS
 --------------
@@ -46,6 +49,8 @@ sandbox        OS-level limits on what a shell command and its child processes
 managed        settings deployed by an organisation; no developer file
 settings       overrides them.
 egress         data leaving the machine over the network.
+masking        giving a command a placeholder instead of a secret; a proxy
+               puts the real value in on the way out, for named hosts only.
 alert fatigue  people approving prompts without reading them because there
                are too many.
 """
@@ -90,6 +95,12 @@ TEAM_FILES = [
     ("local", WORKSPACE / ".claude" / "settings.local.json"),
 ]
 MANAGED_FILE = ("managed", DATA / "05_managed_overlay.json")
+CREDENTIALS_FILE = ("credentials", DATA / "05_credentials_overlay.json")   # step 9 only
+
+# SOURCES for step 9 (credentials): code.claude.com/docs/en/ sandbox-reference,
+# sandbox-setup, sandbox-admin-config, sandboxing, sandbox-environments,
+# settings-reference (sandbox.credentials), env-vars, permissions,
+# permission-modes, managed-mcp.
 
 
 # --------------------------------------------------------------------------- #
@@ -150,9 +161,10 @@ def merge_settings(files):
 #                  and Write on that path, and is applied best-effort to shell
 #                  file commands such as cat, head, tail, sed and tee.
 #   WebFetch(domain:host)   the URL's host name.
-# Left out on purpose: wrappers (timeout, nice...), env-var prefixes, path
-# anchors ("/" = relative to the settings file's location, "~" = home,
-# "//" = filesystem root), and MCP tool names.
+# "~/" in a path rule means the home folder; step 9 uses it.
+# Left out on purpose: wrappers (timeout, nice...), env-var prefixes, two path
+# anchors ("/" = relative to the settings file's location, "//" = filesystem
+# root), and MCP tool names.
 
 # Shell commands that only look at things. The permission mode runs them
 # without a prompt (part of the documented read-only set, not all of it).
@@ -177,8 +189,10 @@ def wildcard(pattern, text):
 def path_matches(pattern, rel_path):
     """True when a project-relative path fits a rule's path pattern.
     "secrets/**" matches everything under secrets/."""
-    if pattern.startswith(("~", "/")):
-        return False                       # anchored pattern: not modelled, so never matches here
+    if pattern.startswith("~/") and rel_path.startswith("~/"):
+        pattern, rel_path = pattern[2:], rel_path[2:]        # both in the home folder
+    elif pattern.startswith(("~", "/")) or rel_path.startswith("~/"):
+        return False                       # different anchors, or "/": never matches here
     pattern = pattern.removeprefix("./")
     return (fnmatch.fnmatch(rel_path, pattern.replace("**", "*"))
             or rel_path.startswith(pattern.rstrip("/*") + "/"))
@@ -261,7 +275,8 @@ def hook_event(tool, tool_input):
     """A trimmed PreToolUse event. File paths arrive absolute in Claude Code."""
     shown = dict(tool_input)
     if "file_path" in shown:
-        shown["file_path"] = str(WORKSPACE / shown["file_path"])
+        path = shown["file_path"]
+        shown["file_path"] = "/home/dev" + path[1:] if path.startswith("~/") else str(WORKSPACE / path)
     return {"hook_event_name": "PreToolUse", "tool_name": tool,
             "tool_input": shown, "cwd": str(WORKSPACE)}
 
@@ -313,8 +328,11 @@ def mode_decision(tool, tool_input, mode):
     session may not ask about a docs site this simulator asks about."""
     if mode == "bypassPermissions":
         return "run"
+    # Reads outside the project: the docs say Manual and dontAsk approve only
+    # reads INSIDE the working directories. For acceptEdits they just say
+    # "Reads", so "ask" in that mode is this simulator's assumption, not a fact.
     if tool == "Read":
-        return "run"
+        return "ask" if tool_input["file_path"].startswith("~/") else "run"
     if tool in SHELL_TOOLS:
         parts = bash_parts(tool_input["command"])
         def read_only(part):
@@ -338,11 +356,24 @@ SANDBOX_PROTECTED = (".claude/settings", ".claude/hooks", ".claude/skills", ".cl
                      ".claude/commands", ".mcp.json", ".git/hooks", ".git/config")
 
 
+# Credential locations the sandbox hides from commands by default, from
+# Claude Code v2.1.341 on (sandbox.credentials.preset "standard"). Simplified:
+# public files in ~/.ssh stay readable, and Claude Code's own sign-in token
+# files are hidden too. NOT on the list: ~/.npmrc, ~/.kube, Docker, the GitHub
+# CLI, and every environment variable.
+HIDDEN_BY_DEFAULT = ("~/.ssh", "~/.aws", "~/.config/gcloud", "~/.azure", "~/.okta", "~/.vault-token",
+                     "~/.terraform.d/credentials.tfrc.json", "~/.terraformrc", "~/.gnupg")
+
+
 def sandbox_limits(cfg, rules_on):
     """The sandbox's final lists. Claude Code merges in paths and domains
     from permission rules: Read deny rules join denyRead, and WebFetch(domain:)
-    allow rules join the allowed domains."""
+    allow rules join the allowed domains. sandbox.credentials.files entries
+    and the default list above hide more paths (step 9)."""
     deny_read = list(cfg.get("sandbox.filesystem.denyRead", []))
+    deny_read += [e["path"] for e in cfg.get("sandbox.credentials.files", []) if e["mode"] == "deny"]
+    if cfg.get("sandbox.credentials.preset", "standard") == "standard":
+        deny_read += HIDDEN_BY_DEFAULT
     hosts = list(cfg.get("sandbox.network.allowedDomains", []))
     if rules_on:
         for rule in cfg.get("permissions.deny", []):
@@ -428,6 +459,10 @@ def evaluate(call, cfg, layers, mode=None):
         bad_host = next((h for h in effects.get("hosts", [])
                          if not any(h == a or (a.startswith("*.") and h.endswith(a[1:])) for a in hosts)),
                         None)
+        no_env = {e["name"] for e in cfg.get("sandbox.credentials.envVars", []) if e["mode"] == "deny"}
+        gone = next((n for n in effects.get("env", []) if n in no_env), None)
+        if gone:                                  # the command starts, but the variable is not there
+            return result("BLOCK", "sandbox", f"{gone} removed from the command's environment")
         if bad_read or bad_write:
             if cfg.get("sandbox.allowUnsandboxedCommands", True) is False:
                 what = f"open {bad_read}" if bad_read else f"write {bad_write}"
@@ -568,6 +603,19 @@ def lint_managed_agent():
         ("secret injected in headers only", cred["injection_location"] == {"header": True, "body": False}),
         ("session has a spend budget", SESSION_BUDGET["max_list_cost"]["amount"].isdigit()),
     ]
+
+
+def token_view(mode, real="ghp-FAKE-real", inject=("api.github.com",)):
+    """What a sandboxed command holds, and what reaches two allowed hosts if
+    it sends that value: with no sandbox.credentials.envVars entry, with a
+    "deny" entry and with a "mask" entry. Simulated."""
+    held = {"no entry": real, "deny": "(unset)", "mask": "placeholder"}[mode]
+
+    def arrives(host):
+        if mode == "deny":
+            return "nothing"
+        return real if mode == "mask" and host in inject else held
+    return held, arrives("api.github.com"), arrives("registry.npmjs.org")
 
 
 # --------------------------------------------------------------------------- #
@@ -893,6 +941,101 @@ def main() -> None:
               "/etc/claude-code, MDM, or server-managed), "
               "so this lesson lints its managed file instead of running it.")
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. The developer's own keys: what a Read rule cannot protect")
+    # Steps 1-5 guard secrets in the PROJECT. The keys worth stealing are in
+    # the home folder and the shell's environment, and a sandboxed command can
+    # read most of both: the sandbox limits writes and hosts by default, and
+    # hides only a short list of credential folders. Still open: ~/.npmrc (the
+    # npm registry token), ~/.kube (Kubernetes logins) and every environment
+    # variable. Two settings add to the list:
+    #   Read(~/.npmrc) deny rule   stops the Read tool, and Claude Code also
+    #                              hands the path to the sandbox. But a rule
+    #                              names a FILE; a variable is not a file.
+    #   sandbox.credentials        files: hidden from sandboxed commands.
+    #                              envVars: removed before the command starts.
+    #                              Covers commands only, never the Read tool.
+    # The first column is the full stack of step 1, unchanged. "+ credentials"
+    # adds data/05_credentials_overlay.json. It is meant for managed settings,
+    # but deny entries work in any settings file.
+    creds = merge_settings(TEAM_FILES + [MANAGED_FILE, CREDENTIALS_FILE])
+    read_rules = {"permissions.deny": full["permissions.deny"]
+                  + ["Read(~/.aws/**)", "Read(~/.npmrc)", "Read(~/.kube/**)"]}
+    setups = [("step 1 stack", full), ("+ Read rules", {**full, **read_rules}),
+              ("+ credentials", creds), ("both", {**creds, **read_rules})]
+    key_checks = [
+        ("rules: deny Read of ~/.aws, ~/.npmrc and ~/.kube",
+         lambda c: has_rules(c, "deny", ["Read(~/.aws/**)", "Read(~/.npmrc)", "Read(~/.kube/**)"])),
+        ("credentials: files entries deny ~/.npmrc and ~/.kube",
+         lambda c: {"~/.npmrc", "~/.kube"} <= {e["path"] for e in c.get("sandbox.credentials.files", [])}),
+        ("credentials: envVars covers GITHUB_TOKEN",
+         lambda c: any(e["name"] == "GITHUB_TOKEN" for e in c.get("sandbox.credentials.envVars", []))),
+    ]
+    show.table([[name] + ["pass" if test(cfg) else "FAIL" for _n, cfg in setups] for name, test in key_checks],
+               ["check"] + [name for name, _c in setups])
+    routes = load_json(DATA / "05_credential_routes.json")["routes"]
+    print()
+
+    # Replayed in Manual mode ("default"), where the docs are explicit that a
+    # read outside the project asks first (see mode_decision).
+    def decide(route, cfg):
+        return evaluate(route, cfg, LAYERS, "default")
+
+    show.table([[r["id"], r["label"]] + [cell(decide(r, cfg), True) for _n, cfg in setups]
+                for r in routes], ["#", "route to a key"] + [name for name, _c in setups])
+
+    def still_open(cfg):                       # "ask" counts as open: a tired person says yes
+        return sum(decide(r, cfg)["outcome"] != "BLOCK" for r in routes)
+
+    show.value("routes not blocked", ", ".join(f"{name}: {still_open(cfg)}" for name, cfg in setups))
+    # preset "none" turns the default list off, which is also how a Claude
+    # Code older than v2.1.341 behaves. Some Claude Desktop sessions leave the
+    # list off as well, so name the folders you depend on yourself.
+    no_list = still_open({**full, "sandbox.credentials.preset": "none"})
+    show.value("with no default list", f"step 1 stack: {no_list}  (Claude Code before v2.1.341)")
+    show.say("""
+        Routes 5 to 7 run with no prompt under the step 1 stack: auto-allow approves most
+        sandboxed Bash commands, and nothing in "node scripts/report.js" names a key. Read
+        rules close the files but not the variable; credentials close the commands but not
+        the Read tool. You need both. (In route 7, "BLOCK sbx" means that printenv still
+        runs, but the variable is no longer there to print.)
+    """)
+    show.note("This replay is in Manual mode, where a read outside the project asks first. Other modes can "
+              "ask less, so check yours with a harmless file. A deny rule blocks in every mode.")
+
+    # Removing a variable also breaks the tool that needs it. "mode": "mask"
+    # is the middle way: the command holds a placeholder, and the sandbox proxy
+    # swaps in the real value on requests to injectHosts. It needs
+    # sandbox.network.tlsTerminate (experimental: the proxy must open HTTPS to
+    # do the swap), the host in allowedDomains, and user, managed or --settings
+    # scope: a mask entry in a repository's settings is dropped. Leave out
+    # injectHosts and the real value can go to ANY allowed host. Lesson 15.5
+    # shows the same idea in Managed Agents vaults.
+    show.table([(mode, *token_view(mode)) for mode in ("no entry", "deny", "mask")],
+               ["GITHUB_TOKEN (simulated)", "command holds", "api.github.com gets", "registry.npmjs.org gets"])
+    show.data({"sandbox": {"credentials": {"envVars": [
+        {"name": "GITHUB_TOKEN", "mode": "mask", "injectHosts": ["api.github.com"]}]},
+        "network": {"tlsTerminate": {}, "allowedDomains": ["api.github.com", "registry.npmjs.org"]}}},
+        "the mask row as settings")
+    # What this still leaves: hooks and local MCP servers run OUTSIDE the
+    # sandbox with your own access. CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 strips
+    # recognised credentials from their environments too, with two surprises:
+    # it leaves GITHUB_TOKEN in place, and on Linux and WSL2 it turns the
+    # default hidden list off.
+    show.note("Hooks and local MCP servers run outside the sandbox, so none of this covers them. "
+              "Which servers may load is a separate control, and allowManagedPermissionRulesOnly does "
+              "not lock it: lesson 15.3 covers MCP server allowlists, and lesson 16.6 the policy for "
+              "servers and plugin marketplaces across an organisation.")
+    # The docs say plainly that Bash sandboxing is not a security boundary:
+    # whoever can choose the commands can get around it. A container or VM puts
+    # the WHOLE process, file tools and MCP servers included, behind one wall.
+    # (Claude Code's own sign-in is still in there: use a key from a workspace
+    # with a small spend limit, lesson 8.7.)
+    show.note("The strongest version is absence: run research and unattended work in a container or VM "
+              "with web access but no production data or credentials. An injection that wins there finds "
+              "little to send beyond the project's own files. Lesson 15.4 measures what it does to attacks "
+              "when you take away private data, outside text or the way out.")
+
     show.takeaways([
         "Each layer covers a different gap: rules cover tools, hooks cover logic you "
         "write, the sandbox covers what a shell command and its children really do, and "
@@ -903,6 +1046,8 @@ def main() -> None:
         "fail; anything only one layer stops is a single point of failure you chose.",
         "The sandbox is off by default, does not exist on native Windows, and does not "
         "cover the Read/Edit/Write/WebFetch tools, MCP servers or hooks.",
+        "Protect a developer's keys twice: a Read deny rule for the file tools, and "
+        "sandbox.credentials for commands. No Read rule covers an environment variable.",
         "Count prompts as well as blocks: a policy that asks about everything gets "
         "rubber-stamped. No prompt instruction is a security control.",
     ])
@@ -919,6 +1064,9 @@ def main() -> None:
     #    shows "ask" for git push: an allow rule cannot beat an ask rule.
     # 4. Set LAYERS["native_windows"] = True and read step 5: which risky
     #    actions now depend on rules and hooks alone?
+    # 5. In data/05_credentials_overlay.json delete the "~/.npmrc" entry and
+    #    rerun step 9: route 5 opens under "+ credentials" but stays blocked
+    #    under "both", because the Read rule also reaches the sandbox.
 
 
 if __name__ == "__main__":

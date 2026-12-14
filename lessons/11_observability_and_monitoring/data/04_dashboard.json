@@ -1,0 +1,45 @@
+{
+  "_note": "Written for lesson 11.4. One dashboard for one feature. Each row answers one question, in the order an on-call person asks them. Panel names and sources are illustrative.",
+  "rows": [
+    {
+      "question": "Are customers affected, and how fast?",
+      "panels": [
+        {"title": "Burn rate per SLO, 1 h and 6 h", "aggregation": "bad share / (1 - target)", "source": "outcome class of each request"},
+        {"title": "Error budget left in the 30-day window", "aggregation": "1 - bad events / bad allowed", "source": "outcome class of each request"}
+      ]
+    },
+    {
+      "question": "Is it the traffic?",
+      "panels": [
+        {"title": "Requests per minute vs the same hour last week", "aggregation": "count and ratio", "source": "request log"},
+        {"title": "429 share of attempts", "aggregation": "ratio per 5 minutes", "source": "HTTP status of every attempt, retries included"},
+        {"title": "Rate-limit headroom", "aggregation": "lowest remaining / limit", "source": "anthropic-ratelimit-*-remaining and -limit response headers"}
+      ]
+    },
+    {
+      "question": "Is it the model or the API?",
+      "panels": [
+        {"title": "5xx, 529 and timeout share of attempts", "aggregation": "ratio per 5 minutes", "source": "HTTP status and error type of every attempt"},
+        {"title": "Model time to first token", "aggregation": "p50 and p95, never the mean", "source": "stream timing of the final attempt"},
+        {"title": "stop_reason mix", "aggregation": "share per value, stacked", "source": "stop_reason of each reply"},
+        {"title": "Model id that answered", "aggregation": "count per value", "source": "model field of each reply"}
+      ]
+    },
+    {
+      "question": "Is it a tool?",
+      "panels": [
+        {"title": "Tool error share, per tool", "aggregation": "ratio per 5 minutes", "source": "tool call results"},
+        {"title": "Tool time, per tool", "aggregation": "p50 and p95", "source": "tool call spans"}
+      ]
+    },
+    {
+      "question": "Is it us?",
+      "panels": [
+        {"title": "Deploy markers", "aggregation": "one line per change", "source": "prompt version and config hash on each request"},
+        {"title": "max_tokens share by prompt version", "aggregation": "ratio per hour", "source": "stop_reason and prompt version"},
+        {"title": "Format-valid share", "aggregation": "ratio per hour", "source": "our own validator"},
+        {"title": "Cost per completed task", "aggregation": "all cost / usable replies, per day", "source": "usage block and outcome class"}
+      ]
+    }
+  ]
+}

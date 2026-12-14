@@ -1,0 +1,52 @@
+{
+ "note": "Made up for the lesson.",
+ "week_before": {
+  "conversations": 17,
+  "active_hours": 5.6,
+  "cost_usd": 58.1,
+  "lines_changed": 3910,
+  "commits": 17,
+  "pull_requests_created": 15
+ },
+ "keep_asking_before": [
+  "npm run deploy",
+  "python scripts/",
+  "git push"
+ ],
+ "loop_causes_by_a_person": {
+  "s-14": "missing_local_file",
+  "s-22": "missing_local_file",
+  "s-39": "missing_local_file",
+  "s-19": "missing_build_step",
+  "s-29": "conflicting_requirement"
+ },
+ "recorded_loop_reply": {
+  "causes": [
+   {
+    "session": "s-14",
+    "cause": "missing_local_file",
+    "evidence": ".env not found in"
+   },
+   {
+    "session": "s-19",
+    "cause": "missing_build_step",
+    "evidence": "Run 'npm run codegen' first."
+   },
+   {
+    "session": "s-22",
+    "cause": "missing_local_file",
+    "evidence": "KeyError: 'BOOKING_DB_URL'"
+   },
+   {
+    "session": "s-29",
+    "cause": "code_defect",
+    "evidence": "the price component adds tax twice"
+   },
+   {
+    "session": "s-39",
+    "cause": "missing_local_file",
+    "evidence": ".env not found in"
+   }
+  ]
+ }
+}

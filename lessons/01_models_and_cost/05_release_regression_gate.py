@@ -14,6 +14,8 @@ WHAT YOU WILL LEARN
 * How to read a gate: pass count, hard cases, stop reasons, reply time and cost
   per completed task, all together.
 * How to switch in stages and keep a tested way back.
+* How to check that a rollback really happened (from the replies, not the
+  config file) and what a rollback cannot undo.
 
 WHY IT MATTERS
 --------------
@@ -49,11 +51,13 @@ gate         the check that compares a run with the bar and says PASS or FAIL
 stop_reason  the field of a reply that says why the model stopped writing
 effort       a Claude setting for how much work goes into a reply (low ... max)
 prefill      a last "assistant" message that the reply continues; it fixes how the reply starts
+rollback     putting the whole previous setup back after a stage goes wrong
 """
 
 import hashlib
 import json
 import math
+import random
 import re
 import sys
 from collections import Counter
@@ -63,6 +67,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import LabError, chat, claude_request, current_provider, run_lesson, show  # noqa: E402
+
+# SOURCES (product facts; the facts file names its own pages as well)
+#   https://platform.claude.com/docs/en/about-claude/model-deprecations
+#   https://platform.claude.com/docs/en/about-claude/models/migration-guide
+#   https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback
+#   https://platform.claude.com/docs/en/build-with-claude/preserved-thinking   (step 9)
+#   https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks   (step 9)
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-caching   (step 9)
+#   https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics   (the cache is per model: steps 8 and 9)
 
 DATA = Path(__file__).resolve().parent / "data"
 GOLDEN_FILE = DATA / "05_golden_set.jsonl"
@@ -80,6 +93,8 @@ FIXES = ["read_by_type", "raise_max_tokens", "check_stop_reason"]
 RAISED_MAX_TOKENS = 1024           # the candidate's max_tokens once "raise_max_tokens" is on
 SWEEP = ["low", "medium", "high"]  # the effort levels step 6 tries
 RUNS = 3                           # how many times each setup answers the whole golden set
+ROLLBACK_MINUTE = 90               # step 9: the simulated minute at which the rollback is ordered
+LATE_SERVER_MINUTES = 6            # step 9: one of four servers reloads its config this late (try 0)
 
 
 # --- Model IDs ---------------------------------------------------------------
@@ -676,6 +691,90 @@ def main() -> None:
     # That is how this release makes the next one safer. Move the test scripts
     # and the evaluation to the new setup as well: a test that still calls the
     # old model no longer tests what production runs.
+    # NEIGHBOURS. This step shows the ladder for one model change. Lesson 10.5
+    # drives a ladder of stages from live health numbers, with a rollback that
+    # fires on its own, and pins tool versions in the same release bundle; lesson
+    # 11.5 compares old and new in the first hour and the first day on a model;
+    # lesson 16.3 climbs the same shadow-first ladder for an AI code reviewer.
+
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. Rehearse the way back: prove the rollback, list what it cannot undo")
+    # Ordering a rollback quickly is right. Believing that it worked, without a
+    # check, is not. Here is a log of two simulated hours of traffic: the 5%
+    # stage is on from minute 0, something goes wrong, and the service desk lead
+    # orders the rollback at ROLLBACK_MINUTE. The log is simulated (fixed seed),
+    # not a measurement. Two questions follow.
+    # QUESTION 1: did the rollback happen? The config file says so the moment it
+    # is saved. The replies say so only when every server has reloaded it. So
+    # the check reads the `model` field of every reply after the rollback
+    # (same_model() from step 7), server by server. Here one server of four
+    # reloads LATE_SERVER_MINUTES late and keeps calling the candidate.
+    # Count the right replies: 95% of the conversations were on the old model
+    # all along, so their replies prove nothing. Only the conversations of the 5%
+    # share can show whether a server has changed back.
+    rng = random.Random(15)
+    log = []                                            # one row per reply
+    for conv in conversations:
+        start, messages, server = rng.randrange(120), rng.randint(1, 4), rng.randrange(1, 5)
+        for turn in range(messages):
+            minute = start + 4 * turn                   # a follow-up every four minutes
+            switched_off = minute >= ROLLBACK_MINUTE + (LATE_SERVER_MINUTES if server == 4 else 0)
+            in_share = uses_candidate(conv, 5)
+            on_candidate = in_share and not switched_off
+            log.append({"conv": conv, "minute": minute, "server": server, "in_share": in_share,
+                        "model": CANDIDATE["model"] if on_candidate else CURRENT["model"]})
+    after = [row for row in log if row["minute"] >= ROLLBACK_MINUTE]
+    stray = [row for row in after if same_model(row["model"], CANDIDATE["model"])]
+    show.table([[f"server {server}"] + [len([row for row in rows if row["server"] == server])
+                                        for rows in (after, [row for row in after if row["in_share"]], stray)]
+                for server in range(1, 5)],
+               ["after the rollback", "replies", "of these, in the 5% share", "still from the candidate"])
+    clean_from = ROLLBACK_MINUTE
+    if stray:
+        clean_from = max(row["minute"] for row in stray) + 1
+        show.note(f"Not rolled back at minute {ROLLBACK_MINUTE}, whatever the config file said: {len(stray)} later "
+                  f"replies came from the candidate, the last at minute {clean_from - 1}.")
+    # So count again from the minute after the last stray reply. The rollback is
+    # proven when EVERY server has answered conversations of the 5% share since
+    # then, all from the old model. "0 from the candidate" out of 0 is no proof.
+    proof = [row for row in after if row["in_share"] and row["minute"] >= clean_from]
+    servers_seen = len({row["server"] for row in proof})
+    show.note(f"From minute {clean_from} on: {len(proof)} replies in the 5% share, from {servers_seen} of 4 servers, "
+              f"none from the candidate. Rollback {'proven' if servers_seen == 4 else 'NOT proven yet'}.")
+    # QUESTION 2: what does the rollback NOT undo? It changes what happens
+    # NEXT. Everything the candidate already did stays done:
+    #   * replies already sent. Here each one routed a message to a queue, so a
+    #     person re-checks those messages (a router that called tools would also
+    #     have refunds issued or bookings moved that stay done);
+    #   * conversations that started on the candidate and go on after the
+    #     rollback now change model half-way. Keep sending their WHOLE history.
+    #     The documentation says a thinking block the new model cannot use is
+    #     dropped by the API for that request, with no error and no charge. The
+    #     same page lists Claude Haiku 4.5 among the earlier models that read
+    #     only each other's blocks, so it does not read Claude Haiku 5.5's: the
+    #     old model answers without that reasoning. Do not strip the blocks
+    #     yourself. The candidate can read them again if the conversation returns
+    #     to it with the same system prompt and the same earlier messages;
+    #   * a candidate that comes back with a CORRECTED prompt is another matter.
+    #     Claude Haiku 5.5 checks that nothing before a thinking block changed,
+    #     the system prompt included, and a request that fails this check can get
+    #     a 400 error. So give a corrected candidate new conversations only;
+    #   * where prompt caching is on, those conversations start the cache again,
+    #     because it is kept per model (step 8). This router has no cache to
+    #     lose: its requests set no cache_control, and on the Claude API
+    #     Claude Haiku 4.5 caches no prompt shorter than 4,096 tokens.
+    sent = [row for row in log if same_model(row["model"], CANDIDATE["model"])]
+    candidate_convs = {row["conv"] for row in sent}
+    moved = {row["conv"] for row in after if row["conv"] in candidate_convs
+             and same_model(row["model"], CURRENT["model"])}
+    print()
+    show.table([["replies sent by the candidate", len(sent), "a person re-checks where each message was routed"],
+                ["conversations that change model half-way", len(moved),
+                 "send the whole history; expect answers without the earlier reasoning"]],
+               ["what the rollback cannot undo", "count", "what to do instead"])
+    show.note("Simulated log: the counts show the method, not a real incident. Lesson 12.3 plays a "
+              "whole incident, with a rollback as one of the remedies; lesson 9.4 replays stored "
+              "session starts through a check before a model change.")
 
     show.takeaways([
         "A model change is a release: pin the whole setup, test it, stage it, and keep the way back.",
@@ -686,6 +785,8 @@ def main() -> None:
         "Read the gate as a whole: pass count, hard cases, stop reasons, reply time and cost per "
         "completed task. Set effort and max_tokens for the new model by measurement.",
         "Every failure found on the way becomes a permanent case.",
+        "A rollback is done when the replies say so, not the config file, and it cannot recall what "
+        "the candidate already sent.",
     ])
 
     # TRY THIS

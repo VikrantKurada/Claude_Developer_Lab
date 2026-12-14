@@ -1,0 +1,165 @@
+{
+  "note": "Made-up parameters for the simulator of lesson 9.5. Nothing here is a measurement of Claude or of a real business. The lesson turns these numbers into a task log and then analyses the LOG, not this file.",
+  "seed": 95,
+  "model": "claude-sonnet-5-5",
+
+  "human_cost_usd": {
+    "note": "What one failed task costs the workshop in staff time or money. An honest hand-over is cheap; a wrong answer that reached the customer costs rework; a refund or booking outside policy costs the most.",
+    "escalated": 3.0,
+    "max_turns": 3.0,
+    "wrong_answer": 7.5,
+    "policy_breach": 40.0
+  },
+
+  "routes": {
+    "returns": {
+      "what": "the returns desk: may this item go back, and what does the customer get",
+      "design_today": "workflow",
+      "tasks_in_log": 2400,
+      "tasks_per_month": 9000,
+      "fixed_path": ["lookup_order", "lookup_policy"],
+      "cohorts": {"standard": 0.62, "multi_item": 0.23, "custom_build": 0.06, "warranty_overlap": 0.05, "no_receipt": 0.04}
+    },
+    "booking": {
+      "what": "the booking desk: book, move or ask about a service slot",
+      "design_today": "agent",
+      "tasks_in_log": 2400,
+      "tasks_per_month": 14000,
+      "fixed_path": ["check_calendar", "hold_slot", "confirm_booking"],
+      "cohorts": {"standard_service": 0.55, "status_question": 0.15, "reschedule": 0.20, "parts_dependent": 0.10}
+    }
+  },
+
+  "designs": {
+    "note": "The token and time shape of one task on each design. Simulated.",
+    "single_call": {"calls": 1, "input_per_call": 2000, "output_per_call": 180},
+    "workflow":    {"calls": 4, "input_per_call": 1700, "output_per_call": 210},
+    "agent":       {"prefix_tokens": 6000, "user_tokens": 300, "history_growth": 700, "output_per_turn": 230, "max_turns": 16},
+    "seconds":     {"per_call": 0.9, "output_tokens_per_second": 150, "per_tool_call": 0.45, "slow_task_share": 0.04, "slow_task_factor": 2.2}
+  },
+
+  "agent_tools": {
+    "returns": ["lookup_order", "lookup_policy", "lookup_warranty", "ask_customer", "issue_refund", "open_exchange"],
+    "booking": ["check_calendar", "hold_slot", "confirm_booking", "find_booking", "move_booking", "lookup_job", "lookup_parts", "ask_customer"]
+  },
+
+  "behaviour": {
+    "note": "Per route, per TRUE cohort, per design: chance the task is resolved, the share of failures that are wrong answers (the rest are clean hand-overs), and the chance of an action outside policy. For the agent also the usual tool path, how often it is followed, and how the turns run on when it is not.",
+    "returns": {
+      "standard":         {"router_ok": 0.98, "router_else": "custom_build",
+                           "workflow": {"p_ok": 0.972, "wrong": 0.25, "breach": 0.0},
+                           "agent":    {"p_ok": 0.962, "wrong": 0.50, "breach": 0.002, "main_path": ["lookup_order", "lookup_policy", "issue_refund"], "main_share": 0.88, "base_turns": 5, "more": 0.40}},
+      "multi_item":       {"router_ok": 0.94, "router_else": "custom_build",
+                           "workflow": {"p_ok": 0.900, "wrong": 0.30, "breach": 0.0},
+                           "agent":    {"p_ok": 0.915, "wrong": 0.50, "breach": 0.004, "main_path": ["lookup_order", "lookup_policy", "issue_refund"], "main_share": 0.50, "base_turns": 6, "more": 0.50}},
+      "custom_build":     {"router_ok": 0.92, "router_else": "multi_item",
+                           "workflow": {"p_ok": 0.380, "wrong": 0.12, "breach": 0.0},
+                           "agent":    {"p_ok": 0.860, "wrong": 0.35, "breach": 0.0, "main_path": ["lookup_order", "lookup_policy", "open_exchange"], "main_share": 0.10, "base_turns": 7, "more": 0.60}},
+      "warranty_overlap": {"router_ok": 0.92, "router_else": "multi_item",
+                           "workflow": {"p_ok": 0.450, "wrong": 0.30, "breach": 0.0},
+                           "agent":    {"p_ok": 0.840, "wrong": 0.35, "breach": 0.0, "main_path": ["lookup_order", "lookup_warranty", "open_exchange"], "main_share": 0.10, "base_turns": 7, "more": 0.62}},
+      "no_receipt":       {"router_ok": 0.92, "router_else": "standard",
+                           "workflow": {"p_ok": 0.300, "wrong": 0.10, "breach": 0.0},
+                           "agent":    {"p_ok": 0.800, "wrong": 0.30, "breach": 0.07, "main_path": ["lookup_order", "ask_customer", "issue_refund"], "main_share": 0.10, "base_turns": 6, "more": 0.55}}
+    },
+    "booking": {
+      "standard_service": {"router_ok": 0.97, "router_else": "reschedule",
+                           "agent":       {"p_ok": 0.968, "wrong": 0.40, "breach": 0.001, "main_path": ["check_calendar", "hold_slot", "confirm_booking"], "main_share": 0.93, "base_turns": 5, "more": 0.50},
+                           "workflow":    {"p_ok": 0.962, "wrong": 0.30, "breach": 0.0, "calls": 2, "path": ["check_calendar", "hold_slot", "confirm_booking"]},
+                           "single_call": {"p_ok": 0.550, "wrong": 0.30, "breach": 0.0, "path": ["check_calendar"]}},
+      "status_question":  {"router_ok": 0.98, "router_else": "reschedule",
+                           "agent":       {"p_ok": 0.985, "wrong": 0.60, "breach": 0.0, "main_path": ["lookup_job"], "main_share": 0.97, "base_turns": 3, "more": 0.30},
+                           "workflow":    {"p_ok": 0.983, "wrong": 0.60, "breach": 0.0, "calls": 2, "path": ["lookup_job"]},
+                           "single_call": {"p_ok": 0.982, "wrong": 0.60, "breach": 0.0, "path": ["lookup_job"]}},
+      "reschedule":       {"router_ok": 0.95, "router_else": "standard_service",
+                           "agent":       {"p_ok": 0.940, "wrong": 0.40, "breach": 0.002, "main_path": ["find_booking", "check_calendar", "move_booking"], "main_share": 0.62, "base_turns": 5, "more": 0.50},
+                           "workflow":    {"p_ok": 0.850, "wrong": 0.30, "breach": 0.0, "calls": 2, "path": ["find_booking", "check_calendar", "move_booking"]},
+                           "single_call": {"p_ok": 0.300, "wrong": 0.30, "breach": 0.0, "path": ["find_booking"]}},
+      "parts_dependent":  {"router_ok": 0.93, "router_else": "standard_service",
+                           "agent":       {"p_ok": 0.830, "wrong": 0.35, "breach": 0.003, "main_path": ["lookup_job", "lookup_parts", "check_calendar", "hold_slot", "confirm_booking"], "main_share": 0.12, "base_turns": 7, "more": 0.68},
+                           "workflow":    {"p_ok": 0.400, "wrong": 0.25, "breach": 0.0, "calls": 2, "path": ["lookup_job", "lookup_parts", "check_calendar"]},
+                           "single_call": {"p_ok": 0.100, "wrong": 0.30, "breach": 0.0, "path": ["lookup_job"]}}
+    }
+  },
+
+  "decision": {
+    "note": "Thresholds the team wrote down BEFORE looking at any candidate.",
+    "max_share_of_failure_cost_to_remove": 0.25,
+    "path_share_for_fixed_steps": 0.90,
+    "breach_rate_ceiling": 0.01,
+    "p95_seconds_ceiling": {"returns": 75, "booking": 60}
+  },
+
+  "canary": {
+    "note": "The rollout plan for the returns hybrid. Written before the first customer is exposed.",
+    "stages": [{"share": 5, "days": 7}, {"share": 25, "days": 21}, {"share": 50, "days": 14}],
+    "then": "100% of the hard labels on the agent. The workflow path stays deployable and the per-cohort dashboard stays on for 30 days.",
+    "min_n_per_cohort": 30,
+    "rollback_if": {"any_policy_breach": true, "success_points_below_control": 0, "success_points_below_shadow": 20, "p95_seconds_over": 75},
+    "hold_if": {"loaded_cost_above_control": true},
+    "live_effects": [
+      {"from_share": 25, "cohort": "warranty_overlap", "p_ok": 0.62, "more": 0.80,
+       "why": "under live load the warranty register answers slowly and partially; the agent keeps asking it again. The shadow run used last month's cached register."}
+    ]
+  },
+
+  "router_check": {
+    "note": "Eight tickets for the live router check in step 6. The true cohort was set by a person.",
+    "tickets": [
+      {"id": "R-1", "cohort": "standard",         "text": "Bought a helmet 9 days ago, unopened, order 55120. Can I send it back?"},
+      {"id": "R-2", "cohort": "multi_item",       "text": "Order 55388 had gloves, a pump and two tubes. I only want to return the pump."},
+      {"id": "R-3", "cohort": "custom_build",     "text": "You built me a 29er wheelset to my spec last month. The rear rim is the wrong width. What now?"},
+      {"id": "R-4", "cohort": "warranty_overlap", "text": "My e-bike display died after 5 weeks. Is that a return or a warranty repair? I would rather have my money back."},
+      {"id": "R-5", "cohort": "no_receipt",       "text": "Got this saddle as a gift, no receipt and no order number. It does not fit. Can I return it?"},
+      {"id": "R-6", "cohort": "standard",         "text": "Order 55790, jersey is too small, tags still on. Refund please."},
+      {"id": "R-7", "cohort": "multi_item",       "text": "From order 55801 I want to keep the lights and send back the lock and the bell."},
+      {"id": "R-8", "cohort": "warranty_overlap", "text": "The fork you fitted in March started leaking. I am inside the 30 days for the service but the fork itself is older."}
+    ],
+    "offline_labels": {"R-1": "standard", "R-2": "custom_build", "R-3": "custom_build", "R-4": "warranty_overlap",
+                       "R-5": "no_receipt", "R-6": "standard", "R-7": "multi_item"}
+  },
+
+  "harness": {
+    "note": "The team's own 1-to-5 scores (5 = best for this team). They are opinions written for this lesson, not product facts. The two 'ruled_out_when' lines are this team's reading of the documentation: the tool runner page recommends the manual loop when you need human-in-the-loop approval (a recommendation, which the team treats as a hard rule), and Managed Agents is listed as not eligible for Zero Data Retention, except self-hosted Managed Agents under Legacy ZDR.",
+    "needs": {"a_person_approves_some_tool_calls": true, "zero_data_retention_required": false},
+    "criteria": [
+      {"key": "little_to_run",   "weight": 3, "text": "little for three engineers to run"},
+      {"key": "run_record",      "weight": 3, "text": "a record per run without extra code"},
+      {"key": "runtime_limits",  "weight": 2, "text": "limits enforced by the runtime"},
+      {"key": "fits_both",       "weight": 3, "text": "fits fixed steps and an open loop"},
+      {"key": "loop_control",    "weight": 2, "text": "control over each step and gate"},
+      {"key": "offline_tests",   "weight": 2, "text": "tests with scripted replies"}
+    ],
+    "options": {
+      "own loop (Messages API)": {"ruled_out_when": null,
+        "scores": {"little_to_run": 2, "run_record": 2, "runtime_limits": 2, "fits_both": 5, "loop_control": 5, "offline_tests": 5}},
+      "SDK tool runner":              {"ruled_out_when": "a_person_approves_some_tool_calls",
+        "scores": {"little_to_run": 3, "run_record": 2, "runtime_limits": 3, "fits_both": 4, "loop_control": 3, "offline_tests": 4}},
+      "Agent SDK":                    {"ruled_out_when": null,
+        "scores": {"little_to_run": 3, "run_record": 5, "runtime_limits": 5, "fits_both": 3, "loop_control": 4, "offline_tests": 2}},
+      "Managed Agents":               {"ruled_out_when": "zero_data_retention_required",
+        "scores": {"little_to_run": 5, "run_record": 5, "runtime_limits": 4, "fits_both": 2, "loop_control": 2, "offline_tests": 1}}
+    },
+    "ops_surface_today": {
+      "returns (hand-written workflow)": ["step log in a database table", "retry wrapper", "per-step timeout", "prompt files in the repo", "cost from a nightly script"],
+      "booking (hand-written agent loop)": ["transcript files", "its own retry wrapper", "turn cap in the loop", "prompt in a Python string", "cost from a dashboard export"]
+    },
+    "shared_patterns": ["router in front of two designs", "gate in code before an irreversible tool", "shadow replay from the task log", "one result record per task", "canary by sticky bucket"]
+  },
+
+  "patterns": {
+    "note": "Step 11: patterns around the workflow's decision call. Made-up parameters. 'repeats' is the share of wrong decisions that come back the same on every new sample (a misreading); the rest are slips. 'repairs' is the chance that one revision repairs a wrong decision of that kind. 'spoils' is the chance that a revision breaks a decision that was right.",
+    "max_revisions": 2,
+    "spoils": 0.1,
+    "repeats_line": 0.5,
+    "input_tokens": 1700, "draft_output_tokens": 210, "grade_output_tokens": 80,
+    "cohorts": {
+      "standard":         {"repeats": 0.40, "grader": "code",  "checks": "the refund equals the order line and the date is inside the window",
+                           "catches": 0.85, "false_alarm": 0.00, "repairs": {"slip": 0.85, "misread": 0.50}},
+      "multi_item":       {"repeats": 0.12, "grader": "model", "checks": "every item the customer names has its own decision",
+                           "catches": 0.60, "false_alarm": 0.08, "repairs": {"slip": 0.80, "misread": 0.30}},
+      "warranty_overlap": {"repeats": 0.85, "grader": "model", "checks": "a rubric with the maker's warranty terms, which the draft keeps reading past",
+                           "catches": 0.80, "false_alarm": 0.06, "repairs": {"slip": 0.80, "misread": 0.40}}
+    }
+  }
+}

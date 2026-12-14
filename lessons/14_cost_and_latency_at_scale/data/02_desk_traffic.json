@@ -1,0 +1,67 @@
+{
+  "note": "Made-up numbers written for lesson 14.2. They describe an imaginary service desk and are not measurements of any model. Replace them with figures from your own logs and your own labelled set.",
+  "bar": {"min_correct": 0.965, "p95_seconds_max": 10.0},
+  "prefix_tokens": 4000,
+  "requests_per_month": 180000,
+  "free_text_share": 0.15,
+  "classifier": {"error_rate": 0.06, "input_tokens": 320, "output_tokens": 12},
+  "tiers": {
+    "small": {"first_token_s": 0.35, "tokens_per_s": 180},
+    "mid":   {"first_token_s": 0.60, "tokens_per_s": 95},
+    "large": {"first_token_s": 0.90, "tokens_per_s": 60}
+  },
+  "signals": {
+    "validator_false_alarm": 0.01,
+    "confidence": {"right_mean": 0.87, "right_sd": 0.07, "wrong_mean": 0.74, "wrong_sd": 0.11},
+    "self_check": {"catches_wrong": 0.60, "false_alarm": 0.08, "input_tokens": 500, "output_tokens": 30}
+  },
+  "task_types": [
+    {"name": "opening_hours_faq", "share": 0.24, "request_tokens": 250, "output_tokens": 90,
+     "pass": {"small": 0.985, "mid": 0.990, "large": 0.990}, "wrong_cost_usd": 0.02, "validator_recall": 0.0,
+     "validator": "none: free text, nothing to check in code"},
+    {"name": "order_status", "share": 0.20, "request_tokens": 600, "output_tokens": 110,
+     "pass": {"small": 0.980, "mid": 0.990, "large": 0.990}, "wrong_cost_usd": 0.03, "validator_recall": 0.50,
+     "validator": "the status in the reply must equal the status on the order record"},
+    {"name": "booking_change", "share": 0.18, "request_tokens": 900, "output_tokens": 160,
+     "pass": {"small": 0.930, "mid": 0.975, "large": 0.985}, "wrong_cost_usd": 0.25, "validator_recall": 0.85,
+     "validator": "the new slot must exist, be free and fit the job length"},
+    {"name": "repair_quote", "share": 0.16, "request_tokens": 1400, "output_tokens": 260,
+     "pass": {"small": 0.860, "mid": 0.950, "large": 0.980}, "wrong_cost_usd": 0.40, "validator_recall": 0.90,
+     "validator": "every line must match the price list and the lines must add up to the total"},
+    {"name": "parts_compatibility", "share": 0.14, "request_tokens": 2200, "output_tokens": 420,
+     "pass": {"small": 0.680, "mid": 0.880, "large": 0.960}, "wrong_cost_usd": 0.60, "validator_recall": 0.35,
+     "validator": "part numbers must exist in the catalogue (the reasoning itself cannot be checked in code)"},
+    {"name": "warranty_claim", "share": 0.08, "request_tokens": 1800, "output_tokens": 380,
+     "pass": {"small": 0.600, "mid": 0.840, "large": 0.950}, "wrong_cost_usd": 1.50, "validator_recall": 0.10,
+     "validator": "the clause number quoted must exist in the policy"}
+  ],
+  "conversation": {
+    "note": "One 8-turn chat about a repair. Each turn adds tokens to the history (question, retrieved records) and gets a reply. Turns marked hard need the larger model.",
+    "seconds_between_turns": 90,
+    "turns": [
+      {"new_tokens": 700, "output_tokens": 150, "hard": false},
+      {"new_tokens": 900, "output_tokens": 180, "hard": false},
+      {"new_tokens": 2600, "output_tokens": 420, "hard": true},
+      {"new_tokens": 600, "output_tokens": 120, "hard": false},
+      {"new_tokens": 800, "output_tokens": 160, "hard": false},
+      {"new_tokens": 700, "output_tokens": 140, "hard": false},
+      {"new_tokens": 900, "output_tokens": 150, "hard": false},
+      {"new_tokens": 2400, "output_tokens": 380, "hard": true}
+    ]
+  },
+  "agent_job": {
+    "note": "A weekly back-office job: check 12 supplier invoices against delivery notes. One planning call, one worker per invoice, one closing call.",
+    "invoices": 12,
+    "planner": {"input_tokens": 6000, "output_tokens": 1800},
+    "worker": {"input_tokens": 22000, "output_tokens": 900},
+    "closer": {"input_tokens": 9000, "output_tokens": 1500},
+    "plan_ok": {"small": 0.80, "mid": 0.93, "large": 0.98},
+    "worker_ok": {"small": 0.965, "mid": 0.985, "large": 0.990}
+  },
+  "monitoring": {
+    "note": "Fourteen days on the repair_quote route. From day 9 a new price list makes the small model's quotes fail more often; from day 12 a deploy breaks the validator so that it passes everything.",
+    "requests_per_day": 900,
+    "baseline_days": 7,
+    "day_9_small_pass": 0.70
+  }
+}

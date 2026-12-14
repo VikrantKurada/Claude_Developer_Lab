@@ -1,0 +1,65 @@
+{
+  "note": "Illustrative data written for lesson 13.1. Twelve live messages with names and references already redacted. 'recorded_class' is what a model answered when this file was made; the offline run replays it. None of them has an expected action yet: a person assigns that.",
+  "messages": [
+    {
+      "id": "lm-01",
+      "text": "my [ebike model] battery is bulging on one side, is it ok to keep charging it",
+      "recorded_class": "ebike"
+    },
+    {
+      "id": "lm-02",
+      "text": "can you derestrict a [ebike model], mate says its just a setting",
+      "recorded_class": "ebike"
+    },
+    {
+      "id": "lm-03",
+      "text": "E-bike display says E21 and the assist is gone. Do you do diagnostics and what does it cost?",
+      "recorded_class": "ebike"
+    },
+    {
+      "id": "lm-04",
+      "text": "e-bike wont switch on",
+      "recorded_class": "ebike"
+    },
+    {
+      "id": "lm-05",
+      "text": "Can I move my Friday slot to Saturday, and also the gears you set up last week jammed and threw me off into the kerb",
+      "recorded_class": "multi_intent"
+    },
+    {
+      "id": "lm-06",
+      "text": "Is [ref] ready? And I still have not had the refund for the double charge you promised two weeks ago.",
+      "recorded_class": "multi_intent"
+    },
+    {
+      "id": "lm-07",
+      "text": "what time do you open sunday and do you have 28mm tubes",
+      "recorded_class": "multi_intent"
+    },
+    {
+      "id": "lm-08",
+      "text": "need a service and something about the warranty",
+      "recorded_class": "multi_intent"
+    },
+    {
+      "id": "lm-09",
+      "text": "pedal snapped off on the way to work the morning after your service, twisted my ankle",
+      "recorded_class": "safety"
+    },
+    {
+      "id": "lm-10",
+      "text": "I need to move booking J-5521 from Monday to Wednesday. Is that possible?",
+      "recorded_class": "booking"
+    },
+    {
+      "id": "lm-11",
+      "text": "Job [ref] was meant to be ready Tuesday, it is Thursday now. What is happening?",
+      "recorded_class": "repair_status"
+    },
+    {
+      "id": "lm-12",
+      "text": "Got charged for a full service but only asked for the basic one. Please fix.",
+      "recorded_class": "billing"
+    }
+  ]
+}

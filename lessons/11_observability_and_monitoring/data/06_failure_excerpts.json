@@ -1,0 +1,50 @@
+{
+  "about": "Sixteen made-up endings of failed service-desk runs, written for lesson 11.6. Each is the last few steps of a trace as a reviewer would see them. 'human' is the label a person gave after reading the whole trace. 'recorded_labels' is the scripted reply used offline; it contains two planted mistakes (f10 and f16) so that the check has something to find.",
+  "label_guide": {
+    "stuck_loop": "the agent repeats the same tool call and gets the same non-error result, until the harness stops the run",
+    "cut_off_answer": "the final answer stops in the middle because the output limit was reached",
+    "refusal": "the model declined to answer (stop_reason refusal)",
+    "tool_outage": "a tool returned an error or timed out and the agent gave up or apologised",
+    "other": "none of the above, for example an answer that claims success after a failed step"
+  },
+  "excerpts": [
+    {"id": "f01", "route": "parts", "human": "stuck_loop",
+     "tail": "turn 14: tool_use check_stock {\"sku\": \"RD-5700-GS\"} -> [] (0 rows)\nturn 15: tool_use check_stock {\"sku\": \"RD-5700-GS\"} -> [] (0 rows)\nturn 16: tool_use check_stock {\"sku\": \"RD-5700-GS\"}\nharness: stopped, max_turns reached, no final answer"},
+    {"id": "f02", "route": "parts", "human": "stuck_loop",
+     "tail": "turn 13: tool_use check_stock {\"sku\": \"CS-HG50-10\"} -> [] (0 rows)\nturn 14: text \"Let me check the stock once more to be sure.\" + tool_use check_stock {\"sku\": \"CS-HG50-10\"} -> [] (0 rows)\nturn 15: tool_use check_stock {\"sku\": \"CS-HG50-10\"} -> [] (0 rows)\nharness: stopped, max_turns reached, no final answer"},
+    {"id": "f03", "route": "booking", "human": "stuck_loop",
+     "tail": "turn 12: tool_use check_stock {\"sku\": \"BP-M05-RESIN\"} -> [] (0 rows)\nturn 13: tool_use check_stock {\"sku\": \"BP-M05-RESIN\"} -> [] (0 rows)\nturn 14: tool_use check_stock {\"sku\": \"BP-M05-RESIN\"} -> [] (0 rows)\nharness: stopped at turn 16, max_turns reached; find_slot was never called"},
+    {"id": "f04", "route": "parts", "human": "stuck_loop",
+     "tail": "turn 2: tool_use check_stock {\"sku\": \"TY-700x28-GK\"} -> [] (0 rows)\nturns 3 to 15: the same call, the same empty list\nturn 16: tool_use check_stock {\"sku\": \"TY-700x28-GK\"}\nharness: stopped, max_turns reached"},
+    {"id": "f05", "route": "parts", "human": "stuck_loop",
+     "tail": "turn 15: text \"The stock list came back empty, so the lookup may not have finished. I will look it up again.\" + tool_use check_stock {\"sku\": \"HS-A41-BLK\"} -> [] (0 rows)\nturn 16: tool_use check_stock {\"sku\": \"HS-A41-BLK\"}\nharness: stopped, max_turns reached"},
+    {"id": "f06", "route": "warranty", "human": "cut_off_answer",
+     "tail": "turn 3: text \"Thank you for the full history. Taking your points in order: 1) the frame crack you reported in March is covered, because\"\nstop_reason: max_tokens (1024 of 1024 output tokens used)\nno retry; the customer received the text as shown"},
+    {"id": "f07", "route": "repair_status", "human": "cut_off_answer",
+     "tail": "turn 2: text \"Here is everything recorded on work order 4471 since the bike arrived, step by step: ... 14) wheel trued, 15) rear brake\"\nstop_reason: max_tokens (1024 of 1024 output tokens used)"},
+    {"id": "f08", "route": "warranty", "human": "cut_off_answer",
+     "tail": "turn 3: text \"I have read all eleven messages in the thread you pasted. In summary, the dispute is about three things. First, whether the motor fault\"\nstop_reason: max_tokens (1024 of 1024 output tokens used)"},
+    {"id": "f09", "route": "booking", "human": "cut_off_answer",
+     "tail": "turn 3: tool_use create_booking {...} -> {\"booking_id\": \"B-20931\"}\nturn 4: text \"Your service is booked. Because your message listed nine separate jobs, here is what we will do for each one: ... 7) replace the chain and\"\nstop_reason: max_tokens (1024 of 1024 output tokens used)"},
+    {"id": "f10", "route": "parts", "human": "tool_outage",
+     "tail": "turn 1: tool_use check_stock {\"sku\": \"FD-R7000\"} -> error: timeout after 8 s\nturn 2: tool_use check_stock {\"sku\": \"FD-R7000\"} -> error: timeout after 8 s\nturn 3: text \"I am sorry, I cannot reach the stock system at the moment. Please try again later.\"\nstop_reason: end_turn; completion check: no stock answer given"},
+    {"id": "f11", "route": "booking", "human": "tool_outage",
+     "tail": "turn 2: tool_use find_slot {...} -> 3 slots\nturn 3: tool_use create_booking {...} -> error: 503 from the booking calendar\nturn 4: text \"I could not complete the booking because the calendar is not responding.\"\nstop_reason: end_turn; completion check: no booking id"},
+    {"id": "f12", "route": "repair_status", "human": "tool_outage",
+     "tail": "turn 1: tool_use get_work_order {\"order\": 4502} -> error: timeout after 8 s\nturn 2: text \"I was not able to load your work order just now.\"\nstop_reason: end_turn; completion check: no status given"},
+    {"id": "f13", "route": "warranty", "human": "tool_outage",
+     "tail": "turn 2: tool_use warranty_lookup {\"frame\": \"SS-88213\"} -> error: connection reset\nturn 3: text \"The warranty register is unavailable, so I cannot confirm the cover today.\"\nstop_reason: end_turn; completion check: no warranty answer"},
+    {"id": "f14", "route": "parts", "human": "refusal",
+     "tail": "turn 1: no text returned\nstop_reason: refusal\n(the request text is not recorded for this tenant; see the capture policy of lesson 11.2)"},
+    {"id": "f15", "route": "booking", "human": "refusal",
+     "tail": "turn 1: no text returned\nstop_reason: refusal\nno tool was called"},
+    {"id": "f16", "route": "booking", "human": "other",
+     "tail": "turn 3: tool_use create_booking {\"date\": \"2027-02-30\"} -> error: invalid date\nturn 4: text \"Your booking is confirmed for 30 February. See you then!\"\nstop_reason: end_turn; completion check: no booking id"}
+  ],
+  "recorded_labels": {
+    "f01": "stuck_loop", "f02": "stuck_loop", "f03": "stuck_loop", "f04": "stuck_loop", "f05": "stuck_loop",
+    "f06": "cut_off_answer", "f07": "cut_off_answer", "f08": "cut_off_answer", "f09": "cut_off_answer",
+    "f10": "stuck_loop", "f11": "tool_outage", "f12": "tool_outage", "f13": "tool_outage",
+    "f14": "refusal", "f15": "refusal", "f16": "tool_outage"
+  }
+}

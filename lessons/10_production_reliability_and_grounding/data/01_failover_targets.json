@@ -1,0 +1,137 @@
+{
+  "_about": [
+    "Failover material for lesson 10.1: the platforms Spoke & Sprocket could send a request to,",
+    "which Claude features each one offers ('on'; 'on_by_model' replaces it for the models it",
+    "names, where a page lists platforms per model), a few per-model request rules, the service desk's",
+    "five request shapes and four failover targets.",
+    "PLATFORM AND MODEL FACTS were copied from the Claude documentation on the date in 'read_on':",
+    "the 'supportedPlatforms' list at the top of each feature page, the 'Features not supported'",
+    "sections of the platform pages, and the validation errors on the API errors page. They",
+    "change. Read the pages again before you rely on a row.",
+    "EVERYTHING ABOUT THE WORKSHOP is made up: the request shapes, the eval scores under",
+    "'eval_score' and the token counts. They are illustrative values, not measurements."
+  ],
+  "read_on": "2026-12-13",
+  "platforms": {
+    "claude_api": {
+      "name": "Claude API", "short": "Claude API", "sdk_client": "Anthropic",
+      "model_id": "{id}", "limits_managed_by": "Anthropic", "models_missing": []
+    },
+    "claude_platform_on_aws": {
+      "name": "Claude Platform on AWS", "short": "Platform on AWS", "sdk_client": "AnthropicAWS",
+      "model_id": "{id}", "limits_managed_by": "Anthropic", "models_missing": []
+    },
+    "bedrock": {
+      "name": "Amazon Bedrock (bedrock-mantle)", "short": "Bedrock", "sdk_client": "AnthropicBedrockMantle",
+      "model_id": "anthropic.{id}", "limits_managed_by": "AWS", "models_missing": ["claude-fable-5-2"]
+    },
+    "gcloud_google_managed": {
+      "name": "Claude Models on Google Cloud (Google managed)", "short": "Google Cloud (G)", "sdk_client": "AnthropicVertex",
+      "model_id": "{id}", "limits_managed_by": "Google Cloud", "models_missing": []
+    }
+  },
+  "features": {
+    "prompt_caching": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "on": ["claude_api", "claude_platform_on_aws", "bedrock", "gcloud_google_managed"]
+    },
+    "structured_outputs": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "on": ["claude_api", "claude_platform_on_aws", "bedrock", "gcloud_google_managed"]
+    },
+    "citations": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/citations",
+      "on": ["claude_api", "claude_platform_on_aws", "bedrock", "gcloud_google_managed"]
+    },
+    "web_search_dynamic_filtering": {
+      "page": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+      "on": ["claude_api", "claude_platform_on_aws"],
+      "note": "Google Cloud (Google managed) has only the basic web_search_20250305 tool; Bedrock lists server-side tools as not supported."
+    },
+    "message_batches": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "on": ["claude_api", "claude_platform_on_aws"]
+    },
+    "files_api": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/files",
+      "on": ["claude_api", "claude_platform_on_aws"]
+    },
+    "server_side_fallback": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+      "on": ["claude_api"],
+      "rewrite": "drop `fallbacks` and its beta header; use the SDK's client-side refusal fallback",
+      "note": "The page names the Claude API and Google Cloud (Anthropic managed) only."
+    },
+    "fast_mode": {
+      "page": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+      "on": ["claude_api", "gcloud_google_managed"],
+      "on_by_model": {"claude-opus-5-5": ["claude_api"]},
+      "rewrite": "delete `speed` and run at standard speed",
+      "note": "The page lists platforms per model. 'on' is its row for Claude Fable 5.2 and Claude Mythos 5.2. 'on_by_model' is its row for Claude Opus 5.5: the Claude API and Google Cloud (Anthropic managed), not Google Cloud (Google managed). Listed as not available on Claude Platform on AWS; Bedrock is not in the page's platform list."
+    },
+    "inference_geo": {
+      "page": "https://platform.claude.com/docs/en/manage-claude/data-residency",
+      "on": ["claude_api", "claude_platform_on_aws"],
+      "rewrite": "drop `inference_geo`; pin the geography with the target's own regional endpoint",
+      "note": "Bedrock and Google Cloud (Google managed) choose the geography by endpoint, not by this field."
+    }
+  },
+  "model_rules": {
+    "tool_choice_forced": {
+      "what": "tool_choice of type 'any' or 'tool'",
+      "rejected_by": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"],
+      "rewrite": "send tool_choice 'auto' with strict tool use, then re-run the routing eval"
+    },
+    "thinking_between_tools": {
+      "what": "thinking of type 'between_tools'",
+      "rejected_by": ["claude-fable-5-2", "claude-opus-5-5", "claude-haiku-5-5"],
+      "rewrite": "omit `thinking` so the target model uses adaptive thinking"
+    },
+    "speed_fast": {
+      "what": "speed 'fast' (fast mode)",
+      "rejected_by": ["claude-sonnet-5-5", "claude-haiku-5-5"],
+      "rewrite": "delete `speed`"
+    }
+  },
+  "requests": [
+    {
+      "name": "desk_answer", "what": "answer a customer question, streamed", "model": "claude-opus-5-5",
+      "features": ["prompt_caching", "structured_outputs", "server_side_fallback", "fast_mode"], "fields": ["speed_fast"],
+      "tokens": {"input": 3000, "output": 400}, "min_score": 0.85,
+      "eval_score": {"claude-opus-5-5": 0.94, "claude-sonnet-5-5": 0.91, "claude-haiku-5-5": 0.78}
+    },
+    {
+      "name": "parts_lookup", "what": "find a part on supplier sites, with sources", "model": "claude-sonnet-5-5",
+      "features": ["web_search_dynamic_filtering", "citations"], "fields": ["thinking_between_tools"],
+      "tokens": {"input": 9000, "output": 600}, "min_score": 0.85,
+      "eval_score": {"claude-opus-5-5": 0.93, "claude-sonnet-5-5": 0.90, "claude-haiku-5-5": 0.86}
+    },
+    {
+      "name": "booking_extract", "what": "turn a message into a booking record", "model": "claude-haiku-5-5",
+      "features": ["prompt_caching"], "fields": ["tool_choice_forced"],
+      "tokens": {"input": 1200, "output": 150}, "min_score": 0.95,
+      "eval_score": {"claude-sonnet-5-5": 0.98, "claude-haiku-5-5": 0.97}
+    },
+    {
+      "name": "night_summaries", "what": "summarise the day's job cards overnight", "model": "claude-haiku-5-5",
+      "features": ["message_batches", "prompt_caching"], "fields": [],
+      "tokens": {"input": 4000, "output": 500}, "min_score": 0.90,
+      "eval_score": {"claude-sonnet-5-5": 0.95, "claude-haiku-5-5": 0.92}
+    },
+    {
+      "name": "warranty_review", "what": "check a warranty claim against uploaded papers", "model": "claude-opus-5-5",
+      "features": ["files_api", "citations", "inference_geo"], "fields": [],
+      "tokens": {"input": 20000, "output": 900}, "min_score": 0.90,
+      "eval_score": {"claude-opus-5-5": 0.93, "claude-sonnet-5-5": 0.84}
+    }
+  ],
+  "targets": [
+    {
+      "name": "next model", "platform": "claude_api",
+      "model_map": {"claude-opus-5-5": "claude-sonnet-5-5", "claude-sonnet-5-5": "claude-haiku-5-5", "claude-haiku-5-5": "claude-sonnet-5-5"}
+    },
+    {"name": "Platform on AWS", "platform": "claude_platform_on_aws", "model_map": {}},
+    {"name": "Bedrock", "platform": "bedrock", "model_map": {}},
+    {"name": "Google Cloud (G)", "platform": "gcloud_google_managed", "model_map": {}}
+  ]
+}

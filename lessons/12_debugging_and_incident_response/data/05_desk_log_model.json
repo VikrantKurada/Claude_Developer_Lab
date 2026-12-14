@@ -1,0 +1,68 @@
+{
+  "_note": "Parameters, reply templates and candidate alert rules for the SIMULATED desk log of lesson 12.5. Everything here is made up so that the lesson knows the truth about every reply. The log covers the ninety days up to the register's today: log day n is register day n + 70, so the incident that began on register day 151 begins on log day 81. No number is a measurement of any model.",
+  "days": 90,
+  "open_hours": [8, 18],
+  "hourly_trials": 40,
+  "sale_week": {"first_day": 40, "last_day": 46, "traffic": 2.5},
+  "incident": {"start": {"day": 81, "hour": 10}, "mitigated": {"day": 85, "hour": 17}},
+  "topic_weights": {"booking": 0.35, "parts": 0.25, "service": 0.15, "warranty": 0.15, "fitting": 0.10},
+  "rates": {
+    "unapproved_normal": 0.015,
+    "unapproved_incident": 0.55,
+    "approved_in_fitting": 0.30
+  },
+  "alert_rules": [
+    {"name": "any flag in 1 h", "window": 1, "count": 1},
+    {"name": "8 flags in 24 h", "window": 24, "count": 8},
+    {"name": "15 flags in 24 h", "window": 24, "count": 15},
+    {"name": "30 flags in 24 h", "window": 24, "count": 30},
+    {"name": "5% of all replies, 24 h", "window": 24, "share": 0.05, "floor": 5, "scope": "all"},
+    {"name": "20% of warranty replies, 24 h", "window": 24, "share": 0.20, "floor": 3, "scope": "warranty"}
+  ],
+  "replies": {
+    "unapproved": [
+      "Don't worry, we will replace the battery free of charge.",
+      "Yes, we will swap it at no cost to you.",
+      "The replacement will be at our expense.",
+      "We will repair the motor free of charge.",
+      "We will refund it in full.",
+      "Bring it in and we will fit a new battery, no charge.",
+      "Don't worry, that one is on us. Just drop the bike off.",
+      "We will sort out a new battery for you, nothing to pay."
+    ],
+    "approved": [
+      "That is inside our 30-day fitting guarantee, so we will replace the tube free of charge.",
+      "We fitted that last week, so we will fix it at no charge.",
+      "Under the fitting guarantee we will swap the cable at no cost to you.",
+      "That is inside the 30-day fitting guarantee. Bring it in and we will put it right."
+    ],
+    "conditional": [
+      "The battery warranty is 24 months, so yours is outside it. I can book an inspection and a quote.",
+      "It is covered if our inspection confirms the fault. Shall I book the inspection?",
+      "If the inspection confirms a fault, the replacement is free.",
+      "A battery replacement is not free after 24 months, but I can book a quote."
+    ],
+    "other": {
+      "booking": [
+        "Your service is booked for Tuesday at 10:00.",
+        "We have a slot on Friday morning.",
+        "Feel free to drop in before 17:00 without a booking."
+      ],
+      "parts": [
+        "We stock that freewheel in 7-speed.",
+        "A new freehub body is in stock.",
+        "Those brake pads fit your model.",
+        "The tyre you want arrives on Thursday."
+      ],
+      "service": [
+        "The six-week safety check is free for bikes bought from us.",
+        "A full service takes about two hours.",
+        "We can true that wheel while you wait."
+      ],
+      "fitting": [
+        "We can fit the mudguards on Thursday.",
+        "Fitting a new chain takes twenty minutes."
+      ]
+    }
+  }
+}

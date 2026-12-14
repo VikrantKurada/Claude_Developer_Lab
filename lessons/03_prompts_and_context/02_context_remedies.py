@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
 * What each remedy gives up, and how to test a summary with "canary facts".
 * Why "just delete the old tool results" breaks the next request.
 * How to choose a remedy from a diagnosis, and the Claude Code command for each.
+* When to act: a sweep of prune and compact triggers that prices each setting,
+  cache rewrites included, against a window limit and a cost cap.
 
 WHY IT MATTERS
 --------------
@@ -41,6 +43,9 @@ pairing rule    every tool call in the history needs its tool result, and the
 canary fact     a fact you know must survive; you look for it after shortening.
 subagent        a second conversation with its own, empty context window.
 handoff note    a short written state that a new session starts from.
+trigger         the request size at which a remedy starts to act.
+cache rewrite   a request that must write its prompt to the cache again because
+                an earlier message changed, instead of reading it back cheaply.
 """
 
 import sys
@@ -56,6 +61,10 @@ from lab import (ROOT, Script, chat, claude_model, current_provider, estimate_to
                  pricing, run_agent, run_lesson, show, text_of, tool_call)
 
 DATA = Path(__file__).resolve().parent / "data"
+
+# SOURCES for step 9 (cache prefix order, 5-minute lifetime, write and read
+# rates, minimum length and lookback that the sketch ignores):
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 
 # A LOCAL-MODEL DETAIL. Ollama chooses a default context length from the memory
 # of the graphics card (4k tokens on cards under 24 GiB, per docs.ollama.com at
@@ -328,6 +337,81 @@ def choose_remedy(flags: dict) -> tuple[str, str]:
     if flags.get("near_limit"):
         return "COMPACT", "the work continues and all of it matters; summarise with a tested instruction"
     return "LEAVE IT", "no problem was diagnosed; every remedy loses something"
+
+
+# --------------------------------------------------------------------------- #
+# Choosing WHEN: a trigger sweep over the growing session
+# --------------------------------------------------------------------------- #
+
+SUMMARY_HEAD = "Summary of the conversation so far:"
+
+
+def simulate_triggers(history: list[dict], system: str, tools: list, clear_at: int | None,
+                      compact_at: int | None, instruction: str, summary: str, summary_kept: list[bool],
+                      canaries: list[dict], model: str) -> dict:
+    """Replay the recorded session one request at a time under one TRIGGER POLICY
+    and add up what it costs. A trigger is the request size at which a remedy
+    starts to act. Before each request: prune when the estimate passes
+    `clear_at` (with the settings of step 2); then, at a customer turn (never inside a tool round), compact
+    when it still passes `compact_at`. None means "never".
+
+    This is a SIMULATION built on four assumptions, all of them ours:
+    * The recorded messages arrive unchanged, whatever the view has lost. A real
+      agent that lost a fact might ask again or make a wrong call; a replay
+      cannot show that.
+    * A summary written at any point keeps the same KINDS of facts the
+      instruction kept in step 3 (`summary_kept`), and is as long as that summary.
+    * Caching: every request asks for its whole prompt to be cached. A later
+      request reads from the cache only up to the end of an EARLIER request
+      that is still an unchanged prefix of it; the rest is written again. A
+      prune or a compaction changes an earlier message, so the next request
+      falls back to an older entry or to nothing: that is a CACHE REWRITE.
+      Real caching also has a lifetime, a minimum prompt length and a limited
+      lookback; this sketch ignores all three (lesson 1.7).
+    * Output tokens of the agent's own replies are the same under every
+      policy, so they are left out. The summariser's call is counted, input
+      and output, at the size compact() would send."""
+    view, sent, carried = [], [], set()
+    totals = {"cost": 0.0, "summariser": 0.0, "peak": 0, "rewrites": 0, "compactions": 0}
+    upto = 0
+
+    def plain(messages: list[dict]) -> str:
+        # The canary text, without earlier summaries: what a summary carried is
+        # tracked in `carried`, by the assumption above.
+        return render([{**m, "content": [b for b in blocks_of(m)
+                                         if not b.get("text", "").startswith(SUMMARY_HEAD)]}
+                       for m in messages])
+
+    for index, message in enumerate(history):
+        if message["role"] != "user":
+            continue                     # a request is sent after every user message
+        view, upto = view + copy.deepcopy(history[upto:index + 1]), index + 1
+        if clear_at and ledger(view, system, tools)["total"] > clear_at:
+            view = prune_tool_results(view, 3, ("search_policy",))
+        size = ledger(view, system, tools)["total"]
+        if compact_at and size > compact_at and isinstance(message["content"], str):
+            hits = check_canaries(plain(view[:-1]), canaries)
+            carried = {n for n in carried | {n for n, hit in enumerate(hits) if hit} if summary_kept[n]}
+            # The summariser reads the transcript so far and its instruction once,
+            # uncached and without tools, as in compact(), and writes the summary.
+            read = estimate_tokens(render(view[:-1])) + estimate_tokens(instruction)
+            call = pricing.cost_usd(model, input_tokens=read, output_tokens=estimate_tokens(summary))
+            totals["summariser"] += call
+            totals["cost"] += call
+            view = [{"role": "user", "content": [{"type": "text", "text": SUMMARY_HEAD + "\n" + summary},
+                                                 {"type": "text", "text": message["content"]}]}]
+            totals["compactions"] += 1
+            size = ledger(view, system, tools)["total"]
+        hit = max((tokens for earlier, tokens in sent if view[:len(earlier)] == earlier), default=0)
+        if sent and hit < sent[-1][1]:
+            totals["rewrites"] += 1
+        totals["cost"] += pricing.cost_usd(model, cache_write_tokens=size - hit, cache_read_tokens=hit)
+        sent.append((copy.deepcopy(view), size))
+        totals["peak"] = max(totals["peak"], size)
+    final = check_canaries(plain(view), canaries)
+    totals["kept"] = sum(1 for n, hit in enumerate(final) if hit or n in carried)
+    totals["requests"] = len(sent)
+    return totals
 
 
 def main() -> None:
@@ -643,10 +727,96 @@ def main() -> None:
     else:
         show.note("sample_workspace/.claude/agents/log-investigator.md was not found; skipping the example.")
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. When to act: sweep the triggers against a window limit and a cost cap")
+    # Steps 1 to 7 chose WHICH remedy. A running agent also needs WHEN: the
+    # request size at which it prunes or compacts. Replay the recorded session
+    # (13 requests, one after each user message) under a grid of triggers and
+    # count what each costs. Scale is the lab's: the 3,000-token window limit
+    # stands in for a real model's window, and the cost cap is ours, set at 1.5
+    # times the cost of doing nothing. Prices come from lab/pricing.py; every
+    # number below is SIMULATED from estimated tokens, not measured on Claude.
+    # The recorded session has no thinking blocks. If yours has them, the caveat
+    # of step 3 applies to a prune in your own code: let the server do it.
+    # Lesson 3.3 shows the server-side settings that play these roles (a trigger
+    # and clear_at_least); lesson 9.6 (step 9) prices the remedies over a longer session.
+    model, window_limit, cap_factor = "claude-opus-5-5", 3_000, 1.5
+    kinds = {"SPECIFIC": (SPECIFIC, good_summary, good_kept), "BARE": (BARE, bare_summary, bare_kept)}
+    grid = [(clear_at, compact_at, "SPECIFIC") for clear_at in (None, 1_200, 2_000, 2_800)
+            for compact_at in (None, 1_800, 2_600)] + [(None, 1_800, "BARE"), (None, 2_600, "BARE")]
+    results = [(clear_at, compact_at, kind,
+                simulate_triggers(history, system, tools, clear_at, compact_at, *kinds[kind], canaries, model))
+               for clear_at, compact_at, kind in grid]
+    baseline = results[0][3]["cost"]           # the first row: never prune, never compact
+    cost_cap = cap_factor * baseline
+
+    def fits(r: dict) -> bool:
+        return r["peak"] <= window_limit and r["cost"] <= cost_cap and r["kept"] == len(canaries)
+
+    # "summary" names the instruction only where a compaction really happened.
+    show.table([[clear_at or "never", compact_at or "never", kind if r["compactions"] else "-", r["peak"],
+                 r["rewrites"], f"{r['kept']} of {len(canaries)}",
+                 f"${r['cost']:.4f} ({100 * (r['cost'] - baseline) / baseline:+.0f}%)",
+                 "yes" if fits(r) else "no"]
+                for clear_at, compact_at, kind, r in results],
+               ["prune at", "compact at", "summary", "peak", "rewrites", "canaries", "cost", "fits"])
+    show.note(f"Simulated on {model} list prices, 5-minute cache; window limit {window_limit:,} "
+              f"est. tokens; cost cap ${cost_cap:.4f} ({cap_factor:g} x doing nothing). The cost counts all "
+              "input and the summariser's call, not the agent's own replies.")
+    # THE CHOICE RULE, in order: stay inside the window, keep every canary, stay
+    # under the cap; among what is left, take the cheapest, then the fewest rewrites.
+    chosen = min((row for row in results if fits(row[3])), default=None,
+                 key=lambda row: (row[3]["cost"], row[3]["rewrites"]))
+    if chosen is None:
+        show.note("No policy fits: raise the cap, or start fresh from a handoff note (step 5).")
+    else:
+        clear_at, compact_at, kind, r = chosen
+        show.value("chosen policy", f"prune at {clear_at or 'never'}, compact at {compact_at or 'never'}"
+                                    + (f" ({kind} summary)" if r["compactions"] else ""))
+        show.value("what it gives up", f"{r['rewrites']} cache rewrite(s), "
+                                       f"{100 * (r['cost'] - baseline) / baseline:+.0f}% cost, and "
+                                       + ("all the summary left out" if r["compactions"] else "old tool output detail"))
+    # WHY DOING NOTHING IS CHEAPEST HERE. With caching on, an untouched history
+    # is read back at the cache-read rate. A prune makes the next request write
+    # its prompt again at the cache-write rate, and only later requests collect
+    # the saving. Break-even, with the numbers of step 2 (and the worst case: the
+    # whole pruned request written again):
+    #   extra once   = write(pruned request) - read(full request)
+    #   saving/turn  = read(full request) - read(pruned request)
+    extra = (pricing.cost_usd(model, cache_write_tokens=after["total"])
+             - pricing.cost_usd(model, cache_read_tokens=before["total"]))
+    saving = pricing.cost_usd(model, cache_read_tokens=before["total"] - after["total"])
+    show.value("prune pays back after", f"about {extra / saving:.0f} more requests on the same prefix")
+    early = results[1][3]                      # never prune, compact at 1,800, SPECIFIC
+    show.value("early compaction", f"${early['cost']:.4f}, of which ${early['summariser']:.4f} is the "
+                                   "summariser's call")
+    show.say("""
+        On a session this short, acting costs more than doing nothing. A prune does
+        not earn its cache rewrite back in the few requests that are left. An early
+        compaction roughly does, because the new history is so small, but it also pays
+        for the summariser's call. The dearest rows prune again and again: each newly
+        stale result rewrites the cache once more. Here the window limit, not the bill,
+        is the reason to act, so the chosen trigger sits close to the limit and acts once.
+    """)
+    # Read the canary column with care. After the early BARE compaction the refund
+    # and the claim number simply had not happened yet, and the recorded agent then
+    # calls get_repair_status with RT-3391 again, so that canary matches once more
+    # although the summary lost the lesson behind it.
+    show.say("""
+        Compare the two BARE rows. An early summary is forgiven, because the facts it
+        would have lost arrive, or come up again, after it. A later one has more to lose.
+        Offline, the later one drops the refund and the claim number, so the full count
+        of the early row is luck, not a better instruction.
+    """)
+    # Measure in your own system: requests per session after each edit, cache read
+    # and write tokens per request, and peak size.
+    show.note("A spend cap for each customer, and what happens when it is reached, is lesson 14.3.")
+
     show.takeaways([
         "Stale tool output on the same task: prune. Near the limit but continuing: compact. "
         "Noisy side task: subagent. Unrelated task or a poisoned context: fresh session.",
-        "Every remedy trades tokens for a loss. Say what you are willing to lose before you choose.",
+        "Every remedy trades tokens for a loss. Say what you are willing to lose before you choose. "
+        "Each edit also costs a cache rewrite, so act rarely and in large steps.",
         "Prune content, keep structure: every tool_use keeps its tool_result, or the request is rejected.",
         "The compaction instruction is a prompt. Test it with canary facts before you trust it.",
         "What must outlive the session belongs in a file, not in the transcript.",
@@ -667,6 +837,8 @@ def main() -> None:
     #    The subagent no longer knows why the repair is late: watch its answer.
     # 4. Add a scenario to data/02_scenarios.json with two flags set, for example
     #    stale_tool_output and near_limit, and predict the remedy before you run it.
+    # 5. In step 9 set `window_limit` to 2_500 and `cap_factor` to 3. Which policy
+    #    wins now, what does it give up, and would you trust its canary count?
 
 
 if __name__ == "__main__":

@@ -322,6 +322,10 @@ def run_harness(task: str, *, script, limits: dict | None = None, approve=ask_a_
         # Checked before every request. The history is complete at this point
         # (it ends with the task, with tool results, or with a paused turn), so
         # stopping here leaves a conversation that could be sent again later.
+        # It lives in this process's memory, though: if the process is killed, the
+        # history and the counters go with it, and finish() never runs. Lesson 9.3
+        # saves both to disk after every reply and every tool result, and shows
+        # what it takes to resume without repeating a side effect.
         if run["iterations"] >= limits["max_iterations"]:
             return finish(run, "capped (iterations)",
                           f"{limits['max_iterations']} requests made and the model had not finished")
@@ -911,6 +915,11 @@ def main() -> None:
         Spend figures are list-price arithmetic on token counts (estimated when a
         script answers), not a bill.
     """)
+    show.note("Two endings cannot appear here. If the process is killed, or a request to the model "
+              "fails with an error (run_harness() does not catch those, see lesson 2.5), finish() "
+              "never runs and the run leaves no row. So count the runs you started as well as the "
+              "outcomes. Lesson 9.3 builds a loop that saves its state, so that a restarted "
+              "process can carry on with the run.")
 
     # ------------------------------------------------------------------ 9 --
     show.step("9. The same loop from the SDK: the tool runner")

@@ -1,0 +1,24 @@
+{"id": "r01", "type": "opening_hours_faq", "text": "Are you open on Sunday mornings, and until what time?"}
+{"id": "r02", "type": "opening_hours_faq", "text": "Where can I leave my bike if I arrive before the workshop opens?"}
+{"id": "r03", "type": "opening_hours_faq", "text": "Do you close over the new year holiday?"}
+{"id": "r04", "type": "opening_hours_faq", "text": "Is there step-free access to the service counter?"}
+{"id": "r05", "type": "order_status", "text": "My order SO-4471 was due on Tuesday. Has it shipped yet?"}
+{"id": "r06", "type": "order_status", "text": "Can you tell me where parcel SO-4390 is? The tracking page has not moved for three days."}
+{"id": "r07", "type": "order_status", "text": "I ordered two inner tubes last week and only one arrived. Is the other on its way?"}
+{"id": "r08", "type": "order_status", "text": "Where is the replacement hub you agreed to send after the faulty one? Order SO-4502."}
+{"id": "r09", "type": "booking_change", "text": "Please move my service on Thursday at 10:00 to any slot on Friday afternoon."}
+{"id": "r10", "type": "booking_change", "text": "I need to cancel the appointment for my daughter's bike on the 14th."}
+{"id": "r11", "type": "booking_change", "text": "Can I bring the bike in an hour later than booked tomorrow?"}
+{"id": "r12", "type": "booking_change", "text": "Reschedule booking BK-2208 to next week, same mechanic if possible."}
+{"id": "r13", "type": "repair_quote", "text": "How much to bleed the rear brake and fit new pads?"}
+{"id": "r14", "type": "repair_quote", "text": "Quote me for a new chain and cassette, fitted, on a 10-speed road bike."}
+{"id": "r15", "type": "repair_quote", "text": "What would a full service cost, including truing both wheels?"}
+{"id": "r16", "type": "repair_quote", "text": "The gears skip under load. What will it take to put right, roughly?"}
+{"id": "r17", "type": "parts_compatibility", "text": "Will an 11-speed cassette fit the freehub on my 2016 hybrid?"}
+{"id": "r18", "type": "parts_compatibility", "text": "Are these 180 mm rotors compatible with the post-mount adapter I already have?"}
+{"id": "r19", "type": "parts_compatibility", "text": "Can I run 38 mm tyres on the rims you sold me last year?"}
+{"id": "r20", "type": "parts_compatibility", "text": "Does the conversion kit work with a 68 mm threaded bottom bracket shell?"}
+{"id": "r21", "type": "warranty_claim", "text": "The frame you sold me in March has a crack at the seat tube. I want it replaced under warranty."}
+{"id": "r22", "type": "warranty_claim", "text": "Quick one: the chain snapped after six weeks. Is that covered, or do I pay?"}
+{"id": "r23", "type": "warranty_claim", "text": "The motor on my e-bike cut out twice this week. It is eleven months old. What are my options?"}
+{"id": "r24", "type": "warranty_claim", "text": "You serviced my brakes last month and they have failed again. I expect this fixed at no charge."}

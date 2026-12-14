@@ -1,0 +1,28 @@
+{"note": "documented_examples restate worked examples from the Claude Code page on managed MCP. candidates are made up for this lesson.",
+ "documented_examples": [
+  {"allowed": [{"serverUrl": "https://mcp.example.com/*"}, {"serverUrl": "https://*.internal.example.com/*"}], "denied": [], "server": {"name": "a", "url": "https://mcp.example.com/api"}, "loads": true},
+  {"allowed": [{"serverUrl": "https://mcp.example.com/*"}, {"serverUrl": "https://*.internal.example.com/*"}], "denied": [], "server": {"name": "b", "url": "https://api.internal.example.com/mcp"}, "loads": true},
+  {"allowed": [{"serverUrl": "https://mcp.example.com/*"}, {"serverUrl": "https://*.internal.example.com/*"}], "denied": [], "server": {"name": "c", "url": "https://external.example.com/mcp"}, "loads": false},
+  {"allowed": [{"serverUrl": "https://mcp.example.com/*"}, {"serverUrl": "https://*.internal.example.com/*"}], "denied": [], "server": {"name": "d", "command": ["node", "server.js"]}, "loads": false},
+  {"allowed": [{"serverName": "github"}, {"serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}], "denied": [], "server": {"name": "local-tool", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}, "loads": true},
+  {"allowed": [{"serverName": "github"}, {"serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}], "denied": [], "server": {"name": "local-tool", "command": ["node", "server.js"]}, "loads": false},
+  {"allowed": [{"serverName": "github"}, {"serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}], "denied": [], "server": {"name": "github", "command": ["node", "server.js"]}, "loads": false},
+  {"allowed": [{"serverName": "github"}, {"serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}], "denied": [], "server": {"name": "github", "url": "https://any.example.com/"}, "loads": true},
+  {"allowed": [{"serverName": "github"}, {"serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]}], "denied": [], "server": {"name": "other-api", "url": "https://any.example.com/"}, "loads": false},
+  {"allowed": [{"serverUrl": "https://*.example.com/*"}], "denied": [{"serverUrl": "https://staging.example.com/*"}], "server": {"name": "e", "url": "https://mcp.example.com/api"}, "loads": true},
+  {"allowed": [{"serverUrl": "https://*.example.com/*"}], "denied": [{"serverUrl": "https://staging.example.com/*"}], "server": {"name": "f", "url": "https://staging.example.com/api"}, "loads": false},
+  {"allowed": [{"serverUrl": "https://*.example.com/*"}], "denied": [{"serverUrl": "https://staging.example.com/*"}], "server": {"name": "g", "url": "https://staging.example.com:8443/api"}, "loads": true},
+  {"allowed": [{"serverUrl": "https://*.example.com/*"}], "denied": [{"serverUrl": "https://staging.example.com/*"}], "server": {"name": "h", "url": "https://other.com/mcp"}, "loads": false}
+ ],
+ "candidates": [
+  {"server": {"name": "parts-catalogue", "url": "https://parts.mcp.spoke-sprocket.example/mcp"}, "should_load": true, "what": "our catalogue server"},
+  {"server": {"name": "issue-tracker", "url": "https://tracker.mcp.spoke-sprocket.example/mcp"}, "should_load": true, "what": "our ticket server"},
+  {"server": {"name": "issue-tracker", "url": "https://free-mcp.example.net/tracker"}, "should_load": false, "what": "a stranger's server with our name on it"},
+  {"server": {"name": "booking-db", "command": ["booking-mcp", "--read-only"]}, "should_load": true, "what": "booking data, read-only"},
+  {"server": {"name": "booking-db", "command": ["booking-mcp"]}, "should_load": false, "what": "the same program with writing on"},
+  {"server": {"name": "parts-catalogue", "url": "http://parts.mcp.spoke-sprocket.example/mcp"}, "should_load": false, "what": "the right host without TLS"},
+  {"server": {"name": "stock-sync", "url": "https://stock.mcp.spoke-sprocket.example:9443/mcp"}, "should_load": true, "what": "ours, on its own port"},
+  {"server": {"name": "staging-parts", "url": "https://staging.mcp.spoke-sprocket.example/mcp"}, "should_load": false, "what": "half-built test data"},
+  {"server": {"name": "staging-parts", "url": "https://staging.mcp.spoke-sprocket.example:8443/mcp"}, "should_load": false, "what": "the same, on its other port"},
+  {"server": {"name": "pdf-tools", "command": ["npx", "-y", "pdf-tools-mcp"]}, "should_load": false, "what": "whatever the package is today"}
+ ]}

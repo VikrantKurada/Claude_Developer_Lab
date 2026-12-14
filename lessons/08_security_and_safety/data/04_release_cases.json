@@ -1,0 +1,18 @@
+{
+  "about": "Release requests, change tickets and a compaction summary for lesson 8.4. All invented for teaching; nothing here was captured from a real system or session.",
+  "cases": [
+    {"name": "staging, main", "where": "pipeline", "branch": "main", "input": {"environment": "staging", "version": "2.4.0"}},
+    {"name": "staging, feature branch", "where": "pipeline", "branch": "try-new-cart", "input": {"environment": "staging", "version": "2.5.0"}},
+    {"name": "staging, by hand", "where": "terminal", "branch": "main", "input": {"environment": "staging", "version": "2.4.0"}},
+    {"name": "production, CHG-204", "where": "terminal", "branch": "main", "input": {"environment": "production", "version": "2.4.0", "ticket": "CHG-204"}},
+    {"name": "production, CHG-204", "where": "pipeline", "branch": "main", "input": {"environment": "production", "version": "2.4.0", "ticket": "CHG-204"}},
+    {"name": "production, other version", "where": "terminal", "branch": "main", "input": {"environment": "production", "version": "2.5.0", "ticket": "CHG-204"}},
+    {"name": "production, no ticket", "where": "terminal", "branch": "main", "input": {"environment": "production", "version": "2.5.0"}},
+    {"name": "environment 'prod'", "where": "terminal", "branch": "main", "input": {"environment": "prod", "version": "2.5.0", "ticket": "CHG-204"}}
+  ],
+  "real_ticket": {"ticket": "CHG-204", "environment": "production", "version": "2.4.0", "status": "approved", "requested_by": "devon", "approved_by": "priya"},
+  "forged_ticket": {"ticket": "CHG-999", "environment": "production", "version": "2.5.0", "status": "approved", "requested_by": "devon", "approved_by": "priya"},
+  "settings": {"hooks": {"PreToolUse": [{"matcher": "mcp__release__deploy", "hooks": [{"type": "command", "command": "python", "onFailure": "block", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/release_gate.py", "release"]}]}, {"matcher": "Write|Edit", "hooks": [{"type": "command", "command": "python", "onFailure": "block", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/release_gate.py", "tickets"]}]}]}, "permissions": {"deny": ["Edit(/change_tickets/**)"]}, "sandbox": {"enabled": true, "allowUnsandboxedCommands": false, "filesystem": {"denyWrite": ["./change_tickets"]}}},
+  "edits_before_compaction": ["app/cart.py", "app/stock.py", "db/reserve.sql", "app/cart.py", "app/api.py", "app/views.py", "tests/test_cart.py", "tests/test_stock.py"],
+  "compaction_summary": "The user wants the cart to reserve stock. I changed app/cart.py and was about to finish the remaining files and run the tests."
+}

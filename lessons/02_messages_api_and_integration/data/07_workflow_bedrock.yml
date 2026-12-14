@@ -1,0 +1,37 @@
+# The assistant moved to Amazon Bedrock, invented for lesson 2.7, step 8. Do not
+# copy it. It comments through the workshop's own GitHub App, named
+# spoke-sprocket-assistant. Problems: '@claude' in the filter but '@workshop' in
+# the action, its own bot in allowed_bots, an unused anthropic_api_key, and no
+# id-token: write.
+name: Assistant (Bedrock)
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  assistant:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: us-west-2
+      - uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ steps.app-token.outputs.token }}
+          use_bedrock: "true"
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@workshop"
+          allowed_bots: "spoke-sprocket-assistant[bot]"
+          claude_args: "--model us.anthropic.claude-sonnet-4-6 --max-turns 5"

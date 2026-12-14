@@ -3,7 +3,7 @@ Running lessons inside a Jupyter notebook, and building that notebook.
 
 The lessons are ordinary scripts in lessons/. `all_lessons.ipynb` puts every one
 of them in a single notebook, one code cell per lesson, so you can read and run
-the whole lab from one place instead of opening 57 files. This module does two
+the whole lab from one place instead of opening 105 files. This module does two
 things for that:
 
 1. HELPS A LESSON RUN IN A NOTEBOOK (used by `run_lesson` and `show.confirm`).

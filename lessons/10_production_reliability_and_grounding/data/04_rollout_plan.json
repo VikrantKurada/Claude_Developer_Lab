@@ -1,0 +1,118 @@
+{
+ "note": "Made-up traffic and thresholds for the simulators of steps 6 and 9. Every number printed from them is simulated.",
+ "seed": 104,
+ "clients": [
+  {
+   "name": "desk-agent",
+   "share": 0.62,
+   "lowercase_share": 0.0,
+   "calls_per_day": 420,
+   "migrates_on_day": 9,
+   "tail_days": 2,
+   "runs_on_days": null,
+   "tools": [
+    "parts_lookup",
+    "parts_search",
+    "stock_check"
+   ]
+  },
+  {
+   "name": "booking-agent",
+   "share": 0.26,
+   "lowercase_share": 0.3,
+   "calls_per_day": 160,
+   "migrates_on_day": 23,
+   "tail_days": 1,
+   "runs_on_days": null,
+   "tools": [
+    "parts_lookup",
+    "stock_check",
+    "reserve_part"
+   ]
+  },
+  {
+   "name": "stock-report-job",
+   "share": 0.12,
+   "lowercase_share": 0.0,
+   "calls_per_day": 60,
+   "migrates_on_day": 44,
+   "tail_days": 0,
+   "runs_on_days": null,
+   "tools": [
+    "stock_check",
+    "supplier_eta"
+   ]
+  },
+  {
+   "name": "month-end-audit",
+   "share": 0.0,
+   "lowercase_share": 0.0,
+   "calls_per_day": 40,
+   "migrates_on_day": null,
+   "tail_days": 0,
+   "runs_on_days": [
+    1,
+    31,
+    61
+   ],
+   "tools": [
+    "stock_check"
+   ]
+  }
+ ],
+ "window": {
+  "days": 70,
+  "announced_removal_day": 30
+ },
+ "rollout": {
+  "stages_percent": [
+   5,
+   25,
+   50,
+   100
+  ],
+  "sessions": 800,
+  "calls_per_window": 2400,
+  "max_windows_per_stage": 3,
+  "min_canary_calls": 200,
+  "max_error_gap": 0.03,
+  "baseline_error_rate": 0.02
+ },
+ "strategy_cards": [
+  {
+   "change": "add an optional 'limit' to parts_search",
+   "breaking": false,
+   "meaning_changes": false,
+   "many_tools_or_auth": false,
+   "one_team_deploys_all_clients": false
+  },
+  {
+   "change": "rename part_no to sku in parts_lookup",
+   "breaking": true,
+   "meaning_changes": false,
+   "many_tools_or_auth": false,
+   "one_team_deploys_all_clients": false
+  },
+  {
+   "change": "stock_check now counts both sites, not one",
+   "breaking": true,
+   "meaning_changes": true,
+   "many_tools_or_auth": false,
+   "one_team_deploys_all_clients": false
+  },
+  {
+   "change": "new sign-in, new scopes, nine reshaped tools",
+   "breaking": true,
+   "meaning_changes": true,
+   "many_tools_or_auth": true,
+   "one_team_deploys_all_clients": false
+  },
+  {
+   "change": "rename a field only our own nightly job reads",
+   "breaking": true,
+   "meaning_changes": false,
+   "many_tools_or_auth": false,
+   "one_team_deploys_all_clients": true
+  }
+ ]
+}

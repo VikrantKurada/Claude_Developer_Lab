@@ -1,0 +1,199 @@
+{
+ "note": "Setting names, scopes and minimum versions: from the Claude Code documentation, read in December 2026 (only the keys this lesson uses; the full reference has many more). Profiles and drafts: made up for this lesson.",
+ "keys": {
+  "permissions.allow": {"set_in": "any"},
+  "permissions.ask": {"set_in": "any"},
+  "permissions.deny": {"set_in": "any"},
+  "permissions.defaultMode": {"set_in": "any"},
+  "permissions.disableBypassPermissionsMode": {"set_in": "any"},
+  "disableAutoMode": {"set_in": "any"},
+  "permissions.disableAutoMode": {"set_in": "any"},
+  "model": {"set_in": "any"},
+  "availableModels": {"set_in": "any"},
+  "maxEffortLevel": {"set_in": "any", "since": "2.1.267"},
+  "apiKeyHelper": {"set_in": "any"},
+  "otelHeadersHelper": {"set_in": "any"},
+  "forceLoginMethod": {"set_in": "any"},
+  "forceLoginOrgUUID": {"set_in": "any"},
+  "cleanupPeriodDays": {"set_in": "any"},
+  "companyAnnouncements": {"set_in": "any"},
+  "env": {"set_in": "any"},
+  "allowedMcpServers": {"set_in": "any"},
+  "deniedMcpServers": {"set_in": "any"},
+  "enabledPlugins": {"set_in": "any"},
+  "extraKnownMarketplaces": {"set_in": "any"},
+  "hooks": {"set_in": "any"},
+  "sandbox.enabled": {"set_in": "any"},
+  "sandbox.failIfUnavailable": {"set_in": "any"},
+  "sandbox.allowUnsandboxedCommands": {"set_in": "any"},
+  "sandbox.network.allowedDomains": {"set_in": "any"},
+  "disableRemoteControl": {"set_in": "any"},
+  "minimumVersion": {"set_in": "any"},
+  "allowManagedPermissionRulesOnly": {"set_in": "managed"},
+  "allowManagedMcpServersOnly": {"set_in": "managed"},
+  "allowManagedHooksOnly": {"set_in": "managed"},
+  "strictKnownMarketplaces": {"set_in": "managed"},
+  "blockedMarketplaces": {"set_in": "managed"},
+  "sandbox.network.allowManagedDomainsOnly": {"set_in": "managed"},
+  "forceRemoteSettingsRefresh": {"set_in": "managed"},
+  "enforceAvailableModels": {"set_in": "any", "since": "2.1.175"},
+  "requiredMinimumVersion": {"set_in": "managed", "since": "2.1.163"},
+  "requiredMaximumVersion": {"set_in": "managed", "since": "2.1.163"},
+  "disableSideloadFlags": {"set_in": "managed", "since": "2.1.193"},
+  "deniedModels": {"set_in": "managed", "since": "2.1.283"},
+  "managedMcpServers": {"set_in": "managed", "since": "2.1.259"},
+  "allowedProviders": {"set_in": "managed", "since": "2.1.285"},
+  "managedSourcesBehavior": {"set_in": "managed", "since": "2.1.242"}
+ },
+ "env": {
+  "ANTHROPIC_BASE_URL": {},
+  "ANTHROPIC_AUTH_TOKEN": {},
+  "ANTHROPIC_API_KEY": {},
+  "CLAUDE_CODE_ENABLE_TELEMETRY": {},
+  "OTEL_METRICS_EXPORTER": {},
+  "OTEL_LOGS_EXPORTER": {},
+  "OTEL_EXPORTER_OTLP_PROTOCOL": {},
+  "OTEL_EXPORTER_OTLP_ENDPOINT": {},
+  "OTEL_EXPORTER_OTLP_HEADERS": {},
+  "OTEL_LOG_USER_PROMPTS": {},
+  "OTEL_LOG_ASSISTANT_RESPONSES": {"since": "2.1.193"},
+  "OTEL_LOG_TOOL_DETAILS": {},
+  "OTEL_LOG_TOOL_CONTENT": {},
+  "OTEL_LOG_RAW_API_BODIES": {},
+  "OTEL_RESOURCE_ATTRIBUTES": {},
+  "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": {},
+  "ANTHROPIC_DEFAULT_OPUS_MODEL": {},
+  "ANTHROPIC_DEFAULT_SONNET_MODEL": {},
+  "ANTHROPIC_DEFAULT_HAIKU_MODEL": {},
+  "DISABLE_TELEMETRY": {},
+  "DISABLE_AUTOUPDATER": {},
+  "OTEL_LOG_MANAGED_SETTINGS": {"since": "2.1.274"},
+  "OTEL_RESOURCE_INCLUDE_HOST": {"since": "2.1.326"}
+ },
+ "profiles": {
+  "standard": {
+   "who": "48 engineers who work on the shop, booking and parts systems",
+   "must": {
+    "permissions.disableBypassPermissionsMode": "disable",
+    "allowManagedPermissionRulesOnly": true,
+    "allowManagedMcpServersOnly": true
+   },
+   "must_deny": ["Read(./.env)", "Read(./secrets/**)"],
+   "must_env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_LOG_MANAGED_SETTINGS": "1"
+   },
+   "forbid_env": [
+    "OTEL_LOG_USER_PROMPTS",
+    "OTEL_LOG_ASSISTANT_RESPONSES",
+    "OTEL_LOG_TOOL_CONTENT",
+    "OTEL_LOG_RAW_API_BODIES"
+   ]
+  },
+  "payments": {
+   "who": "12 engineers who work on card payments, under an outside audit",
+   "must": {
+    "permissions.disableBypassPermissionsMode": "disable",
+    "allowManagedPermissionRulesOnly": true,
+    "allowManagedMcpServersOnly": true,
+    "allowManagedHooksOnly": true,
+    "disableSideloadFlags": true,
+    "sandbox.enabled": true,
+    "sandbox.failIfUnavailable": true,
+    "sandbox.allowUnsandboxedCommands": false,
+    "sandbox.network.allowManagedDomainsOnly": true,
+    "sandbox.network.allowedDomains": ["git.spoke-sprocket.example", "packages.spoke-sprocket.example"]
+   },
+   "must_deny": ["Read(./.env)", "Read(./secrets/**)"],
+   "must_env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_LOG_MANAGED_SETTINGS": "1"
+   },
+   "max_cleanup_days": 7,
+   "forbid_env": [
+    "OTEL_LOG_USER_PROMPTS",
+    "OTEL_LOG_ASSISTANT_RESPONSES",
+    "OTEL_LOG_TOOL_CONTENT",
+    "OTEL_LOG_RAW_API_BODIES",
+    "OTEL_LOG_TOOL_DETAILS"
+   ]
+  }
+ },
+ "draft_1": {
+  "model": "sonnet",
+  "permissions": {"defaultMode": "default", "allow": ["Bash(npm run test *)"], "deny": ["Read(./.env)"]},
+  "allowedMcpServers": [{"serverName": "parts-catalogue"}, {"serverName": "issue-tracker"}, {"serverName": "booking-db"}],
+  "allowManagedMcpOnly": true,
+  "forceLoginMethod": "claudeai",
+  "apiKeyHelper": "/usr/local/bin/gateway-key",
+  "env": {
+   "ANTHROPIC_BASE_URL": "https://llm-gateway.spoke-sprocket.example",
+   "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+   "OTEL_LOGS_EXPORTER": "otlp",
+   "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+   "OTEL_EXPORTER_OTLP_ENDPOINT": "https://collector.spoke-sprocket.example:4317",
+   "OTEL_LOG_USER_PROMPTS": "1"
+  }
+ },
+ "draft_2": {
+  "requiredMinimumVersion": "2.1.326",
+  "availableModels": ["opus", "sonnet", "haiku"],
+  "enforceAvailableModels": true,
+  "permissions": {
+   "defaultMode": "default",
+   "disableBypassPermissionsMode": "disable",
+   "allow": ["Bash(npm run test *)", "Bash(git diff *)"],
+   "deny": ["Read(./.env)", "Read(./secrets/**)"]
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowedProviders": ["customEndpoint"],
+  "allowedMcpServers": [
+   {"serverUrl": "https://*.mcp.spoke-sprocket.example/*"},
+   {"serverCommand": ["booking-mcp", "--read-only"]}
+  ],
+  "deniedMcpServers": [{"serverUrl": "https://staging.mcp.spoke-sprocket.example/*"}],
+  "allowManagedMcpServersOnly": true,
+  "strictKnownMarketplaces": [{"source": "github", "repo": "spoke-sprocket/agent-plugins"}],
+  "extraKnownMarketplaces": {
+   "spoke-sprocket-tools": {"source": {"source": "github", "repo": "spoke-sprocket/agent-plugins"}, "autoUpdate": false}
+  },
+  "apiKeyHelper": "/usr/local/bin/gateway-key",
+  "env": {
+   "ANTHROPIC_BASE_URL": "https://llm-gateway.spoke-sprocket.example",
+   "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+   "OTEL_METRICS_EXPORTER": "otlp",
+   "OTEL_LOGS_EXPORTER": "otlp",
+   "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+   "OTEL_EXPORTER_OTLP_ENDPOINT": "https://collector.spoke-sprocket.example:4317",
+   "OTEL_LOG_MANAGED_SETTINGS": "1",
+   "OTEL_RESOURCE_INCLUDE_HOST": "1"
+  }
+ },
+ "payments_replies": [
+  {
+   "allowManagedHooksOnly": true,
+   "disableHooks": true,
+   "cleanupPeriodDays": 30,
+   "sandbox": {"enabled": true, "allowUnsandboxedCommands": false, "network": {"allowManagedDomainsOnly": true}},
+   "env": {"OTEL_LOG_TOOL_DETAILS": "1"}
+  },
+  {
+   "allowManagedHooksOnly": true,
+   "disableSideloadFlags": true,
+   "cleanupPeriodDays": 7,
+   "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+     "allowManagedDomainsOnly": true,
+     "allowedDomains": ["git.spoke-sprocket.example", "packages.spoke-sprocket.example"]
+    }
+   }
+  }
+ ]
+}

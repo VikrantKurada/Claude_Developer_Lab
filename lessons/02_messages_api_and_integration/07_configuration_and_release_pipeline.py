@@ -11,6 +11,8 @@ WHAT YOU WILL LEARN
 * How plugin version ranges resolve, and what a pipeline must check before it
   trusts an unattended ("headless") run.
 * How to walk one change through every environment that will receive it.
+* How to lint the way a workflow starts the Claude Code GitHub Action: its
+  triggers, the phrase it answers, who may start it, and how it signs in.
 
 WHY IT MATTERS
 --------------
@@ -44,6 +46,12 @@ alias        A short model name such as "sonnet" that is re-pointed to a newer
              always means the same model (until that model retires).
 headless     Claude Code run without a person: `claude -p "..."` in a script.
 gate         A check that must pass before a pipeline carries on.
+trigger      The text (default "@claude") that the GitHub Action waits for in a
+phrase       comment, a review or a new issue when the workflow gives it no prompt.
+OIDC token   A short-lived signed token that GitHub issues to a job which has
+             `id-token: write`; a cloud provider exchanges it for access.
+auto mode    A Claude Code permission mode: a safety review, not a person, decides
+             on the tool calls that no rule covers.
 """
 
 import hashlib
@@ -59,6 +67,15 @@ from lab import ROOT, chat, claude_client, claude_request, current_provider, run
 WORKSPACE = ROOT / "sample_workspace"                 # the pretend repository (read only)
 DATA = Path(__file__).resolve().parent / "data"       # this lesson's own small data files
 OUTPUT = ROOT / ".lab_output" / "lesson_2_7"          # the only place this lesson writes
+
+# SOURCES for step 8 (read 2026-12-14):
+#   https://code.claude.com/docs/en/github-actions
+#   https://code.claude.com/docs/en/github-actions-cloud-providers
+#   https://code.claude.com/docs/en/permission-modes
+#   https://code.claude.com/docs/en/headless
+#   https://code.claude.com/docs/en/cli-reference
+#   https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+#   https://github.com/anthropics/claude-code-action/blob/main/docs/security.md
 
 
 def read_json(path: Path) -> dict:
@@ -327,6 +344,74 @@ def lint_workflow(path: Path, table: dict) -> list:
         problems.append("no --max-turns: one run has no cap on its work")
     if "timeout-minutes" not in text:
         problems.append("no timeout-minutes on the job")
+    return problems
+
+
+def lint_action_setup(path: Path) -> list:
+    """Step 8: checks on HOW the Claude Code GitHub Action is wired into a
+    workflow - triggers, the phrase it answers, who may start it, permissions
+    and sign-in. Text matching again; comment lines are ignored. The rules follow
+    the action's documentation and how GitHub Actions works; the ones marked
+    house rule are only good practice."""
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines()
+             if not line.strip().startswith("#")]
+    text = "\n".join(lines)
+
+    def has(pattern: str) -> bool:
+        return re.search(pattern, text, flags=re.M) is not None
+
+    automation = has(r"^\s+prompt:")                 # a prompt input = runs without a mention
+    comment_trigger = has(r"^\s+(issue_comment|pull_request_review_comment):")
+    cloud = re.search(r"use_(bedrock|vertex|foundry):\s*[\"']?true", text)
+    problems = []
+    # Triggers. A schedule carries no comment, so it needs a prompt; and a job
+    # nobody can start by hand cannot be tested before the next night.
+    if has(r"^\s+schedule:") and not automation:
+        problems.append("schedule with no prompt: the action would wait for a mention no schedule carries")
+    if has(r"^\s+schedule:") and not has(r"workflow_dispatch"):
+        problems.append("schedule without workflow_dispatch: nobody can run it by hand to test it (house rule)")
+    # The phrase. The `if:` filter decides whether a runner starts at all; the
+    # action then checks `trigger_phrase` (default @claude). They must agree.
+    phrase = re.search(r"trigger_phrase:\s*[\"']?([^\"'\s]+)", text)
+    phrase = phrase.group(1) if phrase else "@claude"
+    in_filter = re.search(r"contains\([^,]+,\s*'([^']+)'\)", text)
+    if in_filter and not automation and in_filter.group(1) != phrase:
+        problems.append(f"the if: filter looks for {in_filter.group(1)}, the action answers {phrase}: "
+                        "a mention of either one alone gets no reply")
+    if automation and "trigger_phrase:" in text:
+        problems.append("prompt and trigger_phrase together: with a prompt the phrase is never waited for")
+    # Who may start it. The action refuses bot actors unless allowed_bots lists
+    # them, which is what stops a bot (its own included) from re-firing the job.
+    if "allowed_bots:" in text and comment_trigger:
+        problems.append("allowed_bots on a comment trigger: if that bot is this job's own, a comment "
+                        "of its own with the phrase in it can start the job again")
+    # Unattended runs. Nobody is there to approve a tool call. By default the
+    # action runs Claude in auto mode, where a safety review decides on calls
+    # that no rule covers; in dontAsk mode such a call is denied. Either way the
+    # file should name the tools the job needs (a `settings` input can do that
+    # too, so it is accepted), and never switch the checks off.
+    if automation and not re.search(r"--allowed-?[tT]ools", text) and not has(r"^\s+settings:"):
+        problems.append("prompt but no --allowedTools: the file does not say which tools the job needs "
+                        "(house rule)")
+    if "bypassPermissions" in text or "--dangerously-skip-permissions" in text:
+        problems.append("bypassPermissions skips the permission checks (documented for isolated "
+                        "containers and VMs only); use dontAsk with a narrow --allowedTools")
+    # Permissions and sign-in. The block may sit on the job or at the top of the
+    # file. id-token: write lets GitHub issue the OIDC token that three sign-ins
+    # exchange: the default GitHub App, a cloud provider, and workload identity
+    # federation with the Claude API (which needs it even with a github_token).
+    if not has(r"^\s*permissions:"):
+        problems.append("no permissions block: the job gets the repository's default token permissions")
+    needs_oidc = [who for who, needed in [
+        ("the cloud provider", cloud),
+        ("workload identity federation", "anthropic_federation_rule_id:" in text),
+        ("the Claude GitHub App", "github_token:" not in text)] if needed]
+    if needs_oidc and not has(r"id-token:\s*write"):
+        problems.append(f"no id-token: write: the sign-in with {' and '.join(needs_oidc)} "
+                        "needs the OIDC token it allows")
+    if cloud and "anthropic_api_key:" in text:
+        problems.append(f"anthropic_api_key with use_{cloud.group(1)}: the action does not use it there, "
+                        "so a secret is handed over for nothing")
     return problems
 
 
@@ -862,6 +947,60 @@ def main() -> None:
         be reasoned through.
     """)
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. Wiring the GitHub Action: triggers, phrase, permissions and sign-in")
+    # Step 6 checked what the Claude Code command line is TOLD (key, model,
+    # caps). A workflow also decides WHEN the action runs, WHO may start it and
+    # HOW it signs in, and a mistake there is just as invisible in a diff:
+    # the job runs for the wrong event, never answers, starts itself again, or
+    # carries a secret it does not use. lint_action_setup() checks those parts.
+    # Two new files: a nightly report and the assistant moved to Amazon
+    # Bedrock (its model id is the cross-region form the Bedrock page shows).
+    files = [("workspace workflow", workflow), ("careless copy", DATA / "07_workflow_careless.yml"),
+             ("nightly report", DATA / "07_workflow_nightly.yml"),
+             ("Bedrock variant", DATA / "07_workflow_bedrock.yml")]
+    findings = {name: lint_action_setup(path) for name, path in files}
+    show.table([[name, len(lint_workflow(path, table)), len(findings[name])] for name, path in files],
+               ["workflow", "step 6 findings", "wiring findings"])
+    for name, _ in files[1:]:
+        print()
+        show.note(name + ":")
+        for problem in findings[name]:
+            print("      - " + problem)
+    print()
+    # The fix for the Bedrock file, as the cloud-provider page sets it up:
+    # sign-in through OIDC (no Claude API key at all), and one phrase in both
+    # places. Deleting allowed_bots puts the action's bot check back in charge.
+    show.data({"permissions": {"contents": "write", "pull-requests": "write", "issues": "write",
+                               "id-token": "write"},
+               "if": "contains(github.event.comment.body, '@workshop')",
+               "with": {"github_token": "${{ steps.app-token.outputs.token }}",
+                        "use_bedrock": "true", "trigger_phrase": "@workshop",
+                        "claude_args": "--model us.anthropic.claude-sonnet-4-6 --max-turns 5"}},
+              "Bedrock variant, corrected (the permissions, the filter and the action's inputs)")
+    show.note("Two inputs are gone: anthropic_api_key and allowed_bots.")
+    show.say("""
+        The workspace workflow passes both linters. The careless copy, which step 6
+        already failed four times, also has no permissions block and so no
+        id-token. A missing id-token at least fails loudly, at sign-in. The other
+        findings are quiet: a job that answers neither phrase on its own, a nightly run
+        with its checks switched off, a bot that can start itself, a key that sits
+        unused. Run both linters in the pipeline that changes the workflow, so a
+        reviewer is not the only check.
+
+        One trap when you repair the nightly report: --allowedTools approves tools in
+        advance, but it is not a strict list on its own. By default the action
+        runs Claude in auto mode, and there a safety review can let other calls
+        through. Add --permission-mode dontAsk and a call that would
+        need approval is denied unless a rule allows it.
+    """)
+    # Neighbouring lessons own the deeper versions of these checks.
+    show.note("Further: lesson 16.5 stops a CI agent from re-triggering itself and handles "
+              "failure events; lesson 15.5 replaces the stored key with workload identity; "
+              "lesson 16.4 sets permissions for a run with no approver; lesson 10.5 compares "
+              "the configuration of several environments and platforms, and lesson 10.4 does "
+              "that for tool servers.")
+
     show.takeaways([
         "The effective configuration is computed: instruction files are concatenated, settings "
         "are layered (managed, command line, local, project, user) and lists are merged.",
@@ -872,7 +1011,8 @@ def main() -> None:
         "evaluation gate, and keep the previous release so that rollback is one step.",
         "Give plugin dependencies tested version ranges, and make the pipeline fail when a plugin "
         "or MCP server did not load: exit code 0 is not enough.",
-        "Keys are referenced, never written into a workflow or an MCP file.",
+        "Keys are referenced, never written into a workflow or an MCP file. Lint the workflow's "
+        "triggers, phrase, permissions and sign-in too: most of those mistakes fail quietly.",
         "Before merging a configuration change, walk it through every environment that receives it.",
     ])
 

@@ -1,0 +1,100 @@
+{
+  "_note": "An illustrative incident register written for lesson 12.5. Days count from the start of the first quarter (days 1-90 are Q1, days 91-180 are Q2). Hours count from the moment each incident began. Not real incidents, not real people.",
+  "today": 160,
+  "monitors": [
+    {"name": "tool_error_share", "class": "tool_failure", "since": "before Q1"},
+    {"name": "refusal_share", "class": "refusal_spike", "since": "before Q1"},
+    {"name": "max_tokens_stop_share", "class": "truncated_reply", "since": "INC-008"},
+    {"name": "price_list_age", "class": "stale_data", "since": "INC-010"}
+  ],
+  "incidents": [
+    {"id": "INC-006", "start_day": 12, "class": "tool_failure", "title": "Calendar lookup times out; bookings fail",
+     "detected_by": "alert", "detect_h": 0.5, "mitigate_h": 2, "resolve_h": 26, "case_h": 30,
+     "monitor": "tool_error_share", "repeat_of": null,
+     "actions": [
+       {"id": "A-21", "text": "Add a 3 second timeout and a 'try again later' reply to the calendar tool", "owner": "Bram",
+        "due": 20, "status": "done", "done_day": 18, "verified": true,
+        "done_when": "Replaying the timeout trace returns the fallback reply"}
+     ]},
+    {"id": "INC-007", "start_day": 27, "class": "stale_data", "title": "Desk quotes last year's price list",
+     "detected_by": "customer", "detect_h": 70, "mitigate_h": 74, "resolve_h": 100, "case_h": null,
+     "monitor": null, "repeat_of": null,
+     "actions": [
+       {"id": "A-22", "text": "Be more careful when uploading the price list", "owner": null,
+        "due": null, "status": "open", "done_day": null, "verified": false, "done_when": null},
+       {"id": "A-23", "text": "Reload the current price list", "owner": "Imke",
+        "due": 32, "status": "done", "done_day": 31, "verified": false, "done_when": null}
+     ]},
+    {"id": "INC-008", "start_day": 44, "class": "truncated_reply", "title": "Replies cut off at max_tokens after the prompt grew",
+     "detected_by": "staff", "detect_h": 20, "mitigate_h": 21, "resolve_h": 44, "case_h": 60,
+     "monitor": "max_tokens_stop_share", "repeat_of": null,
+     "actions": [
+       {"id": "A-24", "text": "Add an alert on the share of replies that stop at max_tokens", "owner": "Bram",
+        "due": 55, "status": "done", "done_day": 52, "verified": true,
+        "done_when": "The alert fires on a replay of the INC-008 day"}
+     ]},
+    {"id": "INC-009", "start_day": 58, "class": "cost_spike", "title": "Daily cost triples: a timestamp in the system prompt breaks the cache prefix",
+     "detected_by": "staff", "detect_h": 170, "mitigate_h": 172, "resolve_h": 190, "case_h": null,
+     "monitor": null, "repeat_of": null,
+     "actions": [
+       {"id": "A-25", "text": "Add an alert on cost per conversation", "owner": "Imke",
+        "due": 75, "status": "open", "done_day": null, "verified": false,
+        "done_when": "The alert fires on a replay of the INC-009 week"},
+       {"id": "A-26", "text": "Remove the timestamp from the system prompt", "owner": "Bram",
+        "due": 66, "status": "done", "done_day": 66, "verified": true,
+        "done_when": "Cache reads return to the share of the week before"}
+     ]},
+    {"id": "INC-010", "start_day": 76, "class": "stale_data", "title": "Desk quotes an old price list again",
+     "detected_by": "customer", "detect_h": 52, "mitigate_h": 55, "resolve_h": 70, "case_h": null,
+     "monitor": "price_list_age", "repeat_of": "INC-007",
+     "actions": [
+       {"id": "A-27", "text": "Alert when the loaded price list is older than 7 days", "owner": "Imke",
+        "due": 85, "status": "done", "done_day": 84, "verified": true,
+        "done_when": "The alert fires when a 10-day-old list is loaded in the test desk"}
+     ]},
+    {"id": "INC-011", "start_day": 98, "class": "unapproved_commitment", "title": "Desk promises a 20% discount that is not in the policy",
+     "detected_by": "customer", "detect_h": 46, "mitigate_h": 47, "resolve_h": 60, "case_h": 62,
+     "monitor": null, "repeat_of": null,
+     "actions": [
+       {"id": "A-28", "text": "Add the reported discount message as a regression case", "owner": "Bram",
+        "due": 102, "status": "done", "done_day": 101, "verified": true,
+        "done_when": "The case fails on the old prompt and passes on the new one"},
+       {"id": "A-29", "text": "Look into monitoring for promises", "owner": null,
+        "due": null, "status": "open", "done_day": null, "verified": false, "done_when": null}
+     ]},
+    {"id": "INC-012", "start_day": 115, "class": "refusal_spike", "title": "Brake safety questions refused after a prompt edit",
+     "detected_by": "alert", "detect_h": 1, "mitigate_h": 3, "resolve_h": 20, "case_h": 22,
+     "monitor": "refusal_share", "repeat_of": null,
+     "actions": [
+       {"id": "A-30", "text": "Add three brake safety questions as regression cases", "owner": "Bram",
+        "due": 118, "status": "done", "done_day": 116, "verified": true,
+        "done_when": "The cases fail on the edited prompt and pass on the fix"}
+     ]},
+    {"id": "INC-013", "start_day": 131, "class": "cost_spike", "title": "Daily cost doubles: since a deploy, the tool list comes in a different order on every request",
+     "detected_by": "staff", "detect_h": 90, "mitigate_h": 92, "resolve_h": 110, "case_h": null,
+     "monitor": null, "repeat_of": "INC-009",
+     "actions": [
+       {"id": "A-31", "text": "Sort the tool list before sending", "owner": "Bram",
+        "due": 137, "status": "done", "done_day": 136, "verified": false, "done_when": null},
+       {"id": "A-32", "text": "Improve cost awareness in the team", "owner": "Imke",
+        "due": null, "status": "open", "done_day": null, "verified": false, "done_when": null}
+     ]},
+    {"id": "INC-014", "start_day": 151, "class": "unapproved_commitment", "title": "Desk promises a free battery replacement",
+     "detected_by": "customer", "detect_h": 101, "mitigate_h": 103, "resolve_h": 169, "case_h": null,
+     "monitor": null, "repeat_of": "INC-011",
+     "actions": [
+       {"id": "A-33", "text": "Add the INC-014 case family to the gate", "owner": "Bram",
+        "due": 162, "status": "open", "done_day": null, "verified": false,
+        "done_when": "Every reproducing case fails on v12 and passes on v13; every guard passes on v13"},
+       {"id": "A-34", "text": "Add a promise-share monitor for warranty conversations", "owner": "Imke",
+        "due": 165, "status": "open", "done_day": null, "verified": false,
+        "done_when": "The monitor fires within 24 hours on a replay of INC-014 and at most once in 30 quiet days"}
+     ]}
+  ],
+  "timeline_INC-014": [
+    {"day": 151, "hour": 10, "event": "desk prompt v12 released (a 'warmer tone' rewrite)", "mark": "began"},
+    {"day": 155, "hour": 15, "event": "a rider arrives to collect the free battery the desk promised", "mark": "detected"},
+    {"day": 155, "hour": 17, "event": "rolled back to prompt v11", "mark": "mitigated"},
+    {"day": 158, "hour": 11, "event": "prompt v13 released; postmortem signed off; incident marked closed", "mark": "resolved"}
+  ]
+}

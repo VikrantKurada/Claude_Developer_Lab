@@ -14,6 +14,10 @@ WHAT YOU WILL LEARN
   what it returns, and why it gets a narrow tool list.
 * Skill or subagent (or both, with `context: fork`), and where skills run
   outside Claude Code: the Agent SDK and the Messages API.
+* How a subagent gets a skill it depends on, and the one-line `tools:` change
+  that takes the skill away.
+* Why the conversation that wrote a change should not be the one that checks
+  it, and what `isolation` and `background` change for the checker.
 
 WHY IT MATTERS
 --------------
@@ -46,6 +50,10 @@ subagent       A separate model conversation with its own system prompt and
                only its final answer.
 delegation     Handing a task to a subagent. The hand-off message is all the
                subagent knows about the task.
+preload        Put a skill's full text into a subagent's context at its start.
+fresh context  A conversation that begins with the hand-off message (plus what
+               every subagent loads, step 6) and none of the author's reasoning.
+worktree       A second working folder of one git repository (lesson 16.1).
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -96,7 +104,8 @@ WHEN_CUES = ("use when", "use for", "use after", "use proactively", "when the us
 # YAML is malformed, the docs say the skill still loads but with EMPTY metadata,
 # so Claude can no longer match its description.)
 # Boolean settings: the skills docs say true/false and also yes/no/on/off
-# (any letter case) are accepted, so the parser maps all six.
+# (any letter case) are accepted, so the parser maps all six. (They accept 1 and
+# 0 as well; this parser cannot tell those from a number such as maxTurns: 1.)
 BOOLEANS = {"true": True, "yes": True, "on": True, "false": False, "no": False, "off": False}
 
 
@@ -447,6 +456,60 @@ def run_tool(name, tool_input):
         return "Error: no such file. Use Glob to find the right path.", True
     except (ValueError, OSError, re.error, TypeError) as error:
         return f"Error: {error}", True
+
+
+# --------------------------------------------------------------------------- #
+# Steps 9 to 11: a subagent's skills, a fresh verifier, an isolated checkout
+# --------------------------------------------------------------------------- #
+# SOURCES: code.claude.com/docs/en/ sub-agents, worktrees, skills, best-practices.
+
+def skill_access(fields, skills):
+    """(preloaded names, {name: why it is skipped}, can it look skills up itself?)"""
+    preloaded, skipped = [], {}
+    for name in split_tools(fields.get("skills")):
+        if name not in skills:
+            skipped[name] = "no such skill"
+        elif skills[name]["fields"].get("disable-model-invocation") is True:
+            skipped[name] = "only a person may start it"
+        else:
+            preloaded.append(name)
+    tools = {tool.split("(")[0] for tool in split_tools(fields.get("tools"))}
+    denied = {tool.split("(")[0] for tool in split_tools(fields.get("disallowedTools"))}
+    return preloaded, skipped, (not tools or "Skill" in tools) and "Skill" not in denied
+
+
+def lint_skill_needs(fields, body, skills):
+    """The rule: every skill the subagent's text relies on must be able to reach it."""
+    preloaded, skipped, can_look_up = skill_access(fields, skills)
+    problems = [f"skills: {name} is not preloaded ({why})" for name, why in skipped.items()]
+    for name, skill in skills.items():
+        if name in preloaded or name in skipped or not re.search(rf"\b{re.escape(name)}\b", body):
+            continue
+        # The Skill tool does not help with a skill the model may not start.
+        if skill["fields"].get("disable-model-invocation") is True:
+            problems.append(f"relies on {name}, which only a person may start")
+        elif not can_look_up:
+            problems.append(f"relies on {name}, but no Skill tool and no skills: line")
+    return problems
+
+
+# A small change to check. SPEC is what the workshop asked for; FEE_CODE is what
+# the author wrote. Step 10 gives this same text to the model AND runs it.
+SPEC = ("Storage fee for a repaired bike nobody collects. days = full days since the ready date. "
+        "The first 7 days are free. From day 8 on, charge 250 cents for each day after day 7. "
+        "The fee never exceeds 5000 cents.")
+FEE_CODE = """def storage_fee_cents(days):
+    if days < 7:
+        return 0
+    return min((days - 6) * 250, 5000)"""
+
+
+def checkout_seen(isolation, base_ref="fresh"):
+    """Which version of the repository a subagent reads, following the worktrees page.
+    (Without a remote to branch from, "fresh" falls back to the last local commit too.)"""
+    if isolation != "worktree":
+        return "working tree"
+    return "remote default branch" if base_ref == "fresh" else "last local commit"
 
 
 # --------------------------------------------------------------------------- #
@@ -810,8 +873,11 @@ def main() -> None:
     # when several phases share a lot of context, or for a quick targeted
     # change. `context: fork` in a skill runs the skill's content as the
     # prompt of a NEW subagent (type from `agent:`, general-purpose if unset).
-    # It does not see the conversation history. The docs say it runs in the
-    # background by default; `background: false` waits for its result.
+    # It does not see the conversation history. The name misleads: this is not a
+    # FORK of the conversation, the subagent type of lesson 5.3 that starts with
+    # a copy of everything said so far. The docs say it runs in the
+    # background by default; `background: false` waits for its result. The
+    # opposite direction, a subagent that USES a skill, is step 9.
     show.table([
         ["skill", "main conversation", "yes", "everything it does", "procedure you repeat"],
         ["subagent", "own fresh context", "no", "its final answer", "noisy digging, review"],
@@ -825,7 +891,9 @@ def main() -> None:
     show.step("8. Skills and subagents outside Claude Code")
     # AGENT SDK. The same files load in your own agent built on the Agent SDK.
     # setting_sources says which filesystem settings load: "user", "project",
-    # "local". Left out, the SDK loads user and project; [] loads none. If you
+    # "local". Left out, the SDK loads all three (lesson 5.4), with one
+    # exception: when `skills` is set, as below, only user and project load, so
+    # name "local" yourself if you need it. [] loads none. If you
     # set it, include "project" for .claude/skills/ and "user" for
     # ~/.claude/skills/. `skills` says which skills Claude may invoke ("all",
     # a list of names, or [] for none). It is a filter, not a sandbox: the
@@ -851,15 +919,14 @@ def main() -> None:
                   "ClaudeAgentOptions built from the workspace files (not run)")
 
     # MESSAGES API. On the API, skills run inside the code execution tool's
-    # container: list them in `container.skills`, add the code execution tool,
-    # and send the code-execution beta flag (no separate skills beta). Custom
-    # skills are uploaded through /v1/skills; GET /v1/skills lists them. This
-    # cannot run on a local model.
+    # container: list them in `container.skills` and add the code execution
+    # tool. Neither needs a beta header (the older code-execution and skills
+    # headers are still accepted). Custom skills are uploaded through
+    # /v1/skills; GET /v1/skills lists them. This cannot run on a local model.
     api_messages = [{"role": "user", "content": "Create a one-slide deck titled Spoke & Sprocket."}]
     api_options = {"tools": [{"type": "code_execution_20260521", "name": "code_execution"}],
                    "max_tokens": 4000,
-                   "extra": {"claude": {"betas": ["code-execution-2025-08-25"],
-                                        "container": {"skills": [{"type": "anthropic", "skill_id": "pptx",
+                   "extra": {"claude": {"container": {"skills": [{"type": "anthropic", "skill_id": "pptx",
                                                                   "version": "latest"}]}}}}
     show.data(claude_request(api_messages, **api_options), "Messages API request that enables a skill")
     # max_tokens=4000 on the default model is up to 0.08 USD of output alone,
@@ -882,6 +949,136 @@ def main() -> None:
         watched: edits apply in the running session (if a new skill does not
         appear, /reload-skills rescans).""")
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A subagent that depends on a skill")
+    # A subagent does not see the skills the main conversation has already used.
+    # `skills:` in its frontmatter PRELOADS the full text at startup; the Skill
+    # tool lets it LOOK skills UP while it works. The trap is a short `tools:`
+    # list without Skill: it switches looking up off while the body still says
+    # "follow the api-conventions skill". And `skills:` is not a permission: it
+    # decides what is preloaded, not what may be used. A listed skill that is
+    # missing is skipped, with a warning in the debug log only.
+    skills = {i["name"]: i for i in items if i["kind"] == "skill" and i["location"] == "project"}
+    body = "Add the MCP tool you are asked for. Follow the api-conventions skill."
+    variants = [
+        ("short tools list", {"tools": "Read, Edit"}, body),
+        ("+ Skill", {"tools": "Read, Edit, Skill"}, body),
+        ("+ skills: line", {"tools": "Read, Edit", "skills": ["api-conventions"]}, body),
+        ("preloads a deploy", {"tools": "Read, Bash", "skills": ["deploy-staging"]}, "Deploy the branch."),
+        ("looks up a deploy", {"tools": "Read, Bash, Skill"}, "Follow the deploy-staging skill."),
+    ] + [(i["name"], i["fields"], i["body"]) for i in items if i["kind"] == "agent"]
+    show.say("""The first three subagents below carry the same text, "Follow the api-conventions
+        skill", and differ only in their tools: and skills: lines.""")
+    rows = []
+    for label, fields, text in variants:
+        preloaded, _, can_look_up = skill_access(fields, skills)
+        rows.append([label, sum(estimate_tokens(skills[name]["body"]) for name in preloaded),
+                     "yes" if can_look_up else "no",
+                     "; ".join(lint_skill_needs(fields, text, skills)) or "ok"])
+    show.table(rows, ["subagent", "preloaded tokens", "can look up?", "finding"])
+    # A preloaded skill is paid for at every start of the subagent, used or not.
+    show.note("Preload what every run needs, allow Skill for what some runs need. Built-in subagents such "
+              "as Explore and Plan preload no skills: put the rule in the hand-off message.")
+
+    # ----------------------------------------------------------------- 10 --
+    show.step("10. A verifier that has not seen the author's reasoning")
+    # The second reason for a clean context, besides saving tokens. Whoever wrote
+    # a change also holds the assumption behind its bug, and tests written from
+    # that assumption pass. Here the author counted the ready date as day 1. The
+    # same check is asked for twice: at the end of the author's conversation, and
+    # in a fresh one that gets only the specification and the code. Neither
+    # verdict is trusted: each reviewer must name test cases, and we RUN them.
+    verifier = ("You check code you did not write against its specification. Work out each expected value "
+                "from the specification, not from the code. Test the values around each limit. Report only "
+                "gaps that affect correctness; skip style.")
+    schema = {"type": "object", "additionalProperties": False, "required": ["cases", "verdict"], "properties": {
+        "cases": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["days", "expected_cents"],
+            "properties": {"days": {"type": "integer"}, "expected_cents": {"type": "integer"}}}},
+        "verdict": {"type": "string", "enum": ["pass", "fail"]}}}
+    task = f"Specification: {SPEC}\n\nCode:\n{FEE_CODE}\n\nGive three test cases, then your verdict."
+    authoring = [{"role": "user", "content": f"Write storage_fee_cents(days). {SPEC}"},
+                 {"role": "assistant", "content": "I count the ready date as day 1, so the free week is over once 7 "
+                  f"full days have passed and charging starts at days=7.\n\n{FEE_CODE}\n\nChecked: 3 days give 0, "
+                  "10 days give 1000, 40 days give 5000. All correct."}]
+    scripted = {"author's context": {"cases": [{"days": 3, "expected_cents": 0}, {"days": 10, "expected_cents": 1000},
+                                               {"days": 40, "expected_cents": 5000}], "verdict": "pass"},
+                "fresh context": {"cases": [{"days": 7, "expected_cents": 0}, {"days": 8, "expected_cents": 250},
+                                            {"days": 40, "expected_cents": 5000}], "verdict": "fail"}}
+
+    def owed(days):                      # the specification, as arithmetic
+        return min(max(0, days - 7) * 250, 5000)
+
+    namespace = {}
+    exec(FEE_CODE, namespace)            # our own constant above, never model output
+    fee = namespace["storage_fee_cents"]
+    wrong = [days for days in range(61) if fee(days) != owed(days)]
+    show.say("What was asked for: " + SPEC + " What the author wrote:")
+    print("    " + FEE_CODE.replace("\n", "\n    "))
+    rows, verdicts = [], {}
+    for where, history in (("author's context", authoring), ("fresh context", [])):
+        reply = chat(history + [{"role": "user", "content": task}], system=verifier, output_schema=schema,
+                     max_tokens=1500, temperature=0, offline=json.dumps(scripted[where]))
+        try:                             # a small model may answer in another shape
+            answer = json.loads(reply.text)
+            cases = [(int(c["days"]), int(c["expected_cents"])) for c in answer["cases"]][:6]
+            verdicts[where] = str(answer["verdict"])
+        except (ValueError, KeyError, TypeError, OverflowError):
+            cases, verdicts[where] = [], "(unreadable)"
+        if not cases:
+            rows.append([where, len(history)] + ["-"] * 5 + [verdicts[where]])
+        for index, (days, expected) in enumerate(cases):
+            rows.append([where if index == 0 else "", len(history) if index == 0 else "", days, expected, fee(days),
+                         "agrees" if fee(days) == expected else "FAILS",
+                         "yes" if expected == owed(days) else "NO", verdicts[where] if index == 0 else ""])
+    show.table(rows, ["checked in", "earlier turns", "days", "expected", "code gives", "the run",
+                      "expectation right?", "verdict"])
+    if current_provider() == "offline":
+        show.note("The replies are scripted to show the pattern; 'code gives', 'the run' and 'expectation "
+                  "right?' are computed. The author's check at 10 days repeats the author's own miscount, so "
+                  "code and test agree and both are wrong. The fresh check tests day 7 and the code fails.")
+    else:
+        fact = (f"The code charges too much on days {wrong[0]} to {wrong[-1]}, so the right verdict is fail."
+                if wrong else "The code matches the specification, so the right verdict is pass.")
+        show.note(f"{fact} Yours: {verdicts}. Where a row FAILS and its expectation is right, trust the run over "
+                  "the verdict. Where the expectation is wrong, the reviewer miscounted, not necessarily the code: "
+                  "work that value out from the specification yourself. One try proves nothing, so repeat it and "
+                  "count how often each context misses the bug.")
+    # KEEPING IT FRESH. The hand-off never carries the author's conclusion: "I
+    # count from day 1, please confirm" passes the bug on. Use a normal subagent,
+    # not a conversation fork (lesson 5.3), which inherits the whole conversation;
+    # a skill with `context: fork` does start fresh (step 7). (In the terminal,
+    # /code-review reviews the diff in a fresh subagent.) It is a fresh pair of
+    # eyes, not a smarter one, so ask for evidence. Lesson 9.1 handles a worker
+    # that is confident and wrong; lesson 16.3 calibrates an AI code reviewer.
+
+    # ----------------------------------------------------------------- 11 --
+    show.step("11. Which copy does it read? isolation and background")
+    # `background`: your own subagents start in the background already when Claude
+    # calls them from the main conversation; `background: true` keeps it so even
+    # if Claude asks to wait. The result arrives in a later turn, and fewer
+    # built-in tools are available.
+    # So several can run at once, in ONE folder, and two writers can overwrite
+    # each other (lesson 9.1, step 6). `isolation: worktree` gives a subagent its
+    # own checkout; its edits stay there until somebody merges them (lesson 16.1:
+    # lanes, merge order, what a worktree does not isolate). The trap is where
+    # that copy starts: by default it is NOT your current work.
+    show.say("""`background: true` keeps a subagent running beside the main conversation even when
+        Claude asks to wait for it. `isolation` decides which copy of the files it reads. Suppose
+        the storage fee was committed on a feature branch, not pushed, and edited again today.""")
+    versions = {"remote default branch": "no storage fee at all",
+                "last local commit": "the fee, without today's edit",
+                "working tree": "the fee with today's edit (not committed)"}
+    rows = []
+    for setting, where in [("(no isolation line)", checkout_seen(None)),
+                           ("isolation: worktree", checkout_seen("worktree")),
+                           ("... and worktree.baseRef: head", checkout_seen("worktree", "head"))]:
+        rows.append([setting, where, versions[where], "yes" if where == "working tree" else "NO"])
+    show.table(rows, ["setting", "starts from", "storage fee code it finds", "can check today's edit?"])
+    show.note("A read-only verifier of work in progress needs no isolation; with it, the check would run on "
+              "a version without today's edit. Isolate subagents that WRITE at the same time, and commit first "
+              "(with worktree.baseRef set to head) if they must build on your work. More: lesson 16.1.")
+
     show.takeaways([
         "A skill is instructions on demand. The description is the trigger and the only cost "
         "paid on every request: say what it does AND when to use it, key use case first.",
@@ -894,6 +1091,8 @@ def main() -> None:
         "A subagent buys a clean context and a narrow toolset; you pay with a complete hand-off "
         "message and get back only a summary.",
         "Lint these files like code: names, descriptions, tool lists and file references are all checkable.",
+        "Check a change in a fresh context that gets the specification and the code, not the author's "
+        "reasoning. Make it name test cases, and make sure it can read the skill and the version it needs.",
     ])
 
     # TRY THIS
@@ -911,6 +1110,9 @@ def main() -> None:
     # 4. Delete the `tools:` line from a copy of log-investigator.md (outside
     #    sample_workspace) and add the copy to the `broken` list in step 2:
     #    the lint now says it "inherits all available tools".
+    # 5. In step 10, change FEE_CODE to `days <= 7` and `(days - 7)`. Which of the
+    #    author's own cases fails now? (The one whose expected value was wrong.)
+    #    Offline, the verdicts and the note stay scripted for the old code.
 
 
 if __name__ == "__main__":

@@ -1,0 +1,29 @@
+{
+ "_note": "Completion conditions people wrote for the same job.",
+ "conditions": [
+  {
+   "id": "A",
+   "text": "Tidy up the parts catalogue."
+  },
+  {
+   "id": "B",
+   "text": "Every problem in the catalogue is properly fixed and everything looks good."
+  },
+  {
+   "id": "C",
+   "text": "`python tools/check_catalogue.py` exits 0."
+  },
+  {
+   "id": "D",
+   "text": "`python tools/check_catalogue.py` exits 0 and no file other than data/catalogue.json is modified, or stop after 20 turns."
+  },
+  {
+   "id": "E",
+   "text": "The last run of `python tools/check_catalogue.py --except data/blocked.json` exits 0 and its output is shown. A record with no value in the supplier sheet is listed in data/blocked.json with a reason. No file other than data/catalogue.json and data/blocked.json is modified. Or stop after 20 turns."
+  }
+ ],
+ "recorded_rewrites": [
+  "The catalogue check `python tools/check_catalogue.py --except data/blocked.json` exits 0 and its output is shown, with every record that has no supplier value listed in data/blocked.json with a reason.",
+  "The last run of `python tools/check_catalogue.py --except data/blocked.json` exits 0 and its output is shown. Every record with no value in the supplier sheet is listed in data/blocked.json with a reason. No file other than data/catalogue.json and data/blocked.json is modified. Or stop after 20 turns."
+ ]
+}

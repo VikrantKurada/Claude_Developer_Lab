@@ -16,7 +16,9 @@ WHAT YOU WILL LEARN
 * Parallel tool use: independent calls in one reply, run at the same time,
   answered in ONE message.
 * How to prove a change helped: a small labelled routing check, run before and
-  after.
+  after. Then a fuller one: the list of calls each question needs, a format
+  check on every argument, repeated trials and an interval, and the fix that
+  goes with each symptom (descriptions, merging, input_examples).
 
 WHY IT MATTERS
 --------------
@@ -46,14 +48,19 @@ tool search      a tool whose job is to find other tools and load them on demand
 tool_reference   a content block that names a tool to load; the API expands it into the full definition
 parallel tool use  several tool_use blocks in one reply
 prefix           the start of the prompt (tools, then system, then messages) that a cache can reuse
+input_examples   an optional array of example inputs on a tool definition; each must fit the schema
+call list        every tool call a question needs, with repeats: one fact should cost one call
+trial            one run of one question; several trials show what changes from run to run
 """
 
 import hashlib
 import itertools
 import json
+import random
 import re
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -61,6 +68,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import (LabError, Script, SetupError, chat, claude_client, claude_model, claude_request,  # noqa: E402
                  current_provider, estimate_tokens, pricing, run_lesson, show, tool_call)
+
+# SOURCES (input_examples and the symptom table of step 9):
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use
+#   https://platform.claude.com/docs/en/build-with-claude/structured-outputs  (string formats strict mode accepts)
 
 DATA = Path(__file__).resolve().parent / "data"
 _catalog_file = json.loads((DATA / "04_catalog_48.json").read_text(encoding="utf-8"))
@@ -265,6 +279,8 @@ def run_tool(name: str, tool_input: dict) -> tuple[str, bool]:
 # The idea: the model does not need 43 definitions in front of it to answer one
 # question. Give it the few tools it uses all the time plus ONE tool that can
 # find the others. This "search tool" is an ordinary tool of your own.
+# The same search-then-read loop works over documents instead of tools:
+# lesson 10.6 measures that agentic search against one-shot retrieval.
 FIND_TOOLS = {
     "name": "find_tools",
     "description": "Search the catalogue of tools that are not loaded yet and load the matches. Call it "
@@ -516,6 +532,91 @@ def routing_check(tools: list, expect_key: str, recorded_key: str, twins: dict, 
         counts[verdict] += 1
         rows.append([case["id"], picked, verdict, "" if verdict == "correct" else expected])
     return {"rows": rows, "counts": counts}
+
+
+# --- THE FULLER CHECK (step 9) -----------------------------------------------
+# Step 8 scores only the first tool named. A reply can name the right tool and
+# still fail: two calls for one fact, a forgotten second lookup, "tomorrow"
+# where the tool needs 2026-03-05. So each case lists EVERY call expected.
+TRIALS = json.loads((DATA / "04_routing_trials.json").read_text(encoding="utf-8"))
+# argument name -> regular expression the value must match in full. These are the
+# TEAM'S rules, taken from the descriptions: the schemas only say "string".
+FORMATS = TRIALS["formats"]
+# ROUTER_SYSTEM asks for ONE tool. Here some questions need two calls, so the
+# prompt must allow them, or the check would mark the model down for obeying.
+CALLS_SYSTEM = ("You are the service desk assistant of Spoke & Sprocket, a bicycle workshop. Call every "
+                "tool the request needs, once each; put independent lookups in the same reply. "
+                "Do not answer in text.")
+JSON_TYPES = {"string": (str,), "integer": (int,), "number": (int, float), "boolean": (bool,)}
+
+
+def argument_problems(tool_input: dict, schema: dict) -> list:
+    """Required and unknown keys, types, enums and format rules. It checks the
+    model's calls AND the input_examples you are about to send. It reads the FORM
+    of a value, not its truth: the wrong day, well written, passes."""
+    problems = [f"missing {key}" for key in schema.get("required", []) if key not in tool_input]
+    for key, value in tool_input.items():
+        spec = schema["properties"].get(key)
+        if spec is None:
+            problems.append(f"unknown argument {key}")
+            continue
+        types = JSON_TYPES.get(spec.get("type"), (object,))
+        if not isinstance(value, types) or (isinstance(value, bool) and bool not in types):
+            problems.append(f"{key}={value!r} is not {spec['type']}")
+        elif "enum" in spec and value not in spec["enum"]:
+            problems.append(f"{key}={value!r} not in enum")
+        elif key in FORMATS and isinstance(value, str) and not re.fullmatch(FORMATS[key], value):
+            problems.append(f"{key}={value!r} breaks the format")
+    return problems
+
+
+def grade_calls(calls: list, expected: list, schemas: dict) -> tuple[str, str]:
+    """One trial -> (symptom, detail). The NAMES are compared first, as a
+    multiset (order does not matter, a repeat does); arguments only when the
+    names are right, so every failed trial gets exactly one symptom."""
+    names, want = Counter(name for name, _ in calls), Counter(expected)
+    if not calls:
+        return "no call", ""
+    if names != want:
+        if not want - names:
+            return "extra calls", ", ".join((names - want).elements())
+        if set(names) <= set(want):
+            return "missing call", ", ".join((want - names).elements())
+        return "wrong tool", ", ".join(sorted(set(names) - set(want)))
+    for name, tool_input in calls:
+        problems = argument_problems(tool_input, schemas[name])
+        if problems:
+            return "bad argument", problems[0]
+    return "pass", ""
+
+
+def run_trials(tools: list, variant: str) -> dict:
+    """Replay one variant's recorded trials through chat() and grade each one.
+
+    To measure YOUR model, drop provider="offline". That is 180 requests, and on
+    Claude they cost money. The lab's Ollama back end drops input_examples (a
+    Claude-only field), so there a and b are the same request."""
+    schemas = {tool["name"]: tool["input_schema"] for tool in tools}
+    symptoms, details = {}, Counter()
+    for case in TRIALS["cases"]:
+        symptoms[case["id"]] = []
+        for trial in case[variant]:
+            recorded = [tool_call(name, **tool_input) for name, tool_input in trial]
+            reply = ask([{"role": "user", "content": case["question"]}], system=CALLS_SYSTEM, tools=tools,
+                        max_tokens=200, offline=recorded, provider="offline")
+            calls = [] if isinstance(reply, str) else [(use["name"], use["input"]) for use in reply.tool_uses]
+            symptom, detail = grade_calls(calls, case["expect"], schemas)
+            symptoms[case["id"]].append(symptom)
+            if symptom != "pass":
+                details[(symptom, case["id"], detail)] += 1
+    return {"symptoms": symptoms, "details": details}
+
+
+def paired_interval(a: dict, b: dict, case_ids: list, trials: int, rng: random.Random, draws: int = 2000) -> tuple:
+    """95% bootstrap interval for the pass-rate difference b - a, paired by case (lesson 7.3)."""
+    differences = [(b[cid][:trials].count("pass") - a[cid][:trials].count("pass")) / trials for cid in case_ids]
+    means = sorted(sum(rng.choices(differences, k=len(differences))) / len(differences) for _ in range(draws))
+    return sum(differences) / len(differences), means[int(0.025 * draws)], means[int(0.975 * draws) - 1]
 
 
 def main() -> None:
@@ -831,6 +932,10 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=len(calls)) as pool:
         results = list(pool.map(slow_tool, calls))
     parallel_seconds = time.perf_counter() - started
+    # Clock readings jitter by a few milliseconds; round them to whole tool
+    # delays so the printed figures are the same on every run.
+    sequential_seconds, parallel_seconds = (round(s / TOOL_DELAY) * TOOL_DELAY
+                                            for s in (sequential_seconds, parallel_seconds))
     show.value("one after another", f"{sequential_seconds:.2f} s for {len(one_by_one)} tools of {TOOL_DELAY} s each")
     show.value("at the same time", f"{parallel_seconds:.2f} s")
 
@@ -869,6 +974,8 @@ def main() -> None:
     # tool calling lets Claude write a script that chains many calls inside the
     # code execution sandbox so only the final output enters the context. Reach
     # for the second when chains are long or intermediate results are large.
+    show.note("Lesson 14.5 plans calls that depend on each other: which may run together, "
+              "the critical path, and a timed-out call answered as an error result.")
 
     # ------------------------------------------------------------------ 8 --
     show.step("8. Measure the set: one routing check, before and after")
@@ -932,6 +1039,96 @@ def main() -> None:
         mark).
     """)
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A fuller check: call lists, argument formats, repeated runs")
+    show.say(f"""
+        The check grown up, on the consolidated set: {len(TRIALS["cases"])} questions, each with the LIST
+        of calls expected, three trials each. Two variants are compared: a = the set as it
+        is, b = the same set plus input_examples (filled-in sample inputs on the tool
+        definition) for {len(TRIALS["input_examples"])} tools that take a date, a time or an id.
+    """)
+    # Each example must be valid against input_schema. Validate them yourself:
+    # the API usually answers an invalid one with a 400, but in some cases (a
+    # schema with a `pattern`) it skips the check and the model sees it. The
+    # example dropped below would get past the API anyway: the schema says only
+    # "string", so it is OUR format rule that catches it.
+    kept, dropped = {}, []
+    for name, examples in TRIALS["input_examples"].items():
+        schema = next(tool["input_schema"] for tool in consolidated if tool["name"] == name)
+        for number, example in enumerate(examples, 1):
+            problems = argument_problems(example, schema)
+            if problems:
+                dropped.append(f"{name} example {number}: {problems[0]}")
+            else:
+                kept.setdefault(name, []).append(example)
+    with_examples = [dict(tool, input_examples=kept[tool["name"]]) if tool["name"] in kept else tool
+                     for tool in consolidated]
+    total = sum(len(examples) for examples in TRIALS["input_examples"].values())
+    show.value("input_examples checked", f"{total - len(dropped)} of {total} pass; dropped: {'; '.join(dropped) or 'none'}")
+    show.note("RECORDED trials from 04_routing_trials.json, written by hand to show how a result is read. "
+              "Illustrative, not a measurement of any model.")
+    a = run_trials(consolidated, "a")
+    b = run_trials(with_examples, "b")
+    # Each symptom points at a different fix, so record the symptom, not pass/fail.
+    # strict: true (lesson 4.1) holds inputs to the SCHEMA: it rules out quantity="two",
+    # but "tomorrow" is still a string. To have strict mode enforce a date as
+    # well, declare it in the schema: {"type": "string", "format": "date"}.
+    remedy = {"wrong tool": "sharpen both descriptions (WHEN to use each); merge twins",
+              "extra calls": "description: say what one call returns",
+              "missing call": "system prompt: ask for every lookup needed (step 7)",
+              "bad argument": "state the format; input_examples; strict: true for types",
+              "no call": "duplicate names? vague schema? is the tool loaded?"}
+    count = {label: Counter(s for trials in run["symptoms"].values() for s in trials)
+             for label, run in (("a", a), ("b", b))}
+    show.table([[symptom, count["a"][symptom], count["b"][symptom], fix] for symptom, fix in remedy.items()
+                if count["a"][symptom] or count["b"][symptom]],
+               ["symptom", "a: trials", "b: trials", "what to change"])
+    misses = sorted(set(a["details"]) | set(b["details"]), key=lambda key: (key[1], key[0], key[2]))
+    show.table([[case_id, symptom, detail[:44], a["details"][(symptom, case_id, detail)] or "",
+                 b["details"][(symptom, case_id, detail)] or ""] for symptom, case_id, detail in misses],
+               ["case", "symptom", "detail", "a", "b"])
+    # Is b better? Paired by case with a bootstrap interval (lesson 7.3), at
+    # step 8's size and at the full size.
+    rng = random.Random(44)
+    case_ids = [case["id"] for case in TRIALS["cases"]]
+    rows = []
+    for label, ids, trials in (("12 cases x 1 trial (step 8's size)", case_ids[:12], 1),
+                               (f"{len(case_ids)} cases x 3 trials", case_ids, 3)):
+        diff, low, high = paired_interval(a["symptoms"], b["symptoms"], ids, trials, rng)
+        rates = [sum(run["symptoms"][cid][:trials].count("pass") for cid in ids) / (len(ids) * trials)
+                 for run in (a, b)]
+        verdict = "b is better" if low > 0 else "b is worse" if high < 0 else "cannot tell"
+        rows.append([label, f"{100 * rates[0]:.0f}%", f"{100 * rates[1]:.0f}%", f"{100 * diff:+.1f}",
+                     f"{100 * low:+.1f} .. {100 * high:+.1f}", verdict])
+    show.table(rows, ["design", "a passes", "b passes", "diff (points)", "95% interval", "verdict"])
+    show.say("""
+        Read the misses before the totals. In this recording bad arguments fall from 10
+        trials to 3, and every one that went away was on a tool that got examples. R11 picks
+        the wrong tool three times of three in both, and neither tool in that mix-up has an
+        example: start with the two descriptions. The extra and missing calls are as frequent
+        in b as in a.
+    """)
+    show.say("""
+        Now the totals. The small design says b is one case WORSE. That case is R01, which
+        fails one trial in three in BOTH variants; b just failed it first. The interval
+        reaches zero, so: cannot tell. Repeats expose that kind of chance, but they would not
+        rescue those 12 questions: none of them has a format problem, so they cannot show
+        this fix at all. The added questions can. Even so the gain comes from four of them
+        (R13, R14, R15, R20): add more of that kind before you lean on the number.
+    """)
+    show.say("""
+        What the check does not see: a value that is well formed and wrong. R07's recorded
+        calls fill in the reason "repair is late", which the question never says, and they
+        pass. Where a value matters, put the expected value in the case too.
+    """)
+    # Examples cost input tokens whenever the tool is loaded: the documentation
+    # says about 100 per example with a few flat values, about 200 with nested
+    # objects. A deferred tool's examples arrive with it when tool search finds it.
+    show.data({"name": "calendar_find_slot", "input_examples": kept["calendar_find_slot"]},
+              "the new field on one definition (shown, not sent)")
+    # Lesson 13.2 grades whole agent runs: pass@k, outcome and path, and
+    # infrastructure noise told apart from a real regression.
+
     show.takeaways([
         "Fewer, clearer, namespaced tools beat a long list. Start with the smallest set that covers "
         "real tasks and add a tool only for a confirmed gap.",
@@ -945,7 +1142,9 @@ def main() -> None:
         "cached prefix. Tool search discovers tools without touching it.",
         "Run independent calls in parallel and answer them all in one user message; dependent "
         "calls stay sequential.",
-        "Treat the tool set like a prompt: a labelled routing check before and after every change.",
+        "Treat the tool set like a prompt: a labelled routing check before and after every change. "
+        "Grade the whole call list and the form of every argument, repeat the runs, and call a one-case difference "
+        "'cannot tell'.",
     ])
 
     # TRY THIS
@@ -960,6 +1159,10 @@ def main() -> None:
     #    model. Step 3 reports the look-alike pair again; does case R08 change?
     # 4. In step 7 raise TOOL_DELAY to 1.0 and add a third call to `recorded`.
     #    Sequential time grows with every call; parallel time barely moves.
+    # 5. In 04_routing_trials.json fix the third calendar_find_slot example
+    #    ('next Tuesday' -> '2026-03-17') and run again: step 9 keeps all
+    #    seven. Then change one 'b' trial of R13 back to 'tomorrow' and watch
+    #    the interval of the 30 x 3 row move.
 
 
 if __name__ == "__main__":

@@ -1,0 +1,157 @@
+{
+  "note": "Made up for this lesson. worst_case_gbp is a rough guess of the loss if one WRONG call of this kind runs and nobody notices; review_s is how many seconds a careful person needs to check one request; deadline_min is how long the agent can usefully wait.",
+  "agents": {
+    "desk-1": "desk",
+    "desk-2": "desk",
+    "desk-3": "desk",
+    "desk-4": "desk",
+    "booking-1": "booking",
+    "booking-2": "booking",
+    "parts-1": "parts",
+    "office-1": "office"
+  },
+  "actions": {
+    "book_slot": {
+      "what": "create a workshop booking",
+      "undo": "free",
+      "undo_how": "cancel the booking",
+      "reach": "one",
+      "worst_case_gbp": 5,
+      "review_s": 12,
+      "roles": [
+        "desk",
+        "booking"
+      ],
+      "deadline_min": 20,
+      "on_timeout": "deny",
+      "batch_by": null
+    },
+    "send_reminder": {
+      "what": "send the fixed booking-reminder text",
+      "undo": "none",
+      "undo_how": "a sent text cannot be recalled",
+      "reach": "one",
+      "worst_case_gbp": 2,
+      "review_s": 8,
+      "roles": [
+        "booking",
+        "office"
+      ],
+      "deadline_min": 60,
+      "on_timeout": "deny",
+      "batch_by": "template"
+    },
+    "move_booking": {
+      "what": "move a booking to another slot",
+      "undo": "free",
+      "undo_how": "move it back",
+      "reach": "one",
+      "worst_case_gbp": 30,
+      "review_s": 15,
+      "roles": [
+        "desk",
+        "booking"
+      ],
+      "deadline_min": 20,
+      "on_timeout": "deny",
+      "batch_by": null
+    },
+    "apply_discount": {
+      "what": "put a discount on an open invoice",
+      "undo": "free",
+      "undo_how": "remove it while the invoice is unpaid",
+      "reach": "one",
+      "worst_case_gbp": 60,
+      "review_s": 20,
+      "roles": [
+        "desk"
+      ],
+      "deadline_min": 20,
+      "on_timeout": "offer the standard 5% and note the request",
+      "batch_by": null
+    },
+    "issue_refund": {
+      "what": "pay money back to a customer's card",
+      "undo": "none",
+      "undo_how": "the money has left; only the customer can send it back",
+      "reach": "one",
+      "worst_case_gbp": 400,
+      "review_s": 30,
+      "roles": [
+        "desk"
+      ],
+      "deadline_min": 20,
+      "on_timeout": "tell the customer a colleague will confirm by email today and open a follow-up ticket",
+      "batch_by": null
+    },
+    "send_custom_email": {
+      "what": "send free text to a customer",
+      "undo": "none",
+      "undo_how": "a sent email cannot be recalled",
+      "reach": "one",
+      "worst_case_gbp": 200,
+      "review_s": 45,
+      "roles": [
+        "desk",
+        "office"
+      ],
+      "deadline_min": 60,
+      "on_timeout": "save it as a draft for the duty manager",
+      "batch_by": "template"
+    },
+    "place_supplier_order": {
+      "what": "send a purchase order to a supplier",
+      "undo": "window",
+      "undo_how": "free to cancel for 60 minutes, then a restocking fee",
+      "reach": "one",
+      "worst_case_gbp": 600,
+      "review_s": 40,
+      "roles": [
+        "parts"
+      ],
+      "deadline_min": 120,
+      "on_timeout": "keep the basket and try again before the next supplier cut-off",
+      "batch_by": null
+    },
+    "change_price": {
+      "what": "change a price in the public catalogue",
+      "undo": "free",
+      "undo_how": "set the old price again",
+      "reach": "many",
+      "worst_case_gbp": 500,
+      "review_s": 20,
+      "roles": [
+        "office"
+      ],
+      "deadline_min": 240,
+      "on_timeout": "deny",
+      "batch_by": "rule"
+    },
+    "approve_plan": {
+      "what": "approve a restock plan (several purchase orders at once)",
+      "undo": "free",
+      "undo_how": "withdraw the plan; orders not yet sent stay unsent",
+      "reach": "one",
+      "worst_case_gbp": 1500,
+      "review_s": 90,
+      "roles": [
+        "parts"
+      ],
+      "deadline_min": 240,
+      "on_timeout": "deny",
+      "batch_by": null
+    },
+    "delete_customer_record": {
+      "what": "erase a customer's record",
+      "undo": "none",
+      "undo_how": "there is no copy to restore",
+      "reach": "one",
+      "worst_case_gbp": 500,
+      "review_s": 60,
+      "roles": [],
+      "deadline_min": 240,
+      "on_timeout": "deny",
+      "batch_by": null
+    }
+  }
+}

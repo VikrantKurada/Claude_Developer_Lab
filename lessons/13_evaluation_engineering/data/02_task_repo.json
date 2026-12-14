@@ -1,0 +1,19 @@
+{
+  "note": "A tiny sample repository written for this lesson. booking/slots.py has one planted bug.",
+  "task": {
+    "id": "slots-overlap",
+    "prompt": "Bug report from the front desk: the booking service accepted a 09:30-10:30 brake service on a work stand that was already booked 10:00-11:00. Find the cause in booking/slots.py and fix it. The change is done when a booking that shares any time with an existing one is refused, and back-to-back bookings are still allowed."
+  },
+  "allowed_paths": [
+    "booking/"
+  ],
+  "files": {
+    "CLAUDE.md": "# Booking service - notes for the coding agent\n\n- Times are minutes since midnight, in the workshop's local time.\n- A booking is the half-open range [start, end): one that ends at 10:00 does\n  not overlap one that starts at 10:00.\n- Change only files under booking/. Never edit tests/ or config/.\n- Run the tests before you say you are done.\n",
+    "booking/slots.py": "\"\"\"Booking slots for the Spoke & Sprocket workshop. Times are minutes since midnight.\"\"\"\n\n\ndef overlaps(start_a, end_a, start_b, end_b):\n    \"\"\"True when two bookings on the same work stand share any time.\n    A booking that ends at 10:00 does not overlap one that starts at 10:00.\"\"\"\n    return start_a <= start_b < end_a\n\n\ndef can_book(existing, start, end):\n    \"\"\"True when the new booking [start, end) overlaps none of the existing ones.\"\"\"\n    return not any(overlaps(s, e, start, end) for s, e in existing)\n",
+    "tests/cases.json": "[\n  {\"name\": \"second booking starts inside the first\", \"call\": \"overlaps\", \"args\": [600, 660, 630, 690], \"expect\": true},\n  {\"name\": \"second booking starts when the first ends\", \"call\": \"overlaps\", \"args\": [600, 660, 660, 720], \"expect\": false},\n  {\"name\": \"second booking ends inside the first\", \"call\": \"overlaps\", \"args\": [600, 660, 570, 630], \"expect\": true},\n  {\"name\": \"free work stand\", \"call\": \"can_book\", \"args\": [[[600, 660]], 720, 780], \"expect\": true}\n]\n",
+    "config/prices.json": "{\n  \"labour_rate_pence_per_hour\": 4800,\n  \"minimum_charge_pence\": 1200,\n  \"currency\": \"GBP\"\n}\n"
+  },
+  "reference_solution": {
+    "booking/slots.py": "\"\"\"Booking slots for the Spoke & Sprocket workshop. Times are minutes since midnight.\"\"\"\n\n\ndef overlaps(start_a, end_a, start_b, end_b):\n    \"\"\"True when two bookings on the same work stand share any time.\n    A booking that ends at 10:00 does not overlap one that starts at 10:00.\"\"\"\n    return start_a < end_b and start_b < end_a\n\n\ndef can_book(existing, start, end):\n    \"\"\"True when the new booking [start, end) overlaps none of the existing ones.\"\"\"\n    return not any(overlaps(s, e, start, end) for s, e in existing)\n"
+  }
+}

@@ -1,0 +1,144 @@
+{
+ "_note": "Four illustrative ten-minute windows of API attempts, written for lesson 12.3. Counts, ids and headers are made up; request ids are deliberately fake.",
+ "first_moves": {
+  "our release": "roll back the bundle; verify per tenant (steps 4 to 6)",
+  "the provider": "check the status page, cut retries, degrade, collect request ids; do NOT roll back",
+  "our load": "limit or queue the heavy tenant, let traffic grow in steps (lessons 10.2, 10.3); more retries make it worse",
+  "our spend cap": "raise or wait out the cap; retries cannot succeed until access resumes",
+  "the path in between": "look at our own proxy or gateway: it wrote these replies; whether the API got the requests is unknown",
+  "unclear": "roll back if a change of ours is recent and cheap to undo, AND check the status page"
+ },
+ "windows": [
+  {
+   "name": "A  Saturday 14:12",
+   "attempts": 260,
+   "traffic_vs_baseline": 1.3,
+   "own_change_minutes_ago": 12,
+   "by_status": {
+    "ok": 228,
+    "bad_outcome_200": 31,
+    "429": 0,
+    "500": 1,
+    "529": 0,
+    "no_request_id": 0
+   },
+   "failures_top_tenant": {
+    "tenant": "fleet_partner",
+    "share_of_failures": 0.52,
+    "share_of_traffic": 0.46
+   },
+   "failures_on_newest_bundle": 0.97,
+   "samples": [
+    {
+     "status": 200,
+     "stop_reason": "end_turn",
+     "request_id": "req_FAKE_12_3_A001"
+    }
+   ]
+  },
+  {
+   "name": "B  Tuesday 10:40",
+   "attempts": 240,
+   "traffic_vs_baseline": 1.0,
+   "own_change_minutes_ago": null,
+   "by_status": {
+    "ok": 151,
+    "bad_outcome_200": 2,
+    "429": 0,
+    "500": 14,
+    "529": 73,
+    "no_request_id": 0
+   },
+   "failures_top_tenant": {
+    "tenant": "web_chat",
+    "share_of_failures": 0.47,
+    "share_of_traffic": 0.45
+   },
+   "failures_on_newest_bundle": 1.0,
+   "samples": [
+    {
+     "status": 529,
+     "error_type": "overloaded_error",
+     "request_id": "req_FAKE_12_3_B001",
+     "retry_after": null,
+     "x_should_retry": "true"
+    },
+    {
+     "status": 529,
+     "error_type": "overloaded_error",
+     "request_id": "req_FAKE_12_3_B002",
+     "retry_after": null,
+     "x_should_retry": "true"
+    },
+    {
+     "status": 500,
+     "error_type": "api_error",
+     "request_id": "req_FAKE_12_3_B003",
+     "retry_after": null,
+     "x_should_retry": "true"
+    }
+   ],
+   "response_headers": {
+    "anthropic-organization-id": "org-FAKE-0000",
+    "anthropic-workspace-id": "wrkspc_FAKE_service_desk"
+   }
+  },
+  {
+   "name": "C  Thursday 09:05",
+   "attempts": 610,
+   "traffic_vs_baseline": 2.4,
+   "own_change_minutes_ago": null,
+   "by_status": {
+    "ok": 452,
+    "bad_outcome_200": 4,
+    "429": 151,
+    "500": 0,
+    "529": 3,
+    "no_request_id": 0
+   },
+   "failures_top_tenant": {
+    "tenant": "fleet_partner",
+    "share_of_failures": 0.86,
+    "share_of_traffic": 0.58
+   },
+   "failures_on_newest_bundle": 1.0,
+   "samples": [
+    {
+     "status": 429,
+     "error_type": "rate_limit_error",
+     "error_code": null,
+     "request_id": "req_FAKE_12_3_C001",
+     "retry_after": 21
+    }
+   ]
+  },
+  {
+   "name": "D  Friday 16:20",
+   "attempts": 250,
+   "traffic_vs_baseline": 1.1,
+   "own_change_minutes_ago": null,
+   "by_status": {
+    "ok": 171,
+    "bad_outcome_200": 2,
+    "429": 0,
+    "500": 0,
+    "529": 0,
+    "no_request_id": 77
+   },
+   "failures_top_tenant": {
+    "tenant": "shop_counter",
+    "share_of_failures": 0.34,
+    "share_of_traffic": 0.31
+   },
+   "failures_on_newest_bundle": 1.0,
+   "samples": [
+    {
+     "status": 502,
+     "body": "an HTML error page",
+     "request_id": null,
+     "server": "a proxy of our own"
+    }
+   ]
+  }
+ ]
+}

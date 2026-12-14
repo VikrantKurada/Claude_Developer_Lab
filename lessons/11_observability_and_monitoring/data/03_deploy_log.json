@@ -1,0 +1,10 @@
+{
+  "note": "Made-up deploy log of the Spoke & Sprocket software team for the simulated month of lesson 11.3.",
+  "deploys": [
+    {"day": 12, "time": "10:05", "service": "desk-web", "change": "new opening-hours banner"},
+    {"day": 15, "time": "09:30", "service": "booking-service", "change": "calendar client 2.3: stricter slot validation"},
+    {"day": 17, "time": "11:20", "service": "parts-agent", "change": "catalogue search: synonyms for tyre sizes"},
+    {"day": 18, "time": "14:10", "service": "desk-service", "change": "desk prompt v42: greet the customer by time of day", "prompt_file": "03_desk_prompt_v42.txt"},
+    {"day": 19, "time": "16:40", "service": "backoffice-jobs", "change": "invoice summary: shorter wording"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "note": "The knowledge base of the Spoke & Sprocket service-desk assistant. Original text written for this lab. Paragraphs are separated by a blank line.",
+  "documents": [
+    {
+      "id": "service",
+      "title": "Service handbook",
+      "text": "A full service costs 95 euros and takes 2 working days. It covers gears, brakes, wheel truing, headset and bottom bracket checks, and a test ride. A basic safety check costs 35 euros and is done while you wait. Parts are charged separately, and we always call you before fitting a part that costs more than 30 euros.\n\nWhile your bicycle is in for a full service you can borrow a loan bike. The loan bike is free for up to 3 days. Loan bikes cannot be booked for a basic safety check, and they must be back by 17:00 on the day we call you to collect your bicycle. We ask for a deposit of 50 euros, which is returned when the loan bike comes back undamaged.\n\nBookings are made online or at the service desk. We need the bicycle by 10:00 on the booked day. If you cancel less than 24 hours before the booking we charge a fee of 15 euros. A bicycle that is not collected within 14 days of our call is stored for 2 euros a day.\n\nWe measure chain wear with a gauge at every service. A chain is replaced when the gauge reads 0.75 percent wear, or 0.5 percent on 11-speed and 12-speed drivetrains. A worn chain left in place wears out the cassette, which costs far more to replace."
+    },
+    {
+      "id": "warranty",
+      "title": "Warranty and returns",
+      "text": "Every new bicycle sold by Spoke & Sprocket carries a frame warranty of 5 years from the date of purchase. The frame warranty covers defects in material and workmanship. The warranty does not cover crash damage, and the warranty is void if the frame has been repainted, drilled or welded.\n\nParts fitted by the workshop carry a parts warranty of 2 years. Wear items such as tyres, chains, brake pads and cables are excluded from the parts warranty. A warranty claim needs the original receipt, and the warranty passes to a new owner only if the sale is registered with us.\n\nE-bike batteries carry a battery warranty of 2 years or 500 charge cycles, whichever comes first. The battery warranty covers a capacity that falls below 60 percent. The battery warranty does not cover a battery that was opened or charged with another charger.\n\nUnused clothing and accessories can be returned within 30 days for a full refund. Bicycles can be exchanged within 14 days if they have been ridden less than 20 km. Sale items are exchanged only, not refunded.\n\nA wheel build by our workshop is guaranteed against spoke breakage and loss of tension for 12 months. Bring it in within that time and we re-tension it at no charge."
+    },
+    {
+      "id": "mechanic",
+      "title": "Workshop notes for mechanics",
+      "text": "Torque values are in newton metres (Nm) and are for bolts that are clean and lightly greased. Use a calibrated torque wrench for every bolt on a carbon part. Always check the value printed on the part first: a printed value overrides these notes. A bolt that is too tight can crack a carbon part with no warning.\n\nStem faceplate and steerer clamp bolts are tightened to 6 Nm on alloy steerers, but on a carbon steerer the limit is 5 Nm and carbon assembly paste is required. Tighten them in turns, a quarter turn each, so the gap stays even on both sides.\n\nSeatpost clamp bolts are tightened to 5 Nm. Crank bolts are tightened to 40 Nm and pedals to 35 Nm. Disc rotor bolts are tightened to 6 Nm and brake caliper mounting bolts to 7 Nm.\n\nHydraulic disc brakes are bled once a year, or sooner when the lever feels soft. Brake pads are replaced when less than 1 mm of pad material is left. After any brake work the mechanic signs the job card before the bicycle leaves the stand."
+    }
+  ]
+}

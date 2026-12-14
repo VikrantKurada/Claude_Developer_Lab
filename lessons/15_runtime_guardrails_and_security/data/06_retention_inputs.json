@@ -1,0 +1,7 @@
+{
+  "note": "Made-up inputs for the retention step of lesson 15.6. Nothing here was measured.",
+  "days_until_question": [0, 0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 9, 12, 15, 21, 28, 33, 41, 74],
+  "calls_per_day_at_scale": 2000,
+  "surnames_to_guess": ["Smith", "Patel", "Jones", "Nowak", "Garcia", "Khan", "Brown", "Ali", "Murphy", "Silva",
+                        "Cohen", "Okafor", "Taylor", "Ivanov", "Dubois", "Rossi", "Chen", "Evans", "Haddad", "Larsen"]
+}

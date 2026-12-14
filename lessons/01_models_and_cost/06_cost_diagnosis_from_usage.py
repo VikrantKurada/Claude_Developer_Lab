@@ -13,6 +13,8 @@ WHAT YOU WILL LEARN
 * What batch processing buys (half price, results matched by custom_id) and how
   three different "token budgets" behave: max_tokens, output shape, task budget,
   plus an input budget gate in front of the call.
+* Once caching is on, how to read the cache meters per route and give every
+  cache miss a cause (and a dollar figure) from the log alone.
 
 WHY IT MATTERS
 --------------
@@ -29,7 +31,8 @@ HOW TO RUN
     python run.py 1.6 --provider claude  steps 5-6 call Claude (asks before a real batch)
 
 Steps 1-4 read a synthetic usage log (data/06_usage_log.jsonl, rebuilt by
-data/06_make_usage_log.py) and need no model at all.
+data/06_make_usage_log.py) and need no model at all. Step 8 reads a second
+synthetic log from the same generator (data/06_cached_usage_log.jsonl).
 
 WORDS USED
 ----------
@@ -42,6 +45,12 @@ free win        a lever that leaves what the model can do unchanged (caching, ba
 trade-off       a lever that can cost quality (lower effort, a smaller model)
 ceiling         the most a lever could save, worked out before you apply it
 MTok            one million tokens; prices are quoted in dollars per MTok
+hit rate        the share of requests that read their prefix from the cache
+miss cause      why a request did not read its prefix from the cache
+workspace       a part of an organisation's API account; on the Claude API each
+                workspace has its own cache
+replay          run the logged requests through a small cache model again with one
+                rule changed, to see what that change would have done
 """
 
 import json
@@ -57,6 +66,14 @@ from lab import (SetupError, chat, claude_client, claude_model, claude_request, 
                  current_provider, estimate_tokens, pricing, run_lesson, show, text_of)
 
 LOG_FILE = Path(__file__).resolve().parent / "data" / "06_usage_log.jsonl"
+CACHED_LOG_FILE = Path(__file__).resolve().parent / "data" / "06_cached_usage_log.jsonl"
+
+# SOURCES for the facts added in step 8 (read 2026-12-14):
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+#     (minimum cacheable length, both meters zero = not cached, workspace
+#     isolation, an entry is usable only after the first response starts)
+#   https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics
+#     (the `diagnostics` request field and its cache_miss_reason types)
 
 # PROMPT CACHING IN TWO NUMBERS (lesson 1.7 is the full story). A cache entry lives
 # 5 minutes by default and every read renews it. Writing an entry costs 1.25x the
@@ -367,6 +384,111 @@ ESTIMATORS = {
 }
 
 
+# ---- after caching: give every miss a cause ------------------------------------
+# A cache entry is readable only once the first response has started (prompt
+# caching page), so a request sent a moment after a write misses as well. 3 seconds
+# is a rule of thumb for this synthetic log: measure your own time to first token.
+FIRST_RESPONSE_SECONDS = 3
+
+# For each cause: what the API's cache diagnostics should report, worked out from
+# its documentation, when the request names the previous one; and the fix.
+MISS_CAUSES = {
+    "first write of a prefix": ("null (first turn)", "nothing to fix, it is the price of caching"),
+    "gap longer than lifetime": ("null, reads zero", "the 1-hour lifetime, only if the extra reads "
+                                 "pay for the 2x write (lesson 1.7); otherwise accept it"),
+    "prefix text changed": ("system_changed", "move per-request text (here the customer's name) out "
+                            "of the system prompt into the user message"),
+    "concurrent cold start": ("null, reads zero", "send one request, wait for its response to "
+                              "start, then send the rest of the burst"),
+    "model changed": ("model_changed", "keep one model per cached prefix; a fallback model "
+                      "starts with a cold cache (lesson 14.2)"),
+    "other workspace": ("previous_message_not_found", "serve the route from one workspace, unless "
+                        "the split is required"),
+    "below minimum": ("null, both meters zero", "grow the prefix past the model minimum only if "
+                      "the reads would pay for it"),
+}
+
+
+def cache_key(record: dict) -> tuple:
+    """What has to match for a hit: the API keeps a separate cache per workspace
+    and per model, and the prefix must be identical (the application logs a hash
+    of its cacheable prefix for this)."""
+    return record["workspace"], record["model"], record["prefix_hash"]
+
+
+def miss_causes(records: list[dict]) -> list[tuple[dict, str | None]]:
+    """Pair each request with the cause of its miss (None for a hit), using only
+    what the log holds. Requests must be in time order. The question behind each
+    miss: what would have had to be different for this request to be a hit?"""
+    last = {}            # cache key -> (time of its latest request, that request wrote)
+    hashes: dict[str, list[str]] = {}       # route -> the prefix hash of each request
+    for record in records:
+        hashes.setdefault(record["route"], []).append(record["prefix_hash"])
+    paired = []
+    for record in records:
+        usage, when, key = record["usage"], datetime.fromisoformat(record["ts"]), cache_key(record)
+        wrote = tokens(usage, "cache_creation_input_tokens") > 0
+        # Every cache that has seen this prefix -> seconds since it last did.
+        ages = {other: (when - then).total_seconds() for other, (then, _) in last.items()
+                if other[2] == key[2]}
+        warm = [other for other in ages if ages[other] <= CACHE_TTL_SECONDS]
+        sent_once = hashes[record["route"]].count(key[2]) == 1 and len(hashes[record["route"]]) > 1
+        if tokens(usage, "cache_read_input_tokens"):
+            cause = None                                     # a hit
+        elif not wrote:
+            cause = "below minimum"     # both meters zero: the prompt was not cached at all
+        elif key in warm:               # this cache saw the prefix recently, and still missed
+            burst = last[key][1] and ages[key] < FIRST_RESPONSE_SECONDS
+            cause = "concurrent cold start" if burst else "unexplained"
+        elif any(other[1] == key[1] for other in warm):
+            cause = "other workspace"   # a live entry for this model, in another workspace
+        elif warm:
+            cause = "model changed"     # a live entry, but only for another model
+        elif ages:
+            cause = "gap longer than lifetime"      # seen before, but too long ago everywhere
+        elif sent_once:
+            cause = "prefix text changed"           # a prefix the route sends only once
+        else:
+            cause = "first write of a prefix"
+        last[key] = (when, wrote)
+        paired.append((record, cause))
+    return paired
+
+
+def replay(records: list[dict], fix: str | None = None) -> tuple[int, float]:
+    """Run one route's requests through a small cache model, with one miss cause
+    fixed (None = as it ran). Returns the hits and the dollars paid for the prefix,
+    priced at the logged model (at the route's main model when the fix is to keep
+    one model). Counting a cause's misses as
+    future hits is only a guess: some would miss for another reason, and the added
+    traffic keeps the shared entry alive for others. The replay counts both."""
+    an_hour = fix == "gap longer than lifetime"
+    lifetime, write_rate = (3600, pricing.CACHE_WRITE_1H) if an_hour else (CACHE_TTL_SECONDS,
+                                                                           pricing.CACHE_WRITE_5M)
+    wait = 0 if fix == "concurrent cold start" else FIRST_RESPONSE_SECONDS
+    ignored = {"other workspace": 0, "model changed": 1, "prefix text changed": 2}.get(fix)
+    models = [record["model"] for record in records]
+    main_model = max(sorted(set(models)), key=models.count)
+    entries = {}                            # cache key -> [readable from, latest use]
+    hits, dollars = 0, 0.0
+    for record in records:
+        usage = record["usage"]
+        rate = rates_for(main_model if fix == "model changed" else record["model"])
+        prefix = tokens(usage, "cache_creation_input_tokens") + tokens(usage, "cache_read_input_tokens")
+        key = tuple(part for spot, part in enumerate(cache_key(record)) if spot != ignored)
+        now = datetime.fromisoformat(record["ts"]).timestamp()
+        entry = entries.get(key)
+        if entry and entry[0] <= now <= entry[1] + lifetime:
+            hits += 1
+            dollars += prefix * rate.cache_read / 1_000_000
+            entry[1] = now
+        else:
+            ready = entry[0] if entry and entry[0] > now else now + wait
+            entries[key] = [ready, now]
+            dollars += prefix * rate.input * write_rate / 1_000_000
+    return hits, dollars
+
+
 # ---- batch processing: a simulator with the real shapes ------------------------
 ERRORED_ID = "tag-0003"       # the simulator fails this request ...
 EXPIRED_ID = "tag-0005"       # ... and lets this one run out of time
@@ -467,6 +589,9 @@ def main() -> None:
     # level credential, for example an Admin API key on a Console organisation;
     # check the current docs for yours. This lesson stays with the application's
     # own log.)
+    # Two lenses this lesson leaves to others: lesson 10.2 asks which RATE LIMIT
+    # (requests, input or output tokens per minute) a route will hit first, and
+    # lesson 11.3 turns these per-route dollars into a metric watched every day.
     blended = profile(records)
     show.say(f"Blended: {len(records)} requests, {usd(blended['total'])}, "
              f"{blended['meters']['input'] / blended['total']:.0%} input and "
@@ -565,6 +690,8 @@ def main() -> None:
     # and continue it in the middle (a loop has to be flattened into one request
     # first). A request may not set stream, speed, fallbacks or max_tokens: 0.
     # Lesson 2.3 walks through the mechanics; here the point is the bill.
+    # Lesson 14.1 does the full batch arithmetic: resubmitting failed entries,
+    # the deadline a route can wait, and caching stacked on top.
     notes = ["Rear brake lever pulls to the bar; pads look glazed.",
              "Chain skips under load in the two smallest cogs.",
              "Front wheel wobbles after hitting a pothole.",
@@ -776,6 +903,91 @@ def main() -> None:
     show.value("total", f"{usd(own['total'], 5)} over {own['requests']} calls, "
                         f"{own['truncated']} cut off ({usd(own['truncated_usd'], 5)} thrown away)")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. After caching: read the cache meters and give every miss a cause")
+    # Step 4 ESTIMATED a hit rate from timestamps. Once caching is on, the log
+    # carries the answer: cache_read_input_tokens above zero is a hit, anything else
+    # is a miss. A low hit rate is a symptom, not a diagnosis, so each miss gets a
+    # cause and a price: what it paid to write minus what a read would have cost.
+    # The log is a later morning of the same product (synthetic, made by the
+    # generator), with three fields the application logs itself: workspace,
+    # channel and a hash of the cacheable prefix.
+    cached_log = [json.loads(line) for line in
+                  CACHED_LOG_FILE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    table = []
+    for route in sorted({record["route"] for record in cached_log}):
+        rows = [record for record in cached_log if record["route"] == route]
+        reads = sum(tokens(record["usage"], "cache_read_input_tokens") for record in rows)
+        writes = sum(tokens(record["usage"], "cache_creation_input_tokens") for record in rows)
+        hits = sum(1 for record in rows if tokens(record["usage"], "cache_read_input_tokens"))
+        dollars = sum(sum(price(record).values()) for record in rows)
+        table.append([route, len(rows), f"{hits / len(rows):.0%}",
+                      f"{reads / writes:.1f} : 1" if writes else "no writes", usd(dollars / len(rows), 4)])
+    show.table(table, ["route", "calls", "hit rate", "read : write tokens", "$ / request"])
+    # IS THE RATIO GOOD? Against no caching, each written token costs 0.25 of the
+    # input price extra and each read token saves the rest of its price. Caching
+    # pays as soon as the reads outweigh the writes by premium / saving.
+    support = [record for record in cached_log if record["route"] == "support_chat"]
+    rate = rates_for("claude-opus-5-5")
+    uncached = sum((tokens(record["usage"], "cache_creation_input_tokens")
+                    + tokens(record["usage"], "cache_read_input_tokens"))
+                   * rates_for(record["model"]).input / 1_000_000 for record in support)
+    hits_now, paid_now = replay(support)
+    show.note(f"On Opus 5.5 caching pays from {WRITE_PREMIUM / (1 - rate.cache_read / rate.input):.2f} "
+              f"read tokens per written token. support_chat is past that: its prefix cost "
+              f"{usd(paid_now)} instead of {usd(uncached)} without a cache. Every miss still leaves "
+              "money behind.")
+    # Dollars lost per miss, against a hit on the same tokens.
+    lost: dict[str, list] = {}
+    for record, cause in miss_causes(cached_log):
+        if cause is None:
+            continue
+        rate = rates_for(record["model"])
+        written = tokens(record["usage"], "cache_creation_input_tokens")
+        entry = lost.setdefault(cause, [0, 0.0])
+        entry[0] += 1
+        entry[1] += written * (rate.input * pricing.CACHE_WRITE_5M - rate.cache_read) / 1_000_000
+    ranked = sorted(lost, key=lambda cause: -lost[cause][1])
+    unknown = ("-", "the log cannot say: turn on cache diagnostics")
+    show.table([[cause, lost[cause][0], usd(lost[cause][1], 3) if lost[cause][1] else "-",
+                 MISS_CAUSES.get(cause, unknown)[0]] for cause in ranked],
+               ["miss cause", "misses", "$ lost vs a hit", "API diagnostics would say"])
+    show.note("The last column is worked out from the documentation, for a request that names the "
+              "previous request of its route. Nothing was sent.")
+    for cause in ranked:
+        show.note(f"{cause}. FIX: {MISS_CAUSES.get(cause, unknown)[1]}.")
+    # WHAT WOULD EACH FIX BRING? Replay the log with one cause removed at a time.
+    # First check the replay against the log: with nothing changed it has to
+    # find the hits the log recorded, or its other rows mean nothing.
+    logged = sum(1 for record in support if tokens(record["usage"], "cache_read_input_tokens"))
+    show.value("replay check", f"{hits_now} hits in the replay, {logged} in the log")
+    table = [["(as it ran)", f"{hits_now / len(support):.0%}", usd(paid_now), "-"]]
+    for cause in ranked:
+        if cause in MISS_CAUSES and cause not in ("first write of a prefix", "below minimum"):
+            hits, paid = replay(support, cause)
+            table.append([cause, f"{hits / len(support):.0%}", usd(paid),
+                          ("-" if paid > paid_now else "") + usd(abs(paid_now - paid))])
+    show.table(table, ["support_chat, cause fixed", "hit rate", "prefix $", "saved"])
+    show.note("Simulated on this log, one fix at a time, so do not add the savings up. A fix can "
+              "bring fewer hits than its miss count: a request can still miss for another reason. "
+              "The row for the gap uses the 1-hour lifetime and its 2x write price; a minus sign "
+              "means the fix costs more than it saves.")
+    # ON CLAUDE: send `"diagnostics": {"previous_message_id": <id of the previous
+    # response>}` on EVERY request (null on the first turn) and the response's
+    # `diagnostics` names the FIRST divergence: model_changed, system_changed,
+    # tools_changed or messages_changed. previous_message_not_found and unavailable
+    # mean that no comparison was made. It compares the two requests, not the cache,
+    # so an expiry, a burst or a short prefix shows as null with zero reads: those
+    # causes still come from timestamps and meters, as above. The documentation's
+    # Python examples send it through client.beta.messages. The token count is an
+    # estimate of what came after the change. Tools come before the system prompt,
+    # so here it is less than the whole 6,000-token prefix.
+    show.data({"diagnostics": {"previous_message_id": "msg_01_previous"}}, "request field (shown, not sent)")
+    show.data({"cache_miss_reason": {"type": "system_changed", "cache_missed_input_tokens": 4500}},
+              "response `diagnostics` for a mobile request (RECORDED EXAMPLE, illustrative)")
+    show.note("Watching the hit rate hour by hour, and catching a silent cache break after a "
+              "deploy, is lesson 11.3. Which edits keep a cached prefix alive is lesson 9.6.")
+
     show.takeaways([
         "The usage object already says where the money goes: price each meter (uncached input, "
         "cache write, cache read, output with thinking inside) and group by route.",
@@ -787,6 +999,8 @@ def main() -> None:
         "order, matched by custom_id, up to a day.",
         "max_tokens cuts off, a task budget advises, the prompt and effort decide how much is "
         "written. Free wins first; trade-offs only against an evaluation.",
+        "With caching on, a low hit rate is a symptom: give each miss a cause (lifetime, changed "
+        "prefix, burst, model, workspace, minimum length) and fix the most expensive one first.",
     ])
 
     # TRY THIS
@@ -804,6 +1018,12 @@ def main() -> None:
     #    output_tokens with call B: only the prompt made the answer shorter.
     # 4. Change EXPIRED_ID to "tag-0001" and check that the right custom_id, not
     #    the first result, ends up in "resubmit only".
+    # 5. In data/06_make_usage_log.py set MOBILE_SHARE = 0.0, rebuild and run
+    #    again: "prefix text changed" leaves the step 8 tables and the hit rate
+    #    rises to what the replay promised. The 1-hour lifetime, which lost money
+    #    before, now saves some: the order of the fixes matters. Then set
+    #    FIRST_RESPONSE_SECONDS = 0 in this file: the bursts are now "unexplained",
+    #    and the replay check no longer matches the log.
 
 
 if __name__ == "__main__":

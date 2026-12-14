@@ -1,0 +1,104 @@
+{
+ "note": "Scripted replies for the offline run. The first one holds two planted mistakes.",
+ "replies": [
+  {
+   "lanes": [
+    {
+     "name": "rates and invoices",
+     "tasks": [
+      "T1",
+      "T3"
+     ]
+    },
+    {
+     "name": "bookings",
+     "tasks": [
+      "T2"
+     ]
+    },
+    {
+     "name": "day sheet",
+     "tasks": [
+      "T4"
+     ]
+    },
+    {
+     "name": "catalogue",
+     "tasks": [
+      "T5",
+      "T6"
+     ]
+    },
+    {
+     "name": "reminders",
+     "tasks": [
+      "T7"
+     ]
+    },
+    {
+     "name": "quotes",
+     "tasks": [
+      "T8"
+     ]
+    }
+   ],
+   "watch": [
+    {
+     "first": "T1",
+     "then": "T4",
+     "reason": "The day sheet multiplies by the hourly rate, and T1 replaces that rate with two."
+    }
+   ]
+  },
+  {
+   "lanes": [
+    {
+     "name": "rates, bookings, invoices",
+     "tasks": [
+      "T1",
+      "T2",
+      "T3"
+     ]
+    },
+    {
+     "name": "day sheet",
+     "tasks": [
+      "T4"
+     ]
+    },
+    {
+     "name": "catalogue",
+     "tasks": [
+      "T5",
+      "T6"
+     ]
+    },
+    {
+     "name": "reminders",
+     "tasks": [
+      "T7"
+     ]
+    },
+    {
+     "name": "quotes",
+     "tasks": [
+      "T8"
+     ]
+    },
+    {
+     "name": "readme",
+     "tasks": [
+      "T9"
+     ]
+    }
+   ],
+   "watch": [
+    {
+     "first": "T1",
+     "then": "T4",
+     "reason": "The day sheet multiplies by the hourly rate, and T1 replaces that rate with two."
+    }
+   ]
+  }
+ ]
+}

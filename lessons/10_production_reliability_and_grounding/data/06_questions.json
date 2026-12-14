@@ -1,0 +1,30 @@
+{
+ "note": "Labelled questions for lesson 10.6. Each question lists the EVIDENCE that must reach the model: a document and a phrase copied from it. A question with two pieces of evidence needs both (two-hop).",
+ "questions": [
+  {"id": "q01", "kind": "plain", "text": "What is the minimum thickness of a disc rotor?", "evidence": [{"doc": "service_brakes", "phrase": "The minimum is 1.5 mm"}]},
+  {"id": "q02", "kind": "plain", "text": "At what elongation should a 12-speed chain be replaced?", "evidence": [{"doc": "service_drivetrain", "phrase": "Replace at 0.5 percent elongation on 11-speed and 12-speed chains"}]},
+  {"id": "q03", "kind": "plain", "text": "Within how many days must a finished bike be collected?", "evidence": [{"doc": "policy_service", "phrase": "Finished bikes must be collected within 14 days"}]},
+  {"id": "q04", "kind": "plain", "text": "What is the restocking charge on special orders?", "evidence": [{"doc": "policy_returns", "phrase": "carry a 20 percent restocking charge"}]},
+  {"id": "q05", "kind": "plain", "text": "What torque do the crank bolts need?", "evidence": [{"doc": "torque_table", "phrase": "Crank bolts: 40 Nm"}]},
+  {"id": "q06", "kind": "paraphrase", "text": "Can I get my money back for a helmet I never opened?", "evidence": [{"doc": "policy_returns", "phrase": "Unused accessories in their original packaging can be returned within 30 days for a full refund"}]},
+  {"id": "q07", "kind": "paraphrase", "text": "Does respraying the bike cancel my cover?", "evidence": [{"doc": "policy_warranty", "phrase": "The guarantee is void if the frame has been in a crash, was repainted"}]},
+  {"id": "q08", "kind": "paraphrase", "text": "The brakes started squeaking right after you changed the pads. What went wrong?", "evidence": [{"doc": "service_brakes", "phrase": "Skipping this is the usual cause of squeal in the first week"}]},
+  {"id": "q09", "kind": "paraphrase", "text": "How long do you stand behind a repair you carried out?", "evidence": [{"doc": "policy_warranty", "phrase": "Our own work is guaranteed for 90 days"}]},
+  {"id": "q10", "kind": "paraphrase", "text": "Will you ring me if the job turns out dearer than quoted?", "evidence": [{"doc": "policy_service", "phrase": "more than 15 percent above the estimate we phone before continuing"}]},
+  {"id": "q11", "kind": "paraphrase", "text": "What happens if I leave my bike with you for a month after it is done?", "evidence": [{"doc": "policy_service", "phrase": "After that we charge storage of 2.00 per day"}]},
+  {"id": "q12", "kind": "identifier", "text": "What does BP-4410 cost?", "evidence": [{"doc": "parts_brakes", "phrase": "BP-4410: resin disc pad, pair, with spring. Quiet, for dry road use. Price 14.00"}]},
+  {"id": "q13", "kind": "identifier", "text": "Which shelf is CN-1108 on?", "evidence": [{"doc": "parts_drivetrain", "phrase": "CN-1108: 11-speed chain, 118 links. Price 27.00. Shelf D2"}]},
+  {"id": "q14", "kind": "identifier", "text": "What is TY-2850 rated for?", "evidence": [{"doc": "parts_wheels", "phrase": "TY-2850: 700c tyre rated for electric bikes up to 50 km/h"}]},
+  {"id": "q15", "kind": "identifier", "text": "How many links does CN-0808 have?", "evidence": [{"doc": "parts_drivetrain", "phrase": "CN-0808: 8-speed chain, 116 links"}]},
+  {"id": "q16", "kind": "needs context", "text": "How often should hydraulic brake fluid be replaced?", "evidence": [{"doc": "service_brakes", "phrase": "Replace it every 12 months"}]},
+  {"id": "q17", "kind": "needs context", "text": "How long is a battery under warranty?", "evidence": [{"doc": "policy_warranty", "phrase": "The cover lasts 24 months or 500 charge cycles"}]},
+  {"id": "q18", "kind": "needs context", "text": "How often should I check the air pressure in a new suspension fork?", "evidence": [{"doc": "service_suspension", "phrase": "Check it before every ride during the first month"}]},
+  {"id": "q19", "kind": "needs context", "text": "In which pattern are the bolts of a carbon stem clamp tightened?", "evidence": [{"doc": "bulletin_sb14", "phrase": "in a cross pattern, in two passes"}]},
+  {"id": "q20", "kind": "two-hop", "text": "Which pads go on a Kestrel 3 today?", "evidence": [{"doc": "bikes", "phrase": "Disc brake pads BP-4410"}, {"doc": "bulletin_sb12", "phrase": "Order BP-4420 in its place"}]},
+  {"id": "q21", "kind": "two-hop", "text": "How often does the fork on a Heron 2 need a lower leg service?", "evidence": [{"doc": "bikes", "phrase": "Air fork SF-32"}, {"doc": "service_suspension", "phrase": "SF-32: lower leg service every 50 hours"}]},
+  {"id": "q22", "kind": "two-hop", "text": "What does a replacement chain for a Heron 2 cost?", "evidence": [{"doc": "bikes", "phrase": "Heron 2: trail bike, alloy frame, 12-speed. Chain CN-1208"}, {"doc": "parts_drivetrain", "phrase": "CN-1208: 12-speed chain, 126 links. Price 34.00"}]},
+  {"id": "q23", "kind": "two-hop", "text": "Which shelf holds the tyres for a Finch 20?", "evidence": [{"doc": "bikes", "phrase": "Tyres TY-2020"}, {"doc": "parts_wheels", "phrase": "TY-2020: 20 inch tyre for children's bikes, 1.75 inch wide. Price 15.00. Shelf W1"}]},
+  {"id": "q24", "kind": "two-hop", "text": "How many links has the chain on a Volt 2?", "evidence": [{"doc": "bikes", "phrase": "Chain CN-1008E"}, {"doc": "parts_drivetrain", "phrase": "CN-1008E: 10-speed chain, reinforced for electric bikes, 136 links"}]},
+  {"id": "q25", "kind": "two-hop", "text": "What torque do the faceplate bolts on a Kestrel 3 need?", "evidence": [{"doc": "bikes", "phrase": "Carbon stem with four faceplate bolts"}, {"doc": "bulletin_sb14", "phrase": "Tighten each faceplate bolt to 5 Nm"}]}
+ ]
+}

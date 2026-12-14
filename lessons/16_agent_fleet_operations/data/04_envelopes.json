@@ -1,0 +1,165 @@
+{
+ "_note": "Recorded examples: illustrative, assembled by hand from documented field names. Not a measurement. 'failing_after' is what our own check found in the folder after the run; null means the check was not run.",
+ "runs": [
+  {
+   "id": "mon",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 14,
+    "total_cost_usd": 0.41,
+    "session_id": "s-mon",
+    "permission_denials": [],
+    "structured_output": {
+     "status": "changed",
+     "records_checked": 30,
+     "fixed": 9,
+     "blocked": [
+      "WHL-501",
+      "SAD-802",
+      "BEL-980"
+     ]
+    }
+   },
+   "failing_after": 0
+  },
+  {
+   "id": "tue",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 4,
+    "total_cost_usd": 0.09,
+    "session_id": "s-tue",
+    "permission_denials": [],
+    "structured_output": {
+     "status": "nothing_to_do",
+     "records_checked": 30,
+     "fixed": 0,
+     "blocked": []
+    }
+   },
+   "failing_after": 0
+  },
+  {
+   "id": "wed",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 11,
+    "total_cost_usd": 0.33,
+    "session_id": "s-wed",
+    "permission_denials": [],
+    "structured_output": {
+     "status": "changed",
+     "records_checked": 30,
+     "fixed": 4,
+     "blocked": []
+    }
+   },
+   "failing_after": 2
+  },
+  {
+   "id": "thu",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 9,
+    "total_cost_usd": 0.27,
+    "session_id": "s-thu",
+    "permission_denials": [
+     {
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "python tools/check_catalogue.py --except data/blocked.json"
+      }
+     }
+    ],
+    "structured_output": {
+     "status": "changed",
+     "records_checked": 30,
+     "fixed": 2,
+     "blocked": []
+    }
+   },
+   "failing_after": 0
+  },
+  {
+   "id": "fri",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 1,
+    "total_cost_usd": 0.02,
+    "session_id": "s-fri",
+    "permission_denials": [],
+    "structured_output": {
+     "status": "nothing_to_do",
+     "records_checked": 0,
+     "fixed": 0,
+     "blocked": []
+    }
+   },
+   "failing_after": 1
+  },
+  {
+   "id": "sat",
+   "exit_code": 1,
+   "stdout": {
+    "type": "result",
+    "subtype": "error_max_turns",
+    "is_error": true,
+    "num_turns": 20,
+    "total_cost_usd": 0.77,
+    "session_id": "s-sat",
+    "permission_denials": []
+   },
+   "failing_after": 3
+  },
+  {
+   "id": "sun",
+   "exit_code": 1,
+   "stdout": {
+    "type": "result",
+    "subtype": "error_max_budget_usd",
+    "is_error": true,
+    "num_turns": 17,
+    "total_cost_usd": 1.36,
+    "session_id": "s-sun",
+    "permission_denials": []
+   },
+   "failing_after": 1
+  },
+  {
+   "id": "mon2",
+   "exit_code": 0,
+   "stdout": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 8,
+    "total_cost_usd": 0.21,
+    "session_id": "s-mon2",
+    "permission_denials": [],
+    "result": "All records are in order."
+   },
+   "failing_after": 0
+  },
+  {
+   "id": "tue2",
+   "exit_code": 143,
+   "stdout": "",
+   "failing_after": 4
+  }
+ ]
+}

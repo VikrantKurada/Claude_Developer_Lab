@@ -1,0 +1,34 @@
+{
+  "note": "Made-up traffic for the lesson. One second is one tick of the simulator.",
+  "capacity_per_second": 10,
+  "service_seconds": 3,
+  "night_demand_per_second": 2,
+  "classes": {
+    "chat": {
+      "priority": 0,
+      "deadline_seconds": 15,
+      "normal_per_second": 4,
+      "rush_per_second": 8,
+      "what": "a person is looking at the screen"
+    },
+    "booking": {
+      "priority": 1,
+      "deadline_seconds": 120,
+      "normal_per_second": 2,
+      "rush_per_second": 3,
+      "what": "confirmations and reminders that must go out soon"
+    },
+    "bulk": {
+      "priority": 2,
+      "deadline_seconds": 3600,
+      "normal_per_second": 1,
+      "rush_per_second": 4,
+      "what": "back-office jobs pushed through the live endpoint"
+    }
+  },
+  "rush": {
+    "starts_second": 300,
+    "ends_second": 900
+  },
+  "run_seconds": 2400
+}

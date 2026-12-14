@@ -1,0 +1,29 @@
+JOB J-2291 | 2026-01-19 | Kestrel E3 | customer: R. Venkataraman
+Complaint: motor cuts out on steep hills, comes back after a few seconds.
+Work: replaced torque sensor (part TS-E3). Test ride on the flat was fine.
+Outcome: customer returned 2026-01-27, fault unchanged. Sensor cost not recovered.
+
+JOB J-2307 | 2026-02-03 | Kestrel E3 | customer: M. Oyelaran
+Complaint: power drops out under load, worse with a child seat fitted.
+Work: checked battery contacts, replaced torque sensor (TS-E3).
+Outcome: fault returned within a week.
+
+JOB J-2318 | 2026-02-10 | Kestrel E3 | customer: R. Venkataraman
+Complaint: same cut-out as J-2291.
+Work: Tomasz read the controller firmware: 2.1.4. Found maker bulletin KB-E3-07. Reflashed to 2.3.0 at the bench.
+Outcome: hill test passed, three climbs, no cut-out. No parts used.
+
+JOB J-2333 | 2026-02-17 | Kestrel E2 | customer: A. Lindqvist
+Complaint: display blank after rain.
+Work: reseated the display connector.
+Outcome: fixed.
+
+JOB J-2340 | 2026-02-20 | Tern cargo bike | customer: Dana (cycling club)
+Complaint: clicking from the rear hub.
+Work: re-greased the freehub, no change. Found a loose cassette lockring, torqued to spec.
+Outcome: fixed.
+
+JOB J-2352 | 2026-02-26 | Kestrel E3 | customer: M. Oyelaran
+Complaint: cut-out again (see J-2307).
+Work: firmware was 2.1.2. Reflashed to 2.3.0 per KB-E3-07, 20 minutes.
+Outcome: fixed, confirmed by phone on 2026-03-01.

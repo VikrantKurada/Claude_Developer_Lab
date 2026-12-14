@@ -45,6 +45,8 @@ agent object    a stored, versioned agent definition: model, system prompt, tool
 environment     a template from which a session's container is made
 session         one run of an agent object inside an environment
 event           one message in or out of a session (agent.message, user.message, ...)
+thread          one agent's own conversation and event stream inside a session; a
+                session with several agents has several threads
 stream          a long-lived connection that delivers new events as they happen
 settle event    an event that resolves work already in progress (a tool result, an
                 approval or an interrupt) instead of starting new work
@@ -64,6 +66,14 @@ from lab import (ROOT, Script, chat, claude_client, claude_model, current_provid
 DATA = Path(__file__).resolve().parent / "data"
 # Files this lesson writes at run time live here, never in the lesson folder.
 OUT = ROOT / ".lab_output" / "lesson_5_6"
+
+# SOURCES for the notes that close steps 2 and 7, and for evaluated_permission
+# https://code.claude.com/docs/en/claude-code-on-the-web             cloud sessions
+# https://code.claude.com/docs/en/remote-control                     runs on your machine
+# https://platform.claude.com/docs/en/managed-agents/session-threads threads, cross-posted calls
+# https://platform.claude.com/docs/en/managed-agents/workflow-runs   when the work is done
+# https://platform.claude.com/docs/en/managed-agents/budgets         one cap for all threads
+# https://platform.claude.com/docs/en/managed-agents/permission-policies  allow, ask, deny
 
 
 # =========================================================================== #
@@ -229,7 +239,7 @@ def agent_body(model: str) -> dict:
             # Custom tools: the managed version of client-side tools. The agent
             # never runs them; it emits agent.custom_tool_use and waits for your
             # program. They default to always_allow, but a custom tool may carry
-            # its own "permission_policy" too. Then each agent.custom_tool_use
+            # its own "permission_policy" too. Either way, each agent.custom_tool_use
             # event says what to do in evaluated_permission: "allow" run it,
             # "ask" answer user.tool_confirmation first, "deny" skip it (the
             # server closes the call itself). handle() below checks this, so a
@@ -477,8 +487,10 @@ def handle(event: dict, service, session_id: str) -> str | None:
             "deny_message": "No one is available to approve this call."}])
 
     elif kind == "agent.custom_tool_use":
-        # Allowed (the default policy). The session is waiting for US. Run our
-        # function and answer as soon as the event arrives, pointing at the
+        # Allowed (the default policy), or the field is absent: on Amazon
+        # Bedrock and self-hosted Managed Agents it appears only when one of the
+        # agent's custom tools sets a policy. The session is waiting for US. Run
+        # our function and answer as soon as the event arrives, pointing at the
         # EVENT id (sevt_...). The Messages API links a result to a toolu_...
         # id instead; mixing the two up is a common porting bug.
         result = run_custom_tool(event.get("name", ""), event.get("input") or {})
@@ -621,8 +633,10 @@ class LocalSessionService(EventLog):
             for n, use in enumerate(reply.tool_uses, 1):
                 event_id = f"sevt_local_t{self.calls}{n}"
                 self.pending[event_id] = use["id"]
+                # Our loop has no policy engine, so it reports the default one.
                 self.emit({"id": event_id, "type": "agent.custom_tool_use",
-                           "name": use["name"], "input": use.get("input", {})})
+                           "name": use["name"], "input": use.get("input", {}),
+                           "evaluated_permission": "allow", "evaluation": {"type": "always_allow"}})
             self.emit({"id": f"sevt_local_i{self.calls}", "type": "session.status_idle",
                        "stop_reason": {"type": "requires_action", "event_ids": list(self.pending)}})
         else:
@@ -750,6 +764,15 @@ def main() -> None:
         print(f"  {card['name']}")
         print(f"      -> {choice}: {why}")
         print(f"         you own: {YOU_OWN[choice]}")
+    # These cards are features you build. If the agent is Claude Code itself,
+    # working on a repository with nobody watching, the question becomes WHICH
+    # MACHINE it runs on. Remote Control is easy to misread here: it moves the
+    # screen to your phone or browser, not the work. Lesson 16.4 compares the
+    # places and what each one can reach.
+    print()
+    show.note("Running Claude Code itself unattended? A cloud session keeps going after you close "
+              "the laptop. A Remote Control session runs on your own machine: the machine has "
+              "to stay on and the claude process has to keep running. Lesson 16.4 chooses between a developer machine, CI and a cloud session.")
 
     # ------------------------------------------------------------------ 3 --
     show.step("3. Managed building blocks: create once, run many")
@@ -882,6 +905,20 @@ def main() -> None:
     show.data({"session_id": "sesn_sim_4",
                "budget": {"type": "limit", "max_list_cost": {"amount": "300", "currency": "USD"}}},
               "client.beta.sessions.update(**...)  raise the cap to 3.00 USD")
+    # The thread-level idle in that trace matters more once the agent has
+    # subagents: each works in its own thread and one thread's idle says nothing
+    # about the others. The request branches of handle() still work: a
+    # subagent's request that needs you is cross-posted to this stream, you
+    # answer with the event's id as before, and the server routes your answer to
+    # the right thread. The end_turn branch needs a change if the agent may start
+    # workflow runs (in a run, the server executes a program the agent wrote that
+    # drives many agents). Then an end_turn idle counts as done only if it comes
+    # after workflow_run.status_ended for every run that was created. Lesson 9.1
+    # sets up the subagents and reads their thread events.
+    print()
+    show.note("session.thread_status_idle is ONE agent stopping; session.status_idle is the whole "
+              "session. This run had one agent. With several, they share the one budget, and "
+              "lesson 9.1 shows how to tell which of them has reported.")
 
     # ------------------------------------------------------------------ 8 --
     show.step("8. Your own loop behind the same protocol")

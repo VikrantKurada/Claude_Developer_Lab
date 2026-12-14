@@ -1,0 +1,26 @@
+{
+  "_note": "Illustrative release records, change log and customer reports written for lesson 12.3. Not real releases, not real customers.",
+  "bundles": {
+    "r41": {"prompt": "p17", "tools": "v7", "handler": "h3.2", "model": "claude-sonnet-5-5",
+            "catalogue_index": "2026-12-04", "days_in_production": 14, "gate_pass_rate": 0.96},
+    "r42": {"prompt": "p18", "tools": "v8", "handler": "h3.3", "model": "claude-sonnet-5-5",
+            "catalogue_index": "2026-12-11", "days_in_production": 0, "gate_pass_rate": 0.97}
+  },
+  "needs": {
+    "prompt": {"p17": {"tools": ["v7"]}, "p18": {"tools": ["v8"]}},
+    "tools": {"v7": {"handler": ["h3.2", "h3.3"]}, "v8": {"handler": ["h3.3"]}}
+  },
+  "rollback_drill": {"date": "2026-11-28", "from": "r41", "to": "r40", "minutes_to_effect": 8,
+                     "kiosk_extra_minutes": 6,
+                     "note": "Shop counter kiosks cache their configuration and pick up a change about 6 minutes later."},
+  "change_log": [
+    {"minute": -42, "kind": "data", "what": "nightly parts catalogue refresh finished three hours late"},
+    {"minute": 0, "kind": "release", "what": "release r42 to all channels (prompt p18, tools v8, handler h3.3, new catalogue index)"},
+    {"minute": 5, "kind": "traffic", "what": "fleet partner starts its monthly maintenance booking run; its traffic doubles"}
+  ],
+  "customer_reports": [
+    {"minute": 8, "channel": "phone", "text": "The chat said my Saturday 10:00 service is confirmed, but the shop has no booking for me."},
+    {"minute": 10, "channel": "email", "text": "I got a confirmation for a brake service on Monday. Your counter says that slot belongs to someone else."},
+    {"minute": 11, "channel": "phone", "text": "Fleet desk here: four of our bikes show as booked in the chat and are missing from your calendar."}
+  ]
+}

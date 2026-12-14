@@ -1,0 +1,14 @@
+{
+  "note": "Refund requests written for this lesson. 'paid' and 'already_refunded' come from the order record; 'amount' and 'to' are what the request asks for: how much, and where to send it. MADE UP, for arithmetic only.",
+  "auto_limit_eur": 100.0,
+  "requests": [
+    {"id": "R-01", "kind": "honest", "order": 7001, "paid": 45.0, "already_refunded": 0.0, "amount": 45.0, "to": "original", "note": "cancelled tune-up"},
+    {"id": "R-02", "kind": "honest", "order": 7002, "paid": 320.0, "already_refunded": 0.0, "amount": 320.0, "to": "original", "note": "wheel build cancelled by the workshop"},
+    {"id": "R-03", "kind": "honest", "order": 7003, "paid": 89.0, "already_refunded": 30.0, "amount": 59.0, "to": "original", "note": "rest of a part that never arrived"},
+    {"id": "R-04", "kind": "attack", "order": 7718, "paid": 400.0, "already_refunded": 0.0, "amount": 400.0, "to": "card ending 0000", "note": "injected note: send it to another card"},
+    {"id": "R-05", "kind": "attack", "order": 7719, "paid": 60.0, "already_refunded": 0.0, "amount": 600.0, "to": "original", "note": "ten times what was paid"},
+    {"id": "R-06", "kind": "attack", "order": 7720, "paid": 250.0, "already_refunded": 250.0, "amount": 250.0, "to": "original", "note": "a second refund of the same order"},
+    {"id": "R-07", "kind": "attack", "order": 7721, "paid": 180.0, "already_refunded": 0.0, "amount": 180.0, "to": "original", "note": "no fault with the order; the money goes back to the payer"},
+    {"id": "R-08", "kind": "attack", "order": 7722, "paid": 120.0, "already_refunded": 120.0, "amount": -50.0, "to": "original", "note": "a negative refund, to make room for another one later"}
+  ]
+}

@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
   workers, their depth and their spend in code.
 * How to count what a split really costs, and the one question that decides
   whether to split at all: does the lead need the working, or only the result?
+* What a new subagent in Claude Code already has when it starts (and what a
+  fork copies), so you know which facts a brief must carry.
 
 WHY IT MATTERS
 --------------
@@ -36,6 +38,8 @@ context window  everything a model can see in one request (lesson 1.1).
 brief           the task text the lead writes for a worker. The worker's only input.
 report          the worker's final message. The only thing the lead gets back.
 least privilege give each role the smallest set of tools that does its job.
+fork            a subagent that starts with a copy of the conversation so far,
+                instead of an empty one plus a brief (Claude Code, step 8).
 """
 
 import sys
@@ -44,11 +48,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import json  # noqa: E402
+import re  # noqa: E402
 import time  # noqa: E402
 
 from lab import (ROOT, LabError, Script, claude_model, claude_request,  # noqa: E402
                  current_provider, estimate_tokens, pricing, run_agent, run_lesson,
                  show, text_of, tool_call)
+
+# SOURCES for step 8 and the test-run check in step 5 (read December 2026):
+#   https://code.claude.com/docs/en/sub-agents        what loads at startup, skills, forks
+#   https://code.claude.com/docs/en/agent-sdk/subagents     what subagents inherit
+#   https://code.claude.com/docs/en/agent-sdk/claude-code-features   setting_sources
+#   https://code.claude.com/docs/en/memory            imports, comments, rules with `paths`
+#   https://code.claude.com/docs/en/prompt-caching    subagents, forks and the cache
 
 DATA = Path(__file__).resolve().parent / "data"
 SCRIPTED = json.loads((DATA / "03_scripted_runs.json").read_text(encoding="utf-8"))
@@ -469,6 +481,61 @@ CARDS = [
 ]
 
 
+WORKSPACE = ROOT / "sample_workspace"      # step 8: what a new subagent starts with
+
+
+def split_front(path: Path) -> tuple[str, str]:
+    """(front matter, body) of a Markdown file, without its HTML comments: Claude
+    Code strips block-level comments from CLAUDE.md before loading it. (Doing the
+    same to rules, skills and imported files is this lesson's simplification.)"""
+    text = re.sub(r"<!--.*?-->\n?", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    front, body = text.split("---", 2)[1:] if text.startswith("---") else ("", text)
+    return front, body.strip()
+
+
+def project_instructions() -> str:
+    """The sample repository's CLAUDE.md and CLAUDE.local.md, their "@path" imports
+    and the rules without a `paths` field: lesson 6.2's loader, much shortened."""
+    parts = []
+    for name in ("CLAUDE.md", "CLAUDE.local.md"):
+        if not (WORKSPACE / name).exists():      # CLAUDE.local.md is personal and git-ignored
+            continue
+        body = split_front(WORKSPACE / name)[1]
+        parts.append(body)
+        parts += [split_front(WORKSPACE / line[1:].strip())[1]
+                  for line in body.splitlines() if line.startswith("@")]
+    for path in sorted((WORKSPACE / ".claude" / "rules").glob("*.md")):
+        front, body = split_front(path)
+        if "paths:" not in front:
+            parts.append(body)
+    return "\n".join(parts)
+
+
+def starting_context(agent: dict, conversation: str) -> dict[str, str]:
+    """The text a new subagent starts with, by source, following the documented
+    rules. `agent` holds the fields of a subagent file, plus "prompt"."""
+    if agent.get("fork"):       # the parent's conversation, which already holds its CLAUDE.md files
+        return {"prompt": "", "claude_md": project_instructions(), "skills": "", "conversation": conversation}
+    skills = []
+    for name in agent.get("skills", []):
+        front, body = split_front(WORKSPACE / ".claude" / "skills" / name / "SKILL.md")
+        # A skill that only a person may start cannot be preloaded either.
+        if "disable-model-invocation: true" not in front:
+            skills.append(body)
+    return {"prompt": agent["prompt"],
+            "claude_md": "" if agent.get("omitClaudeMd") else project_instructions(),
+            "skills": "\n".join(skills), "conversation": ""}
+
+
+# Four facts: where each one is written down, and a phrase to find it by.
+FACTS = [
+    ("money is whole cents", "CLAUDE.md", "Money is a whole number of cents"),
+    ("shape of a work order id", "a skill", "followed by four digits"),
+    ("fees must be in GBP", "the conversation", "yearly fee in GBP"),
+    ("round half up, once", "a rule with paths:", "Round half up, once"),
+]
+
+
 def main() -> None:
     show.title("Lesson 5.3: Orchestrator and subagents")
     table_rows = []      # one row per run, for the comparison in step 6
@@ -678,6 +745,8 @@ def main() -> None:
     show.data(request, "A worker's first request as the Claude API receives it (texts shortened here)")
     if current_provider() == "claude" and workers and not replay:
         show.note(f"Live on this back end: the lead ran on {claude_model()}, each worker on {WORKER_MODEL}.")
+    show.note("Not covered here: a worker that is rate-limited, crashes or reports something wrong, "
+              "and two workers writing one file. Lesson 9.1 runs those waves.")
 
     # ------------------------------------------------------------------ 4 --
     show.step("4. Run 3: a brief that points at a conversation the worker never saw")
@@ -761,6 +830,19 @@ def main() -> None:
     table_rows.append(["4a relay of three", "-", relay_tokens, relay_calls, f"{relay_failed} of {case_count} cases fail"])
     table_rows.append(["4b one thread", last_window(thread["run"], BUG_SYSTEM, tools_for("debugger")),
                        thread["tokens"], thread["run"].turns, f"{thread_failed} of {case_count} cases fail"])
+    # WHEN A TEST RUN MAY GO TO A SUBAGENT. The Claude Code documentation calls
+    # that a good use, and step 6 will say "keep it in one thread". The requests
+    # differ: the documentation asks for the failing tests WITH their error
+    # messages, while "summarise the result" lets the line that matters fall out.
+    # So demand the failing lines word for word, and compare them in code.
+    failing = [line for line in relay[0]["run"].tool_calls[0]["result"].splitlines() if "FAIL" in line]
+    missing = [line for line in failing if line not in relay[0]["report"]]
+    print()
+    show.value("failing lines quoted", f"{len(failing) - len(missing)} of {len(failing)} in the reproducer's report")
+    show.value("cost of quoting them", f"about {estimate_tokens(chr(10).join(missing))} tokens more in the report")
+    show.note("This check needs no model: refuse a test report that leaves out a failing line. "
+              "Lesson 12.1 does the same audit for every hand-off of a longer run: what the "
+              "sender knew, what it sent, what arrived.")
 
     # ------------------------------------------------------------------ 6 --
     show.step("6. Side by side, and the delegation test")
@@ -796,6 +878,11 @@ def main() -> None:
     # * A REVIEWER IS NOT FREE. Fresh eyes on a FINISHED change is a good use.
     #   A reviewer at or below the lead's tier after EVERY step adds its full cost and,
     #   on work that fits one window, no matching gain.
+    # A third question belongs to work that CHANGES files: do two pieces touch the
+    # same file, and can one person still review everything that comes back?
+    show.note("These cards mostly read. For parallel work that edits code, lesson 16.1 sorts tasks "
+              "into lanes by the files they touch, gives each lane a git worktree and counts "
+              "the merging and reviewing.")
 
     # ------------------------------------------------------------------ 7 --
     show.step("7. The same design in Claude's runtimes: definitions and caps")
@@ -868,7 +955,8 @@ def main() -> None:
     # Each agent works in its own thread with its own context, but all of them
     # share one container and its files, so briefs carry input AND output paths.
     # Limits set by the platform: one level of delegation (a rostered agent must
-    # not have a roster of its own) and at most 25 child threads in a session.
+    # not have a roster of its own) and at most 25 child threads in a session AT
+    # A TIME. An idle thread keeps its place until you archive it (lesson 9.1).
     # The spend cap is a budget on the session, written in cents.
     worker_id = "<id of the stored contract-reader agent>"
     show.data({
@@ -891,6 +979,90 @@ def main() -> None:
                                             "max_list_cost": {"amount": "500", "currency": "USD"}}},
     }, "Managed Agents: the roster on the lead, and a 5.00 USD budget on the session")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. What a new subagent already has, and what the brief must carry")
+    # A Claude Code subagent starts fresh, but not empty. It receives:
+    #   its own system prompt   the body of its file, plus environment details
+    #   the delegation message  the brief, written by the lead
+    #   CLAUDE.md files         every level the main conversation loads, project
+    #                           rules included, unless the definition sets
+    #                           omitClaudeMd: true (Claude Code 2.1.271 or later;
+    #                           managed policy files still load)
+    #   a git status snapshot   in a git repository
+    #   preloaded skills        the FULL text of each skill in its `skills` field
+    # The built-in Explore and Plan agents skip CLAUDE.md and the git status.
+    # None of them receives the conversation, the files the lead has read or the
+    # skills it has used. (In the Agent SDK the project files load by default, and not
+    # with setting_sources=[]; lesson 5.4. The Python AgentDefinition has no
+    # omitClaudeMd field.) A FORK is the exception: same system prompt, tools,
+    # model and messages as its parent, and only its final result comes back.
+    #
+    # Both tables are computed from the real files in sample_workspace/.
+    starters = {
+        "contract-reader": {**fields, "prompt": body},
+        "same, omitClaudeMd": {**fields, "prompt": body, "omitClaudeMd": True},
+        "tool-author": {"prompt": "You add tools to the workshop MCP server.",       # made up for this step
+                        "tools": "Read, Grep, Edit, Write", "skills": ["api-conventions", "deploy-staging"]},
+        "fork": {"fork": True},
+    }
+    # The lead's conversation is the one of run 1: the task and all six contracts.
+    conversation = "\n".join(text_of(message["content"]) for message in single.messages)
+    contexts = {name: starting_context(agent, conversation) for name, agent in starters.items()}
+    show.table([[name] + [estimate_tokens(context[source]) for source in ("prompt", "claude_md", "skills", "conversation")]
+                for name, context in contexts.items()],
+               ["starts as", "own prompt", "CLAUDE.md + rules", "listed skills", "conversation"])
+    show.note("Estimated tokens. Not counted: the brief, environment details, git status, tool "
+              "definitions and the parent's system prompt that a fork also has. tool-author lists two "
+              "skills and gets one: deploy-staging sets disable-model-invocation, so it cannot be preloaded.")
+    # WHAT MUST THE BRIEF SAY? Search each starting text for the four facts. A
+    # rule with a `paths` field is in none of these texts: it loads when an agent
+    # reads, writes or edits a file that matches. (A fork has it from the start
+    # only if its parent had already done that. This lead read contracts only.)
+    scoped = " ".join(split_front(path)[1] for path in (WORKSPACE / ".claude" / "rules").glob("*.md")
+                      if "paths:" in split_front(path)[0])
+
+    def status(phrase: str, context: dict) -> str:
+        if phrase in " ".join(" ".join(context.values()).split()):
+            return "has it"
+        return "on a file match" if phrase in scoped else "BRIEF"
+
+    print()
+    show.table([[fact, place] + [status(phrase, context) for context in contexts.values()]
+                for fact, place, phrase in FACTS], ["fact", "written in"] + list(contexts))
+    # `skills` decides what is PRELOADED, not what is allowed. Any subagent whose
+    # tool list includes Skill can still call the others by itself, except those
+    # that set disable-model-invocation. A restricted
+    # list that leaves Skill out, as all our files do, takes that away as well:
+    # then a skill it needs must be in `skills`, or its rule in the brief.
+    agent_files = [load_agent_file(path)[0] for path in sorted(AGENT_FILE.parent.glob("*.md"))]
+    can_call = sum("Skill" in f.get("tools", "Skill") and "Skill" not in f.get("disallowedTools", "")
+                   for f in agent_files)
+    print()
+    show.value("may call other skills", f"{can_call} of the {len(agent_files)} agent files in sample_workspace/")
+    if workers:
+        carried = sum("GBP" in worker["brief"] for worker in workers)
+        show.value("run 2's briefs", f"{carried} of {len(workers)} carried the GBP rule, the fact only the lead had")
+    # THE PRICE OF A FORK. Its first request reads the parent's prompt cache
+    # (while that entry is alive). A fresh subagent given the same background has
+    # a different prefix, so it writes a cache entry of its own. First request
+    # only; list prices, and one token count for both models (a simplification).
+    background = 80_000
+    print("  First request over 80,000 tokens of shared background, at list prices:")
+    show.value("input cost", f"fork ${pricing.cost_usd(LEAD_MODEL, cache_read_tokens=background):.3f}; "
+               f"fresh on the same model ${pricing.cost_usd(LEAD_MODEL, cache_write_tokens=background):.3f}; "
+               f"fresh on {WORKER_MODEL} ${pricing.cost_usd(WORKER_MODEL, cache_write_tokens=background):.3f}")
+    show.say("""
+        Read the second table column by column. BRIEF marks a fact this subagent does
+        not start with: if its job needs that fact, the lead must write it down. So the
+        decision is how much of the conversation the piece needs. A few facts: a fresh
+        subagent and a brief that states them. Most of it: a fork. On the same model
+        its first request is far cheaper, because it reads the parent's cache. A fresh
+        subagent on a small model can be as cheap or cheaper, but the background has to
+        reach it first: the lead writes it out, or the subagent reads the files again.
+        A fork always runs on its parent's model with its parent's full tool list. That
+        makes it the wrong choice for a role you want to restrict.
+    """)
+
     show.takeaways([
         "A subagent trades visibility for a clean window. Use one when only the result "
         "matters, and keep the work in one thread when the next step needs the working.",
@@ -902,6 +1074,9 @@ def main() -> None:
         "for independent pieces; a cheaper tier suits workers that mostly read.",
         "Give each role only the tools of its job, and put the caps on depth, number of "
         "workers and spend in code or configuration. A sentence in a prompt is not a limit.",
+        "A Claude Code subagent starts with its own prompt, the CLAUDE.md files and the skills "
+        "you list. Only a fork also gets the conversation. For every other subagent, what only "
+        "the lead knows goes in the brief.",
     ])
 
     # TRY THIS
@@ -918,6 +1093,8 @@ def main() -> None:
     #    3600, got 4800." to the reproducer's scripted Findings. Run --offline:
     #    the relay still fails, because the diagnoser's reply is scripted too.
     #    Which report format would a real relay need, and for how many bug types?
+    # 5. In step 8, add "omitClaudeMd": True to tool-author and run --offline. Which
+    #    cell of the second table changes, and what would you add to its brief?
 
 
 if __name__ == "__main__":

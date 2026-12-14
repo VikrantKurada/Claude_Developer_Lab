@@ -1,0 +1,39 @@
+{
+  "note": "Made-up partner shops and a made-up limit. Read your own limit from the Console or the Rate Limits API.",
+  "shared_limit_tokens_per_minute": 400000,
+  "request_tokens": 2000,
+  "tenants": [
+    {
+      "id": "harbour-cycles",
+      "plan": "gold",
+      "weight": 3,
+      "demand_tokens_per_minute": 120000
+    },
+    {
+      "id": "millrace-bikes",
+      "plan": "gold",
+      "weight": 3,
+      "demand_tokens_per_minute": 90000
+    },
+    {
+      "id": "cog-and-chain",
+      "plan": "standard",
+      "weight": 1,
+      "demand_tokens_per_minute": 60000
+    },
+    {
+      "id": "two-wheels-east",
+      "plan": "standard",
+      "weight": 1,
+      "demand_tokens_per_minute": 40000
+    },
+    {
+      "id": "pedal-post",
+      "plan": "standard",
+      "weight": 1,
+      "demand_tokens_per_minute": 420000,
+      "usual_tokens_per_minute": 30000,
+      "why": "a script is re-sending the shop's whole order history through the chat endpoint"
+    }
+  ]
+}

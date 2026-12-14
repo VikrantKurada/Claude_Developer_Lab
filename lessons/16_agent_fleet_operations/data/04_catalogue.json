@@ -1,0 +1,244 @@
+{
+ "_note": "Made-up parts catalogue of the workshop. 12 of 30 records break a rule. supplier_sheet holds the right value for 9 of them; the other 3 need an answer from a person.",
+ "records": [
+  {
+   "sku": "BRK-101",
+   "name": "Brake pads, resin",
+   "price_pence": 1250,
+   "unit": "pair",
+   "barcode": "0000000010009"
+  },
+  {
+   "sku": "BRK-102",
+   "name": "Brake pads, sintered",
+   "price_pence": "18.90",
+   "unit": "pair",
+   "barcode": "0000000010375"
+  },
+  {
+   "sku": "BRK-110",
+   "name": "Brake cable, inner",
+   "price_pence": 420,
+   "unit": "each",
+   "barcode": "0000000010740"
+  },
+  {
+   "sku": "BRK-115",
+   "name": "Rotor 160 mm",
+   "price_pence": 2450,
+   "unit": "each",
+   "barcode": "0000000011112"
+  },
+  {
+   "sku": "CHN-201",
+   "name": "Chain, 11-speed",
+   "price_pence": 2899,
+   "unit": "each",
+   "barcode": "0000000011488"
+  },
+  {
+   "sku": "CHN-202",
+   "name": "Chain, 12-speed",
+   "price_pence": "39.99",
+   "unit": "each",
+   "barcode": "0000000011853"
+  },
+  {
+   "sku": "CHN-210",
+   "name": "Chain quick link",
+   "price_pence": 380,
+   "unit": "pr",
+   "barcode": "0000000012225"
+  },
+  {
+   "sku": "CAS-301",
+   "name": "Cassette 11-34",
+   "price_pence": 5499,
+   "unit": "each",
+   "barcode": "0000000012591"
+  },
+  {
+   "sku": "CAS-302",
+   "name": "Cassette 10-51",
+   "price_pence": 9950,
+   "unit": "each",
+   "barcode": "0000000012966"
+  },
+  {
+   "sku": "TYR-401",
+   "name": "Tyre 700x28",
+   "price_pence": 3299,
+   "unit": "each",
+   "barcode": "0000000013338"
+  },
+  {
+   "sku": "TYR-402",
+   "name": "Tyre 700x35",
+   "price_pence": 0,
+   "unit": "each",
+   "barcode": "0000000013703"
+  },
+  {
+   "sku": "TYR-410",
+   "name": "Tyre 29x2.3",
+   "price_pence": 4650,
+   "unit": "each",
+   "barcode": "0000000014076"
+  },
+  {
+   "sku": "TUB-420",
+   "name": "Inner tube 700c",
+   "price_pence": 599,
+   "unit": "each",
+   "barcode": "0000000014441"
+  },
+  {
+   "sku": "TUB-421",
+   "name": "Inner tube 29 inch",
+   "price_pence": 650,
+   "unit": "each",
+   "barcode": "0000000014819"
+  },
+  {
+   "sku": "WHL-501",
+   "name": "Rear wheel 700c",
+   "price_pence": 0,
+   "unit": "each",
+   "barcode": "0000000015189"
+  },
+  {
+   "sku": "SPK-510",
+   "name": "Spokes 290 mm",
+   "price_pence": 1800,
+   "unit": "",
+   "barcode": "0000000015554"
+  },
+  {
+   "sku": "CAB-601",
+   "name": "Gear outer casing",
+   "price_pence": 310,
+   "unit": "metre",
+   "barcode": "0000000015929"
+  },
+  {
+   "sku": "CAB-602",
+   "name": "Brake outer casing",
+   "price_pence": 340,
+   "unit": "m",
+   "barcode": "0000000016292"
+  },
+  {
+   "sku": "PED-701",
+   "name": "Flat pedals",
+   "price_pence": 3400,
+   "unit": "pair",
+   "barcode": "0000000016667"
+  },
+  {
+   "sku": "PED-702",
+   "name": "Clip-in pedals",
+   "price_pence": 7900,
+   "unit": "pcs",
+   "barcode": "0000000017039"
+  },
+  {
+   "sku": "SAD-801",
+   "name": "Saddle, touring",
+   "price_pence": 4500,
+   "unit": "each",
+   "barcode": "0000000017404"
+  },
+  {
+   "sku": "SAD-802",
+   "name": "Saddle, race",
+   "price_pence": 0,
+   "unit": "each",
+   "barcode": "0000000017770"
+  },
+  {
+   "sku": "GRP-901",
+   "name": "Grips, lock-on",
+   "price_pence": 1600,
+   "unit": "pair",
+   "barcode": "0000000018142"
+  },
+  {
+   "sku": "TAP-905",
+   "name": "Bar tape, cork",
+   "price_pence": 1450,
+   "unit": "set",
+   "barcode": "0000000018517"
+  },
+  {
+   "sku": "LGT-950",
+   "name": "Front light",
+   "price_pence": 2999,
+   "unit": "each",
+   "barcode": "0000000018883"
+  },
+  {
+   "sku": "LGT-951",
+   "name": "Rear light",
+   "price_pence": 1999,
+   "unit": "each",
+   "barcode": "0000000019258"
+  },
+  {
+   "sku": "LUB-960",
+   "name": "Chain lube 100 ml",
+   "price_pence": 899,
+   "unit": "each",
+   "barcode": "0000000019620"
+  },
+  {
+   "sku": "TOL-970",
+   "name": "Multi-tool",
+   "price_pence": 2100,
+   "unit": "each",
+   "barcode": "0000000019996"
+  },
+  {
+   "sku": "BEL-980",
+   "name": "Bell, brass",
+   "price_pence": 1150,
+   "unit": "each",
+   "barcode": ""
+  },
+  {
+   "sku": "LCK-990",
+   "name": "D-lock",
+   "price_pence": 4200,
+   "unit": "each",
+   "barcode": "0000000020732"
+  }
+ ],
+ "supplier_sheet": {
+  "BRK-102": {
+   "price_pence": 1890
+  },
+  "CHN-202": {
+   "price_pence": 3999
+  },
+  "CHN-210": {
+   "unit": "pair"
+  },
+  "TYR-402": {
+   "price_pence": 3499
+  },
+  "TUB-421": {
+   "barcode": "0000000014816"
+  },
+  "SPK-510": {
+   "unit": "set"
+  },
+  "CAB-602": {
+   "unit": "metre"
+  },
+  "PED-702": {
+   "unit": "pair"
+  },
+  "LGT-951": {
+   "barcode": "0000000019255"
+  }
+ }
+}

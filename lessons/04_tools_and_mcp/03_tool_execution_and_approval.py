@@ -15,6 +15,8 @@ WHAT YOU WILL LEARN
   ticket, and a dedicated typed tool instead of a shell command.
 * Where the same gate goes when you do not own the loop: the SDK tool runner,
   Managed Agents permission policies and Claude Code permission rules.
+* That a server tool's gate is its own entry (a web search allowlist and a
+  use cap), and that a tool called from Claude's code still reaches your gate.
 
 WHY IT MATTERS
 --------------
@@ -49,6 +51,9 @@ server tool    A tool Anthropic executes on its own servers during the request.
 side effect    Anything a tool changes in the world: a row, an email, money.
 gate           A check in code that every call must pass before it runs.
 audit log      A record of every decision the gate made, for people to review.
+allowlist      The only domains a web tool may use; everything else is out.
+programmatic   A client tool called by code Claude runs in a code execution
+call           container, not by Claude directly (step 9, lesson 14.5).
 
 Lesson 2.2 built the plain tool loop and lesson 4.2 covers what a tool result
 should contain. This lesson is about who runs the tool and who may stop it.
@@ -65,8 +70,16 @@ import json     # noqa: E402
 import os       # noqa: E402
 import re       # noqa: E402
 import secrets  # noqa: E402
+from urllib.parse import urlsplit  # noqa: E402
 
 from lab import ROOT, Script, chat, claude_request, current_provider, run_lesson, show, tool_call  # noqa: E402
+
+# SOURCES (for custom tools on Managed Agents in step 7, and for steps 8 and 9)
+#   https://platform.claude.com/docs/en/managed-agents/permission-policies
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling
+#   https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
 
 DATA = Path(__file__).parent / "data"
 WORKSPACE_SETTINGS = ROOT / "sample_workspace" / ".claude" / "settings.json"
@@ -132,6 +145,10 @@ SERVER_TOOLS = [
     {"type": "web_fetch_20260209", "name": "web_fetch"},
     {"type": "code_execution_20260120", "name": "code_execution"},
 ]
+# code_execution is more than a catalogue entry: a client tool whose definition
+# lists allowed_callers ["code_execution_20260120"] can be called from the code
+# Claude runs there. Step 9 shows what that means for the gate; lesson 14.5
+# builds programmatic tool calling.
 
 # KIND 4: THE MCP CONNECTOR (beta). An `mcp_toolset` entry tells Anthropic to
 # connect to a remote MCP server (named in the separate `mcp_servers` field of
@@ -559,6 +576,34 @@ def amount_guessed_from(command: str) -> float | None:
     return float(match.group(1)) if match else None
 
 
+# =========================================================================== #
+# A server tool's own gate: the domain allowlist on a web search entry
+# =========================================================================== #
+
+ALLOWED_DOMAINS = ["example.com", "parts.example.org"]     # the maker's site, our parts supplier
+
+
+def on_allowlist(url: str, allowed: list) -> bool:
+    """Does `url` fall inside `allowed`? Follows the documented rules for web search.
+
+    "example.com" also covers its subdomains (service.example.com), but a named
+    subdomain covers neither its parent nor its siblings; "example.com/blog"
+    covers what is under that path. Compare whole labels: badexample.com ends
+    with "example.com" as text but is another domain. The API also accepts a
+    wildcard in the path ("example.com/*/articles"). This check does not: such
+    an entry matches nothing here, so its sources are reported, not hidden."""
+    parts = urlsplit(url)
+    host, path = (parts.hostname or "").lower(), parts.path
+    for entry in allowed:
+        domain, _, folder = entry.partition("/")
+        domain, folder = domain.lower(), folder.rstrip("/")
+        host_fits = host == domain or host.endswith("." + domain)
+        # The "/" at the end keeps /blogger out of an entry for /blog.
+        if host_fits and (not folder or (path + "/").startswith(f"/{folder}/")):
+            return True
+    return False
+
+
 # The tool-runner pattern, printed in step 7. Kept as text because running it
 # makes model calls. The names are those of the `anthropic` Python SDK;
 # ask_a_person and do_the_refund stand for your own code.
@@ -904,9 +949,13 @@ def main() -> None:
     # event. Its tool_use_id is the id of the EVENT that asked (sevt_...), not
     # a toolu_ id. A deny_message reaches the agent as the rejected tool result:
     # the same "a refusal is a result" idea as step 4.
-    # Policies do not cover CUSTOM tools on Managed Agents: your application
-    # executes those (agent.custom_tool_use in, user.custom_tool_result out),
-    # so you gate them inline, exactly as in step 4. Lesson 5.6 compares runtimes.
+    # A CUSTOM tool can carry a permission_policy too (its default is
+    # always_allow). But your application executes it (agent.custom_tool_use
+    # in, user.custom_tool_result out), so the policy protects nothing unless
+    # your code reads evaluated_permission on each call first: allow = run it,
+    # ask = send a user.tool_confirmation and run it only if you allowed it,
+    # deny = skip it. A check inside your function, as in step 4, still works.
+    # Lesson 5.6 compares runtimes and lesson 9.2 shows the events.
     print("\n  (c) Managed Agents: a permission policy per tool (shown, not created)")
     show_compact({
         **MCP_TOOLSET,
@@ -940,9 +989,111 @@ def main() -> None:
         ["Messages API server tools", "not in your path: limit them in the entry (max_uses, ...)"],
         ["Messages API MCP connector", "switch the tool off; offer it as a gated client tool"],
         ["Managed Agents built-in and MCP tools", "permission_policy: always_ask"],
-        ["Managed Agents custom tools", "inline in your application"],
+        ["Managed Agents custom tools", "permission_policy, obeyed by your code; or inline"],
         ["Claude Code", "allow / ask / deny rules (and hooks, lesson 6.5)"],
     ], ["where the tool runs", "where the gate goes"])
+
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. A server tool's gate is its entry: web search with an allowlist")
+    # Step 7's table says a server tool is "not in your path". So its gate is
+    # the tools entry itself, written before the request is sent. (An administrator
+    # can also restrict domains for the whole organization in the Claude Console;
+    # the request's list must then stay inside that one.)
+    #   allowed_domains   the only sites a search may return (or blocked_domains;
+    #                     never both: the API answers 400)
+    #   max_uses          the most searches in one turn. A turn can span several
+    #                     requests (after pause_turn, step 2), and direct searches
+    #                     made earlier in the turn count against the cap, failed
+    #                     ones included.
+    #   allowed_callers   ["direct"]: Claude calls web search itself. Without it,
+    #                     the _20260209 version runs searches from code execution
+    #                     ("dynamic filtering"), and the reply also holds code
+    #                     execution blocks. Because of that code execution step,
+    #                     this version is by default not eligible for Zero Data
+    #                     Retention (an arrangement under which prompts and
+    #                     replies are not stored once the reply is returned);
+    #                     "direct" switches dynamic filtering off.
+    search_entry = {**SERVER_TOOLS[0], "allowed_callers": ["direct"], "max_uses": 2,
+                    "allowed_domains": ALLOWED_DOMAINS}
+    show_compact(search_entry, "The web_search entry (shown, not sent)")
+    search = recorded["search"]
+    print()
+    show.note("Recorded example of a reply (illustrative, written by hand in the documented shapes). "
+              "The question was: is there a recall on the DR-RD-510, and can we get the part?")
+    calls = [block for block in search["content"] if block["type"] == "server_tool_use"]
+    results = [block for block in search["content"] if block["type"] == "web_search_tool_result"]
+    # On an error, a result's `content` is ONE error object, not a list. Code
+    # that loops over `content` without checking crashes on the first error.
+    errors = [block["content"]["error_code"] for block in results if isinstance(block["content"], dict)]
+    billed = search["usage"]["server_tool_use"]["web_search_requests"]
+    show.value("searches asked / max_uses", f"{len(calls)} / {search_entry['max_uses']}")
+    show.value("error results", ", ".join(errors) or "none")
+    show.value("billed searches (usage)", f"{billed}  (read from usage.server_tool_use.web_search_requests)")
+    # The answer arrives in PIECES: a cited passage is its own text block with
+    # a `citations` list, and the plain words around it are blocks too. Join
+    # every text block after the last result block to get the answer; the
+    # earlier text ("I will look for ...") only announced the searches. Joining
+    # drops the citations, so keep them: the documentation requires them to be
+    # shown when the output goes directly to end users.
+    last_result = max(position for position, block in enumerate(search["content"])
+                      if block["type"].endswith("_tool_result"))
+    answer_blocks = [block for block in search["content"][last_result + 1:] if block["type"] == "text"]
+    show.value("answer", "".join(block["text"] for block in answer_blocks))
+    show.value("text blocks joined", len(answer_blocks))
+
+    # THE AUDIT AFTER THE FACT. The allowlist is enforced on Anthropic's side;
+    # your code cannot stop a search before it runs. What it can do is check
+    # what came back, and alert if a source is ever outside the list (a changed
+    # list, a list edited in one place and not another). The two "test" rows are
+    # not from the reply; they try the matching rule. shop.example.org is refused
+    # because the entry names one subdomain, parts.example.org. badexample.com is
+    # refused although its text ends with "example.com": a plain endswith() on
+    # the host would have let it through.
+    cited = {citation["url"] for block in answer_blocks for citation in block.get("citations", [])}
+    sources = [(item["url"], "result") for block in results if isinstance(block["content"], list)
+               for item in block["content"]]
+    sources += [("https://shop.example.org/dr-rd-510", "test"), ("https://badexample.com/recalls", "test")]
+    show.table([[url, origin, "yes" if url in cited else "-", "yes" if on_allowlist(url, ALLOWED_DOMAINS) else "NO"]
+                for url, origin in sources], ["source url", "from", "cited", "on allowlist"])
+    outside = [url for url, origin in sources if origin == "result" and not on_allowlist(url, ALLOWED_DOMAINS)]
+    show.value("recorded sources outside the list", len(outside))
+    show.note("Lesson 10.7 takes this further: citations as a checkable contract, and the same "
+              "allowlist audit inside a grounding review. Here the point is where the gate sits.")
+    # Billing: each search is one use, whatever the number of results, and the
+    # documentation says a search that fails with an error is not billed. The
+    # results also count as input tokens, later in the turn and in later turns.
+    # lab/pricing.py has no per-search fee; read it on the web search page.
+
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A tool called from code still reaches your gate")
+    # Programmatic tool calling (lesson 14.5 builds it): a client tool whose
+    # definition lists allowed_callers ["code_execution_20260120"] can be called
+    # by code Claude runs in a code execution container. The call still arrives
+    # at YOUR code as a tool_use block, with a `caller` field naming the code
+    # execution run. So handle_call() gates it like any other call. Suppose
+    # somebody opened payments_refund to code, and a script asks for a refund:
+    call = {"type": "tool_use", "id": "toolu_demo_09", "name": "payments_refund",
+            "input": {"order_id": "WO-1042", "amount": 480, "reason": "Bulk refund script."},
+            "caller": {"type": "code_execution_20260120", "tool_id": "srvtoolu_01LabExampleCode"}}
+    show.note("Hand-made tool_use block in the documented shape (illustrative):")
+    show.block(call)
+    show.value("  caller", json.dumps(call["caller"]))
+    show.block(handle_call(call, copy.deepcopy(fresh_orders), stand_in_desk_lead, []))
+    # Two facts from the documentation decide which tools may be called from
+    # code at all:
+    #   * allowed_callers guides Claude; it is NOT an API-level block. A tool
+    #     marked code-only can still arrive as a direct call, so it is not a
+    #     security boundary. Your gate still is.
+    #   * While Claude's code waits for your result, the call times out after
+    #     about 4 minutes. A person rarely answers that fast, so a tool that
+    #     needs a human stays direct (the default), or uses step 5's preview
+    #     and commit, where the waiting happens outside the code.
+    show.table([[name, tool["risk"], POLICY[tool["risk"]],
+                 '["direct"]' if POLICY[tool["risk"]] == "ask" else '["code_execution_20260120"] is fine']
+                for name, tool in REGISTRY.items()],
+               ["tool", "risk", "gate", "allowed_callers"])
+    show.note("Rule: a tool that waits for a person is not called from code. Reads and reversible "
+              "writes may be; the gate still sees every call.")
 
     show.takeaways([
         "Read the tools array as a deployment map. An entry with an input_schema runs in your "
@@ -956,6 +1107,8 @@ def main() -> None:
         "A refusal is a tool result with a reason, so the model can adapt. Log every decision.",
         "Make dangerous actions dedicated, typed tools. For approvals that happen elsewhere, "
         "split them into a preview and a commit that needs a ticket only your harness can mint.",
+        "A server tool's gate is its entry (allowed_domains, max_uses); audit what came back. "
+        "A tool that waits for a person stays a direct call, never one made from Claude's code.",
     ])
 
     # TRY THIS
@@ -970,6 +1123,9 @@ def main() -> None:
     #    run WITHOUT --offline, so a real model reads it. Compare its final
     #    answer with the "money actually moved" line: told "ok", the model has
     #    every reason to report a refund that never happened.
+    # 4. In ALLOWED_DOMAINS, change "example.com" to "service.example.com" and
+    #    run with --offline. Which recorded source does step 8 now flag, and
+    #    would a real request with that list have returned it at all?
 
 
 if __name__ == "__main__":

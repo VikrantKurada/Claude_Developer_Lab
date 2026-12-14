@@ -13,6 +13,8 @@ WHAT YOU WILL LEARN
   scaffold.
 * A short, ordered checklist that decides with evidence whether a failure
   lives in the integration layer (your code) or in the model output.
+* Why a trace must also keep what each stage HANDED OVER: without it, a fact
+  that retrieval never found can look the same as one the next stage dropped.
 
 WHY IT MATTERS
 --------------
@@ -32,12 +34,14 @@ HOW TO RUN
 WORDS USED
 ----------
 trace          the step-by-step record of one run, saved as a JSON file
-span           one timed step inside a trace: stage, milliseconds, tokens, error
+span           one timed step inside a trace: stage, milliseconds, tokens, error, and
+               for a stage that is not a model call, the output it handed over
 scaffold       everything around the model: retrieval, prompt building, tools,
                parsing, the loop. Also called the harness.
 seam           the handoff where one component's output becomes another's input
 replay         sending the recorded request again, unchanged
 bisect         changing one layer at a time to find which one holds the fault
+retrieval miss the needed text exists, but the search did not return it
 """
 
 import copy
@@ -163,9 +167,15 @@ def scripted_model_b(request: dict) -> str:
 #          every other field it sends, as step 7's full Claude request shows.
 #   spans  per-step instrumentation: stage, milliseconds, tokens, error. It
 #          changes the question from "why is it slow / costly / failing" to
-#          "which step, on which request".
+#          "which step, on which request". A non-model span also keeps the
+#          stage's output, which step 8 needs (what you may store: lesson 11.2).
 # Without the recorded request you can only guess what the model saw. Log only
 # the final answer and you cannot tell which step failed.
+# The spans here are a FLAT list: enough for one pipeline whose steps run one after
+# another. Once steps nest (a model call starts a tool, a tool starts a second
+# agent), each span also needs an id of its own, the id of its trace and the id of
+# its parent. Lesson 11.1 builds that tree and lists what to record on a model span,
+# prompt version included.
 
 def new_trace(run_id: str) -> dict:
     return {"id": run_id, "rep": 0, "turns": [], "calls": [], "spans": []}
@@ -193,7 +203,8 @@ def run_stage(trace: dict, stage: str, func, *args):
     trace["spans"].append(span)
     started = time.perf_counter()
     try:
-        return func(*args), None
+        span["output"] = func(*args)    # the handoff itself: step 8 reads it
+        return span["output"], None
     except Exception as error:          # noqa: BLE001 - every failure goes into the trace
         span["error"] = f"{type(error).__name__}: {error}"
         return None, span["error"]
@@ -307,6 +318,7 @@ def print_trace(trace: dict) -> None:
 # wrong context, a format mismatch and trimmed history all show up as a needed
 # fact missing from the request (check 3); a truncated stream shows up as a
 # failed call (check 1) or a reply without a normal stop_reason (check 2).
+# Check 3 says THAT the fact is missing, not which stage lost it: step 8 does.
 # Only when every answer is "no" was the request right - and then the model
 # output (its content, shape or action) is the suspect. Lessons 7.6 and 7.7
 # name those model-output failures.
@@ -384,6 +396,37 @@ def verdict(rows) -> str:
     if first:
         return f"Integration layer. Fix this first, then judge the model: {first}"
     return "The request was right. Look at the model output: content, shape or action (lessons 7.6, 7.7)."
+
+
+# =========================================================================== #
+# who_lost_it(): follow one fact through the stages, for step 8
+# =========================================================================== #
+MISSED_QUESTION = "I ordered the wrong pedals online. How long do I have to bring them to the service desk?"
+POLICY_WORDS = " refund unused part"     # the policy's own words for what that customer means
+
+
+def who_lost_it(trace: dict, fact: str) -> list[str]:
+    """[in the policy files?, retrieved?, in the request?, where to look].
+
+    The FIRST "no" names the owner of the fault. A later stage cannot be blamed
+    for text it was never given, so the order of the questions matters."""
+    policy = json.loads((DATA / "05_policy_chunks.json").read_text(encoding="utf-8"))
+    in_files = any(fact in chunk["text"] for chunk in policy)
+    span = next((s for s in trace["spans"] if s["stage"] == "retrieve"), {})
+    in_request = locate(trace, facts=[fact])[2][1] == "no"     # check 3: is it missing? "no" = it was sent
+    if "output" not in span:            # saved by an older tracer
+        found = "not recorded"
+    else:
+        found = "yes" if any(fact in chunk["text"] for chunk in span["output"]) else "no"
+    if in_request:
+        look_at = "nothing lost: read on from the reply"
+    elif not in_files:
+        look_at = "the documents: nobody wrote it down"
+    elif found == "not recorded":
+        look_at = "cannot tell: retrieve or build_prompt"
+    else:
+        look_at = "retrieve (a miss)" if found == "no" else "build_prompt (lost in the handoff)"
+    return ["yes" if in_files else "no", found, "yes" if in_request else "no", look_at]
 
 
 # =========================================================================== #
@@ -546,6 +589,8 @@ def main() -> None:
     # (b) Keep the scaffold, change the model: send the same broken request to
     #     a different model. Here Model B is scripted on every back end, so the
     #     lesson needs no second model; on your own system, use a real one.
+    # (There is a second way to bisect: over TIME. If it worked last month, halve
+    # the list of releases since then until one change is left. Lesson 12.1 does it.)
     # Changing the model to fix a format contract bug is the classic wasted
     # week: a better model may complain about the context, but it still cannot
     # read a sentence that was never sent.
@@ -684,12 +729,71 @@ def main() -> None:
     # trace (lesson 2.5 goes deeper). Printed, not run:
     print(SDK_ERROR_SNIPPET)
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. Which side of the seam lost the fact?")
+    # A second customer asks about the same policy in other words. Our retriever
+    # matches words, and this question shares none with kb-12, so the chunk with
+    # the 45 days is never returned. Ask locate() about both runs and it gives
+    # ONE answer for two different faults: check 3, "a needed fact is missing".
+    # Correct, and not enough: the two faults have different owners and fixes.
+    missed_answer, missed_trace = answer_question(MISSED_QUESTION, build_prompt, "refund_window_missed")
+    save_trace(missed_trace)
+    show.value("second question", MISSED_QUESTION)
+    show.value("answer", missed_answer or "(no answer)")
+    runs = [("refund_window", seam_trace), ("refund_window_missed", missed_trace)]
+    show.table([[name, locate(trace, facts=["45 days"])[2][1]] for name, trace in runs],
+               ["run", "locate() check 3: fact missing from the request?"])
+    print()
+    # The recorded REQUEST is a weak witness, because it shows only what came out
+    # of the last stage before the model. In step 2 a person can still spot the cut
+    # end of kb-12 in it; had the builder dropped the whole chunk, there would be
+    # nothing to spot. The recorded OUTPUT of each stage settles it every time:
+    # look for the fact on both sides of every handoff.
+    # The last row is the copy in data/. It was saved by a version of the tracer
+    # that did not store stage outputs, so this check cannot name the stage.
+    followed = [[name] + who_lost_it(trace, "45 days")
+                for name, trace in runs + [("refund_window_fixed", fixed_trace)]]
+    if RECORDED_TRACE.exists():
+        old_trace = json.loads(RECORDED_TRACE.read_text(encoding="utf-8"))
+        followed.append(["data/ copy, older tracer"] + who_lost_it(old_trace, "45 days"))
+    show.table(followed, ["run", "in the files", "retrieved", "in the request", "look at"])
+    if missed_trace["spans"][0].get("output"):
+        show.value("retrieved for question 2", ", ".join(f"{c['id']} ({c['score']})"
+                                                         for c in missed_trace["spans"][0]["output"]))
+    show.note("These are exact-text searches: 'forty-five days' in a policy would be reported as missing. In your "
+              "own version, list the accepted wordings of each fact, count a match on any one of them, and "
+              "let a person read the doubtful cases.")
+    print()
+    # Now try each repair on both questions. This needs no model call: the test is
+    # whether the fact reaches the message. Adding the policy's words to the query
+    # stands in for a real retrieval repair (lesson 10.6 compares the real ones).
+    repairs = [("as deployed", "", build_prompt), ("repair build_prompt", "", build_prompt_fixed),
+               ("repair the query", POLICY_WORDS, build_prompt),
+               ("both repairs", POLICY_WORDS, build_prompt_fixed)]
+    reaches = {name: ["45 days" in build(question, retrieve(question + extra))
+                      for question in (QUESTION, MISSED_QUESTION)] for name, extra, build in repairs}
+    show.table([[name] + ["reaches the model" if ok else "lost" for ok in result] for name, result in reaches.items()],
+               ["repair", "question 1", "question 2"])
+    print()
+    if reaches["both repairs"][1] and not (reaches["repair build_prompt"][1] or reaches["repair the query"][1]):
+        show.say("Question 2 needs BOTH repairs. Its first fault hid the second: the builder could not "
+                 "lose a chunk it was never given. So repair the earliest stage that failed, run the "
+                 "case again, and expect the next fault to show itself. A repair that changes nothing "
+                 "on its own is not proof that it was aimed at the wrong place.")
+    else:
+        show.say("You have changed the pipeline, so read the table as it stands: a question is repaired "
+                 "when its fact reaches the model, and each 'lost' still has a first stage to name.")
+    show.note("Next: lesson 10.7 gives each stage of a retrieval pipeline its own test (chunking, matching, "
+              "ranking, assembly, citation and more); 11.1 turns this flat trace into a tree that survives tools and "
+              "subagents; 12.1 bisects a change history to the change that broke a case.")
+
     show.takeaways([
         "Record the request as sent; most answers are in it.",
         "Reproduce from the trace, then change one layer at a time.",
         "Check the deterministic integration suspects before judging the model.",
         "An explicit error is a gift to the model; an empty result is a trap.",
         "Write the integration test for every handoff that failed once.",
+        "Record each stage's output too: the first stage without the fact owns the fault.",
     ])
 
     # TRY THIS
@@ -705,6 +809,10 @@ def main() -> None:
     #    span says "skipped: stop_reason=max_tokens", and question 2 fires.
     # 4. Open .lab_output/lesson_7_5/traces/refund_window_rep0.json in the editor
     #    and find the turn where the policy sentence is cut.
+    # 5. In retrieve(), return all six chunks instead of three ([:6]); run --offline.
+    #    In step 8 the second run moves from "retrieve (a miss)" to "build_prompt
+    #    (lost in the handoff)": a wider search cured the first fault and
+    #    uncovered the next one.
 
 
 SDK_ERROR_SNIPPET = """

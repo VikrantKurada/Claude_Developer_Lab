@@ -1,0 +1,89 @@
+{
+  "note": "Version 1 of the workshop's capture policy, as the team first wrote it. It contains two mistakes on purpose; the leak scan of step 5 finds them and the lesson patches them in code. Retention days, rates and traffic figures are settings of this made-up scenario.",
+  "actions": ["keep", "hash", "truncate", "redact", "drop"],
+  "truncate_chars": 60,
+  "profiles": {
+    "dev": {"where": "a laptop or the test stage, synthetic data only", "content_sample_rate": 1.0, "retention_days": 7},
+    "prod": {"where": "production, ordinary tenants", "content_sample_rate": 0.02, "retention_days": 14},
+    "zdr": {"where": "any tenant under the strict data agreement", "content_sample_rate": 0.0, "retention_days": 0}
+  },
+  "fields": {
+    "trace_id":       {"class": "structure",  "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "span_id":        {"class": "structure",  "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "parent_id":      {"class": "structure",  "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "kind":           {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "tenant":         {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "route":          {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "http_path":      {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "prompt_version": {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "model":          {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "stop_reason":    {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "tool_name":      {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "status":         {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "error_type":     {"class": "label",      "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "request_id":     {"class": "structure",  "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "input_tokens":   {"class": "number",     "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "output_tokens":  {"class": "number",     "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "thinking_tokens": {"class": "number",    "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "max_tokens":     {"class": "number",     "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "latency_ms":     {"class": "number",     "dev": "keep", "prod": "keep", "zdr": "keep"},
+    "customer_id":    {"class": "identifier", "dev": "keep", "prod": "hash", "zdr": "hash"},
+    "user_text":      {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "system_prompt":  {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "input_messages": {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "output_text":    {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "thinking_text":  {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "thinking_signature": {"class": "opaque", "dev": "drop", "prod": "drop", "zdr": "drop"},
+    "tool_input":     {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "tool_result":    {"class": "content",    "dev": "truncate", "prod": "hash", "zdr": "hash"},
+    "error_message":  {"class": "free_text",  "dev": "keep", "prod": "redact", "zdr": "redact"}
+  },
+  "grants": [
+    {"id": "G-1", "tick": 0, "requested_by": "mira", "approved_by": "mira", "tenant": "harbour-couriers", "route": "booking",
+     "reason": "rider says a reply was cut off", "consent_ref": "HC-DPA-17", "max_captures": 2, "capture_until": 75, "delete_at": 95,
+     "fields": ["user_text", "output_text"]},
+    {"id": "G-2", "tick": 5, "requested_by": "mira", "approved_by": "jonas", "tenant": "harbour-couriers", "route": "booking",
+     "reason": "rider says a reply was cut off", "consent_ref": null, "max_captures": 2, "capture_until": 75, "delete_at": 95,
+     "fields": ["user_text", "output_text"]},
+    {"id": "G-3", "tick": 15, "requested_by": "mira", "approved_by": "jonas", "tenant": "harbour-couriers", "route": "booking",
+     "reason": "rider says a reply was cut off", "consent_ref": "HC-DPA-17", "max_captures": 2, "capture_until": 75, "delete_at": 95,
+     "fields": ["user_text", "output_text", "thinking_text"]}
+  ],
+  "traffic": {
+    "requests_per_day": 20000,
+    "tenant_share": {"retail": 0.6, "city-bikeshare": 0.25, "harbour-couriers": 0.15},
+    "failure_class": {"name": "reply quotes a price no tool returned", "share_of_requests": 0.005, "examples_needed": 20, "within_days": 7}
+  },
+  "new_fields": [
+    {"name": "retry_count",      "written_by": "code", "bounded": true,  "identifies_person": false, "need": "value"},
+    {"name": "tool_result_rows", "written_by": "code", "bounded": true,  "identifies_person": false, "need": "value"},
+    {"name": "search_query",     "written_by": "user", "bounded": false, "identifies_person": false, "need": "equality"},
+    {"name": "bike_description", "written_by": "user", "bounded": false, "identifies_person": false, "need": "none"},
+    {"name": "customer_email",   "written_by": "user", "bounded": false, "identifies_person": true,  "need": "equality"},
+    {"name": "delivery_address", "written_by": "tool", "bounded": false, "identifies_person": true,  "need": "none"},
+    {"name": "exception_text",   "written_by": "code", "bounded": false, "identifies_person": false, "need": "value"},
+    {"name": "compaction_summary", "written_by": "model", "bounded": false, "identifies_person": false, "need": "size"}
+  ],
+  "story_fields": [
+    {"name": "http_path",     "written_by": "code", "bounded": false, "identifies_person": true,  "need": "none"},
+    {"name": "error_message", "written_by": "code", "bounded": false, "identifies_person": false, "need": "value"},
+    {"name": "user_text",     "written_by": "user", "bounded": false, "identifies_person": false, "need": "equality"}
+  ],
+  "requests_to_check": [
+    {"label": "invoice analysis", "endpoint": "/v1/messages",
+     "body": {"model": "claude-sonnet-5-5", "max_tokens": 1024,
+              "tools": [{"type": "code_execution_20260521", "name": "code_execution"},
+                        {"type": "mcp_toolset", "mcp_server_name": "bookings"}],
+              "mcp_servers": [{"type": "url", "url": "https://mcp.spoke-sprocket.example/mcp", "name": "bookings"}],
+              "messages": [{"role": "user", "content": [
+                {"type": "document", "source": {"type": "file", "file_id": "file_made_up_for_this_lesson"}},
+                {"type": "text", "text": "Total the invoices in this file."}]}]}},
+    {"label": "price check with web search", "endpoint": "/v1/messages",
+     "body": {"model": "claude-sonnet-5-5", "max_tokens": 1024,
+              "tools": [{"type": "web_search_20260209", "name": "web_search"}],
+              "messages": [{"role": "user", "content": "What does a 10-speed chain usually cost?"}]}},
+    {"label": "nightly summary, one entry of a batch", "endpoint": "/v1/messages/batches",
+     "body": {"model": "claude-fable-5-2", "max_tokens": 300,
+              "messages": [{"role": "user", "content": "Summarise yesterday's tickets."}]}}
+  ]
+}

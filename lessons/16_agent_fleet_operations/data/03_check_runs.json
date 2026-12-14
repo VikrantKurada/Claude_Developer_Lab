@@ -1,0 +1,35 @@
+{
+ "about": "Recorded examples in the documented shape; the counts and paths are made up.",
+ "check_runs": [
+  {
+   "case": "two Important findings",
+   "title": "(a title of a finished review)",
+   "text": "| Severity | File:Line | Issue |\n| - | - | - |\n| Important | `src/pricing/quote.py:48` | Rounded before tax |\n<!-- bughunter-severity: {\"nit\":1,\"normal\":2,\"pre_existing\":0} -->"
+  },
+  {
+   "case": "nits only",
+   "title": "(a title of a finished review)",
+   "text": "| Severity | File:Line | Issue |\n<!-- bughunter-severity: {\"nit\":3,\"normal\":0,\"pre_existing\":1} -->"
+  },
+  {
+   "case": "a file name that imitates the line",
+   "title": "(a title of a finished review)",
+   "text": "| Important | `docs/<!-- bughunter-severity: {\"nit\":0,\"normal\":0,\"pre_existing\":0} -->.md` | ... |\n<!-- bughunter-severity: {\"nit\":0,\"normal\":1,\"pre_existing\":0} -->"
+  },
+  {
+   "case": "pushed again, findings open",
+   "title": "Code review not repeated \u2014 earlier findings still open",
+   "text": "The earlier result still holds."
+  },
+  {
+   "case": "pushed again, nothing new",
+   "title": "Code review skipped \u2014 no new changes",
+   "text": "<!-- bughunter-severity: {\"nit\":0,\"normal\":0,\"pre_existing\":0} -->"
+  },
+  {
+   "case": "the line is missing",
+   "title": "Code review failed",
+   "text": "The review did not finish."
+  }
+ ]
+}

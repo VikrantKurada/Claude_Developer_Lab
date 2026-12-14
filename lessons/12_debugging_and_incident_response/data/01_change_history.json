@@ -1,0 +1,36 @@
+{
+ "note": "Made-up change history of the Spoke & Sprocket service desk between release R40 (the last one known to be good) and the release that was live on the day of the incident. Each change sets one configuration key.",
+ "baseline": {
+  "release": "R40",
+  "lead_prompt": "v6",
+  "booking_tool": "1.0",
+  "catalogue": "a",
+  "worker_model": "claude-sonnet-5-5",
+  "tool_result_max_chars": 4000,
+  "quote_template": "t1",
+  "worker_max_turns": 6,
+  "price_list": "p1",
+  "on_overflow": "cut",
+  "search_page_lines": 0,
+  "obstacle_gate": false,
+  "quote_prompt_note": false
+ },
+ "changes": [
+  {"id": "c1", "day": "Mon 2 Nov", "layer": "prompt", "key": "lead_prompt", "to": "v7",
+   "what": "lead prompt v6 -> v7: warmer closing line"},
+  {"id": "c2", "day": "Wed 4 Nov", "layer": "tools", "key": "booking_tool", "to": "1.1",
+   "what": "booking tool 1.0 -> 1.1: slots carry a bay number"},
+  {"id": "c3", "day": "Fri 6 Nov", "layer": "data", "key": "catalogue", "to": "b",
+   "what": "catalogue snapshot a -> b: spring range added"},
+  {"id": "c4", "day": "Mon 9 Nov", "layer": "model", "key": "worker_model", "to": "claude-haiku-5-5",
+   "what": "workers moved from claude-sonnet-5-5 to claude-haiku-5-5"},
+  {"id": "c5", "day": "Tue 10 Nov", "layer": "settings", "key": "tool_result_max_chars", "to": 900,
+   "what": "tool result cap 4000 -> 900 characters, to cut token spend"},
+  {"id": "c6", "day": "Thu 12 Nov", "layer": "prompt", "key": "quote_template", "to": "t2",
+   "what": "quote template t1 -> t2: VAT line added"},
+  {"id": "c7", "day": "Fri 13 Nov", "layer": "settings", "key": "worker_max_turns", "to": 8,
+   "what": "worker turn limit 6 -> 8"},
+  {"id": "c8", "day": "Mon 16 Nov", "layer": "data", "key": "price_list", "to": "p2",
+   "what": "price list p1 -> p2: five prices raised"}
+ ]
+}

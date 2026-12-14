@@ -1,0 +1,125 @@
+{
+  "note": "A small knowledge base of the Spoke & Sprocket workshop, cut into 24 passages. Written for this lesson.",
+  "passages": [
+    {
+      "id": "war-1",
+      "doc": "Warranty policy",
+      "text": "Frames sold by Spoke & Sprocket carry a 5-year warranty against manufacturing defects. The warranty starts on the day of purchase and applies to the first owner only."
+    },
+    {
+      "id": "war-2",
+      "doc": "Warranty policy",
+      "text": "Components such as derailleurs, shifters and brake levers carry a 2-year warranty. Wear parts (brake pads, chains, tyres and cables) are not covered by any warranty."
+    },
+    {
+      "id": "war-3",
+      "doc": "Warranty policy",
+      "text": "E-bike batteries carry a 2-year warranty or 500 full charge cycles, whichever comes first. A battery that holds less than 60 percent of its rated capacity within that period is replaced free of charge."
+    },
+    {
+      "id": "war-4",
+      "doc": "Warranty policy",
+      "text": "A warranty claim needs the original receipt or the order number. Claims are assessed within 10 working days."
+    },
+    {
+      "id": "ret-1",
+      "doc": "Returns policy",
+      "text": "Unused parts can be returned within 30 days of purchase for a full refund. The original packaging is required."
+    },
+    {
+      "id": "ret-2",
+      "doc": "Returns policy",
+      "text": "Bicycles can be returned within 14 days if they have been ridden less than 20 km. A restocking fee of 5 percent applies to returned bicycles."
+    },
+    {
+      "id": "ret-3",
+      "doc": "Returns policy",
+      "text": "Custom-built wheels and special-order parts cannot be returned. Gift vouchers are not refundable."
+    },
+    {
+      "id": "svc-1",
+      "doc": "Service price list",
+      "text": "A basic service costs 45 euros and takes about 1 hour. It covers gear and brake adjustment, a safety check and chain lubrication."
+    },
+    {
+      "id": "svc-2",
+      "doc": "Service price list",
+      "text": "A full service costs 95 euros. It includes everything in the basic service plus wheel truing, cable replacement and a drivetrain deep clean."
+    },
+    {
+      "id": "svc-3",
+      "doc": "Service price list",
+      "text": "Bleeding a hydraulic brake costs 25 euros per brake. Brake fluid is included in the price."
+    },
+    {
+      "id": "svc-4",
+      "doc": "Booking rules",
+      "text": "A booking can be moved or cancelled free of charge up to 24 hours before the appointment. A later cancellation is charged 15 euros."
+    },
+    {
+      "id": "svc-5",
+      "doc": "Booking rules",
+      "text": "The workshop is open Tuesday to Saturday from 9:00 to 18:00. Drop-off without a booking is possible on Saturdays until 12:00."
+    },
+    {
+      "id": "prt-1",
+      "doc": "Parts catalogue: brakes",
+      "text": "Brake pad set BP-220 fits the Tarn two-piston caliper. It has a resin compound and is not approved for e-bikes."
+    },
+    {
+      "id": "prt-2",
+      "doc": "Parts catalogue: brakes",
+      "text": "Brake pad set BP-240 fits the Tarn four-piston caliper. It has a sintered compound and is approved for e-bikes."
+    },
+    {
+      "id": "prt-3",
+      "doc": "Parts catalogue: drivetrain",
+      "text": "Chain CH-11 is for 11-speed drivetrains only. Replace the chain when the wear gauge reads 0.5 percent."
+    },
+    {
+      "id": "prt-4",
+      "doc": "Parts catalogue: drivetrain",
+      "text": "Chain CH-12 is for 12-speed drivetrains only. Replace the chain when the wear gauge reads 0.5 percent."
+    },
+    {
+      "id": "prt-5",
+      "doc": "Parts catalogue: drivetrain",
+      "text": "Cassette CS-1150 has 11 sprockets with a range of 11 to 50 teeth. It needs a rear derailleur with a long cage."
+    },
+    {
+      "id": "prt-6",
+      "doc": "Parts catalogue: wheels",
+      "text": "Tyre TY-4062 is 40 mm wide and fits 622 mm rims. Its recommended pressure is 3.0 to 5.0 bar."
+    },
+    {
+      "id": "trq-1",
+      "doc": "Torque table",
+      "text": "Tighten the stem faceplate bolts to 5 Nm. Tighten them in a cross pattern, a little at a time."
+    },
+    {
+      "id": "trq-2",
+      "doc": "Torque table",
+      "text": "Tighten the crank arm bolts to 40 Nm. Check them again after the first 100 km."
+    },
+    {
+      "id": "trq-3",
+      "doc": "Torque table",
+      "text": "Tighten the rear axle of the Volta e-bike to 35 Nm. Standard quick-release axles are closed by hand."
+    },
+    {
+      "id": "ebk-1",
+      "doc": "Volta e-bike guide",
+      "text": "The Volta battery has a capacity of 500 Wh. A full charge with the standard charger takes about 4.5 hours."
+    },
+    {
+      "id": "ebk-2",
+      "doc": "Volta e-bike guide",
+      "text": "Store e-bike batteries between 10 and 20 degrees Celsius at 40 to 60 percent charge. Never charge a battery below 0 degrees Celsius."
+    },
+    {
+      "id": "ebk-3",
+      "doc": "Volta e-bike guide",
+      "text": "The Volta motor software is updated at every full service. An update on its own costs 20 euros."
+    }
+  ]
+}

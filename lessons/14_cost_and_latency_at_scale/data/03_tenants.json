@@ -1,0 +1,137 @@
+{
+  "_note": "Made-up tenants, plans and policy for lesson 14.3. Nothing here is a measurement.",
+  "month": {
+    "name": "June 2026",
+    "days": 30,
+    "resets": "1 July, 00:00 UTC"
+  },
+  "budget_rule": {
+    "target_cost_share_of_plan": 0.25
+  },
+  "tenants": {
+    "hilltop": {
+      "name": "Hilltop Cycles",
+      "plan_usd": 49,
+      "budget_usd": 12.25,
+      "api_key_id": "apikey_EXAMPLE_hilltop",
+      "workspace_if_isolated": "wrkspc_EXAMPLE_hilltop",
+      "user_profile_id": "uprof_EXAMPLE_hilltop"
+    },
+    "canal": {
+      "name": "Canal Wharf Bikes",
+      "plan_usd": 119,
+      "budget_usd": 29.75,
+      "api_key_id": "apikey_EXAMPLE_canal",
+      "workspace_if_isolated": "wrkspc_EXAMPLE_canal",
+      "user_profile_id": "uprof_EXAMPLE_canal"
+    },
+    "kettle": {
+      "name": "Kettle Cranks",
+      "plan_usd": 49,
+      "budget_usd": 12.25,
+      "api_key_id": "apikey_EXAMPLE_kettle",
+      "workspace_if_isolated": "wrkspc_EXAMPLE_kettle",
+      "user_profile_id": "uprof_EXAMPLE_kettle"
+    },
+    "tom": {
+      "name": "Tom's Two Wheels",
+      "plan_usd": 19,
+      "budget_usd": 4.75,
+      "api_key_id": "apikey_EXAMPLE_tom",
+      "workspace_if_isolated": "wrkspc_EXAMPLE_tom",
+      "user_profile_id": "uprof_EXAMPLE_tom"
+    },
+    "riverbend": {
+      "name": "Riverbend Repairs",
+      "plan_usd": 49,
+      "budget_usd": 12.25,
+      "api_key_id": "apikey_EXAMPLE_riverbend",
+      "workspace_if_isolated": "wrkspc_EXAMPLE_riverbend",
+      "user_profile_id": "uprof_EXAMPLE_riverbend"
+    }
+  },
+  "features": {
+    "desk_chat": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 1024,
+      "shared_prefix_tokens": 6000,
+      "deferrable": false,
+      "what": "service-desk chat for shop staff and customers"
+    },
+    "quote_draft": {
+      "model": "claude-opus-5-5",
+      "max_tokens": 4096,
+      "shared_prefix_tokens": 0,
+      "deferrable": true,
+      "what": "drafts a repair quote from the work-order history"
+    },
+    "parts_lookup": {
+      "model": "claude-haiku-5-5",
+      "max_tokens": 512,
+      "shared_prefix_tokens": 0,
+      "deferrable": false,
+      "what": "finds a part number in the catalogue"
+    },
+    "night_digest": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 2048,
+      "shared_prefix_tokens": 0,
+      "deferrable": true,
+      "what": "nightly summary of the day's jobs, sent through the batch interface"
+    }
+  },
+  "ladder": [
+    {
+      "tier": "normal",
+      "from_share": 0.0,
+      "change": "nothing",
+      "staff_sees": "nothing",
+      "admin_sees": "nothing"
+    },
+    {
+      "tier": "warn",
+      "from_share": 0.7,
+      "change": "nothing changes for staff yet",
+      "staff_sees": "nothing",
+      "admin_sees": "an email and a banner: spend so far, the budget, the date it resets, how to raise it"
+    },
+    {
+      "tier": "smaller_model",
+      "from_share": 0.85,
+      "change": "each feature moves one model tier down",
+      "staff_sees": "a small 'economy mode' label next to answers",
+      "admin_sees": "a second notice with the same figures"
+    },
+    {
+      "tier": "economy",
+      "from_share": 0.95,
+      "change": "answers are kept short; work that can wait is queued to batch",
+      "staff_sees": "shorter answers; quotes say 'ready within a day'",
+      "admin_sees": "a notice that the hard limit is close"
+    },
+    {
+      "tier": "blocked",
+      "from_share": 1.0,
+      "change": "no new requests until the reset or a raised budget",
+      "staff_sees": "a clear message with the reset date and who can raise the budget; never a silent error",
+      "admin_sees": "a notice with a one-step way to raise the budget"
+    }
+  ],
+  "smaller_model": {
+    "claude-opus-5-5": "claude-sonnet-5-5",
+    "claude-sonnet-5-5": "claude-haiku-5-5",
+    "claude-haiku-5-5": "claude-haiku-5-5"
+  },
+  "economy_output_cap": 300,
+  "guards": {
+    "hourly_share_of_budget": 0.08,
+    "user_share_of_budget": 0.4,
+    "max_request_usd": 0.25
+  },
+  "outage": {
+    "minutes": 30,
+    "gateway_instances": 2,
+    "local_allowance_usd": 0.5
+  },
+  "reconcile_tolerance": 0.005
+}

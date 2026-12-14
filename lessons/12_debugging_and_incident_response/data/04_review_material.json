@@ -1,0 +1,211 @@
+{
+  "note": "Written for lesson 12.4. People, releases and figures are made up.",
+  "staff_names": [
+    "Tom",
+    "Priya",
+    "Marek",
+    "Dana"
+  ],
+  "facts_for_the_rewrite": [
+    "Release r212 was the last release that touched quotes before the incident.",
+    "Reverting r212 did not change the wrong-part rate.",
+    "The release process has no test that checks part fitment in a finished quote.",
+    "The catalogue importer accepts a file with an unknown column and writes blank values.",
+    "Purchasing had no list of the columns the quote worker reads.",
+    "Tickets are handled one at a time; nothing groups tickets with the same category.",
+    "Seven wrong-part tickets arrived between 10 and 13 November."
+  ],
+  "recorded_rewrite": {
+    "rewrites": [
+      {
+        "n": 1,
+        "text": "Release r212 was the first suspect because it was the last release to touch quotes before the incident; reverting it did not change the wrong-part rate, and the release process has no test that checks part fitment in a finished quote."
+      },
+      {
+        "n": 2,
+        "text": "A column in the parts export was renamed; the importer accepted the unknown column and wrote blank compatibility, and purchasing had no list of the columns the quote worker reads."
+      },
+      {
+        "n": 3,
+        "text": "Seven wrong-part tickets arrived between 10 and 13 November and were handled one at a time, because nothing groups tickets with the same category or raises an alert when a group grows."
+      }
+    ]
+  },
+  "cause_ladders": [
+    {
+      "cause": "catalogue",
+      "what_happened": "A column in the supplier export was renamed. The import wrote blank compatibility for a quarter of the parts.",
+      "why_it_got_through": "The importer accepts a file with an unknown column and treats missing data as blank.",
+      "why_the_control_was_missing": "Nobody on the software side owned the catalogue feed, and no written format existed for purchasing to follow."
+    },
+    {
+      "cause": "runtime",
+      "what_happened": "A nightly image rebuild installed a newer Claude Code. The alias 'opus' then meant a newer model, whose default effort is one level lower.",
+      "why_it_got_through": "The worker named an alias, set no effort level and installed 'latest'. Nothing compared the served model with the expected one.",
+      "why_the_control_was_missing": "A rebuild was treated as maintenance, not as a change: no entry in the change register, no eval run on the new image."
+    },
+    {
+      "cause": "quota",
+      "what_happened": "The workspace rate limit was lowered. At peak hours runs ended in rate-limit errors and fell back to the quick-quote path.",
+      "why_it_got_through": "The quick path quotes without the fitment lookup, and its alert went to a channel nobody watches.",
+      "why_the_control_was_missing": "Limits are set by finance to cap spend, with no notice to the team that runs the worker."
+    }
+  ],
+  "action_items": {
+    "first_draft": [
+      {
+        "id": "N1",
+        "text": "Everyone must be more careful with deploys.",
+        "owner": "everyone",
+        "due": "",
+        "test": "",
+        "addresses": "",
+        "kind": ""
+      },
+      {
+        "id": "N2",
+        "text": "Priya to double-check catalogue edits in future.",
+        "owner": "Priya",
+        "due": "",
+        "test": "",
+        "addresses": "catalogue",
+        "kind": "prevent"
+      },
+      {
+        "id": "N3",
+        "text": "Improve monitoring.",
+        "owner": "",
+        "due": "",
+        "test": "",
+        "addresses": "",
+        "kind": "detect"
+      },
+      {
+        "id": "N4",
+        "text": "Remember to read the release notes.",
+        "owner": "the team",
+        "due": "",
+        "test": "",
+        "addresses": "runtime",
+        "kind": "prevent"
+      }
+    ],
+    "revised": [
+      {
+        "id": "A1",
+        "text": "The catalogue importer rejects a file with an unknown or missing column and keeps the previous catalogue.",
+        "owner": "back-office software team",
+        "due": "2026-11-20",
+        "addresses": "catalogue",
+        "kind": "prevent",
+        "test": "Importing the 9 November export in staging is rejected and the catalogue is unchanged."
+      },
+      {
+        "id": "A2",
+        "text": "A daily fitment audit re-checks a sample of sent quotes and alerts when the wrong-part rate leaves its baseline band.",
+        "owner": "quote worker owner",
+        "due": "2026-11-27",
+        "addresses": "catalogue",
+        "kind": "detect",
+        "test": "Replayed over the log of 2 to 17 November, the alert fires on 9 November and on no earlier day."
+      },
+      {
+        "id": "A3",
+        "text": "The worker settings name a full model ID and an effort level, and the image installs one fixed Claude Code version with background updates off.",
+        "owner": "quote worker owner",
+        "due": "2026-11-18",
+        "addresses": "runtime",
+        "kind": "prevent",
+        "test": "The configuration check in CI fails when the model is an alias, the effort level is missing, the install says 'latest' or background updates are not disabled."
+      },
+      {
+        "id": "A4",
+        "text": "The served model and the effort level of every run are stored and compared with the pinned values.",
+        "owner": "quote worker owner",
+        "due": "2026-11-25",
+        "addresses": "runtime",
+        "kind": "detect",
+        "test": "Replayed over the log of 5 November, the alert fires on the first run of the day."
+      },
+      {
+        "id": "A5",
+        "text": "The nightly eval runs with the production settings and a snapshot of the live catalogue; a model, effort or version change merges only after it passes.",
+        "owner": "software team lead",
+        "due": "2026-12-04",
+        "addresses": "runtime",
+        "kind": "prevent",
+        "test": "Run on the 5 November image with the 9 November catalogue, the eval fails its fitment cases."
+      },
+      {
+        "id": "A6",
+        "text": "The quick-quote path hands a part with blank compatibility to a person, and the rate-limit alert pages the on-call channel.",
+        "owner": "back-office software team",
+        "due": "2026-11-27",
+        "addresses": "quota",
+        "kind": "mitigate",
+        "test": "A staging run with a blank part under a forced rate-limit error produces a hand-off, not a quote, and one page."
+      },
+      {
+        "id": "A7",
+        "text": "A change to a workspace limit is entered in the change register before it is made.",
+        "owner": "finance lead",
+        "due": "2026-11-30",
+        "addresses": "quota",
+        "kind": "prevent",
+        "test": "The monthly comparison of the configured limits with the register shows no unexplained difference."
+      },
+      {
+        "id": "A8",
+        "text": "Tickets with the same category inside 48 hours are grouped, and a group of three opens an incident.",
+        "owner": "service desk lead",
+        "due": "2026-12-04",
+        "addresses": "detection",
+        "kind": "detect",
+        "test": "Replayed over the tickets of 10 to 13 November, the incident opens with the third ticket."
+      }
+    ]
+  },
+  "worker_config": {
+    "before": {
+      "settings": {
+        "model": "opus"
+      },
+      "image": {
+        "claude_code_install": "latest"
+      },
+      "eval": {
+        "model": "claude-opus-5",
+        "effort": "high",
+        "catalogue": "fixture"
+      },
+      "fields_charted_per_run": [
+        "duration",
+        "exit status"
+      ]
+    },
+    "after": {
+      "settings": {
+        "model": "claude-opus-5",
+        "effortLevel": "high",
+        "env": {
+          "DISABLE_AUTOUPDATER": "1"
+        }
+      },
+      "image": {
+        "claude_code_install": "2.1.280"
+      },
+      "eval": {
+        "model": "claude-opus-5",
+        "effort": "high",
+        "catalogue": "production snapshot"
+      },
+      "fields_charted_per_run": [
+        "duration",
+        "exit status",
+        "modelUsage",
+        "claude_code_version",
+        "effort"
+      ]
+    }
+  }
+}

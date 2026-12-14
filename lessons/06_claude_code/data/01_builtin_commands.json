@@ -5,6 +5,7 @@
     {"name": "compact", "aliases": [], "kind": "builtin", "purpose": "summarise the conversation so far to free context; optional focus instructions"},
     {"name": "context", "aliases": [], "kind": "builtin", "purpose": "show what is filling the context window"},
     {"name": "rewind", "aliases": ["checkpoint", "undo"], "kind": "builtin", "purpose": "restore code and/or conversation to an earlier prompt, or summarise part of it"},
+    {"name": "goal", "aliases": [], "kind": "builtin", "purpose": "keep working turn after turn until a condition is judged met; /goal clear ends it"},
     {"name": "branch", "aliases": [], "kind": "builtin", "purpose": "copy the conversation into a new branch and switch to it; the original is kept"},
     {"name": "resume", "aliases": ["continue"], "kind": "builtin", "purpose": "switch to another session by id or name, or open the picker"},
     {"name": "rename", "aliases": [], "kind": "builtin", "purpose": "give the current session a name you can resume it by"},

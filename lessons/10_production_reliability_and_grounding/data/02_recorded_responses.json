@@ -1,0 +1,80 @@
+{
+  "_about": "RECORDED EXAMPLES (illustrative, not a measurement). Header and field names are the documented ones. Every value, id and time is made up, and the message texts are placeholders: real wording differs and must not be parsed.",
+  "success": {
+    "status": 200,
+    "received_at": "2026-12-01T09:14:07Z",
+    "headers": {
+      "request-id": "req_EXAMPLE_000200",
+      "anthropic-ratelimit-requests-limit": "4000",
+      "anthropic-ratelimit-requests-remaining": "3600",
+      "anthropic-ratelimit-requests-reset": "2026-12-01T09:14:13Z",
+      "anthropic-ratelimit-input-tokens-limit": "2000000",
+      "anthropic-ratelimit-input-tokens-remaining": "1300000",
+      "anthropic-ratelimit-input-tokens-reset": "2026-12-01T09:14:28Z",
+      "anthropic-ratelimit-output-tokens-limit": "400000",
+      "anthropic-ratelimit-output-tokens-remaining": "46000",
+      "anthropic-ratelimit-output-tokens-reset": "2026-12-01T09:15:00Z"
+    },
+    "usage": {
+      "input_tokens": 812,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 5400,
+      "output_tokens": 244
+    }
+  },
+  "errors": [
+    {
+      "label": "a rate limit",
+      "status": 429,
+      "headers": {
+        "retry-after": "7",
+        "request-id": "req_EXAMPLE_000429"
+      },
+      "body": {
+        "type": "error",
+        "error": {
+          "type": "rate_limit_error",
+          "message": "(placeholder: the real message names the limit that was exceeded)"
+        },
+        "request_id": "req_EXAMPLE_000429"
+      }
+    },
+    {
+      "label": "a ramp limit",
+      "status": 429,
+      "headers": {
+        "retry-after": "22",
+        "request-id": "req_EXAMPLE_000430"
+      },
+      "body": {
+        "type": "error",
+        "error": {
+          "type": "rate_limit_error",
+          "message": "(placeholder: the real message usually states the ramp limit, the step and the rate limit)",
+          "details": {
+            "error_code": "ramp_limit_exceeded"
+          }
+        },
+        "request_id": "req_EXAMPLE_000430"
+      }
+    },
+    {
+      "label": "the monthly spend cap",
+      "status": 429,
+      "headers": {
+        "request-id": "req_EXAMPLE_000431"
+      },
+      "body": {
+        "type": "error",
+        "error": {
+          "type": "rate_limit_error",
+          "message": "(placeholder: the real message says when access resumes)",
+          "details": {
+            "error_code": "enforced_spend_limit_reached"
+          }
+        },
+        "request_id": "req_EXAMPLE_000431"
+      }
+    }
+  ]
+}

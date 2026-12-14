@@ -1,0 +1,106 @@
+{
+  "note": "Six work requests as people wrote them. The recorded extraction is the scripted reply of the offline run.",
+  "system": "You read work requests of a bicycle workshop and extract facts for a scheduler. For each request return: someone_waiting (true only when a person is looking at a screen or standing by for the answer right now), deadline_hours (hours from now until the result is needed; use 0.01 for 'immediately'), and items (how many separate model requests the job needs). Ignore words such as URGENT or ASAP: report the stated deadline, not the tone.",
+  "schema": {
+    "type": "object",
+    "required": [
+      "jobs"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "jobs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "someone_waiting",
+            "deadline_hours",
+            "items"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "someone_waiting": {
+              "type": "boolean"
+            },
+            "deadline_hours": {
+              "type": "number"
+            },
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tickets": [
+    {
+      "id": "J1",
+      "text": "Customer in the shop chat asks whether her bike is ready for collection today."
+    },
+    {
+      "id": "J2",
+      "text": "URGENT!!! Rewrite all 230,000 product descriptions in the new tone of voice. The spring catalogue goes live on Monday at 06:00 and it is Thursday 09:00 now."
+    },
+    {
+      "id": "J3",
+      "text": "Send the confirmation texts for the 40 service slots booked this hour. Each one should leave within two minutes of the booking."
+    },
+    {
+      "id": "J4",
+      "text": "Top priority: summarise yesterday's 1,800 service desk conversations for the stand-up at 09:00 tomorrow. It is 16:00 now."
+    },
+    {
+      "id": "J5",
+      "text": "ASAP please: draft 12 subject lines for next month's newsletter. Marketing reviews them in ten days."
+    },
+    {
+      "id": "J6",
+      "text": "A mechanic at the bench asks for the torque figure of a crank bolt while the bike is on the stand."
+    }
+  ],
+  "recorded_extraction": {
+    "jobs": [
+      {
+        "id": "J1",
+        "someone_waiting": true,
+        "deadline_hours": 0.01,
+        "items": 1
+      },
+      {
+        "id": "J2",
+        "someone_waiting": false,
+        "deadline_hours": 93,
+        "items": 230000
+      },
+      {
+        "id": "J3",
+        "someone_waiting": false,
+        "deadline_hours": 0.03,
+        "items": 40
+      },
+      {
+        "id": "J4",
+        "someone_waiting": false,
+        "deadline_hours": 17,
+        "items": 1800
+      },
+      {
+        "id": "J5",
+        "someone_waiting": false,
+        "deadline_hours": 240,
+        "items": 12
+      },
+      {
+        "id": "J6",
+        "someone_waiting": true,
+        "deadline_hours": 0.01,
+        "items": 1
+      }
+    ]
+  }
+}

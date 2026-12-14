@@ -1,0 +1,24 @@
+{"id": "q01", "kind": "single", "question": "How long is the warranty on a frame?", "relevant": ["war-1"], "expected": ["5 years"]}
+{"id": "q02", "kind": "single", "question": "What does a basic service cost?", "relevant": ["svc-1"], "expected": ["45 euros"]}
+{"id": "q03", "kind": "single", "question": "How much is it to bleed one hydraulic brake?", "relevant": ["svc-3"], "expected": ["25 euros"]}
+{"id": "q04", "kind": "single", "question": "Can I get my money back for a wheel you built for me?", "relevant": ["ret-3"], "expected": ["cannot be returned"]}
+{"id": "q05", "kind": "single", "question": "Which brake pads fit the Tarn four-piston caliper?", "relevant": ["prt-2"], "expected": ["bp-240"]}
+{"id": "q06", "kind": "single", "question": "How tight should the stem faceplate bolts be?", "relevant": ["trq-1"], "expected": ["5 nm"]}
+{"id": "q07", "kind": "single", "question": "How long until my e-bike is fully charged?", "relevant": ["ebk-1"], "expected": ["4.5 hours"]}
+{"id": "q08", "kind": "single", "question": "Which chain do I need for a 12-speed drivetrain?", "relevant": ["prt-4"], "expected": ["ch-12"]}
+{"id": "q09", "kind": "single", "question": "When is the workshop open?", "relevant": ["svc-5"], "expected": ["9:00", "18:00"]}
+{"id": "q10", "kind": "single", "question": "Until when can I call off my visit without paying?", "relevant": ["svc-4"], "expected": ["24 hours"]}
+{"id": "q11", "kind": "single", "question": "What is the restocking fee when I return a bicycle?", "relevant": ["ret-2"], "expected": ["5 percent"]}
+{"id": "q12", "kind": "single", "question": "What pressure should the TY-4062 tyre have?", "relevant": ["prt-6"], "expected": ["3.0 to 5.0 bar"]}
+{"id": "q13", "kind": "multi", "question": "What does a full service cost, and will my e-bike's motor get the newest firmware then?", "relevant": ["svc-2", "ebk-3"], "expected": ["95 euros", "every full service"]}
+{"id": "q14", "kind": "multi", "question": "Do I get new brake pads for free when mine wear out, and which pads are approved for an e-bike?", "relevant": ["war-2", "prt-2"], "expected": ["not covered", "bp-240"]}
+{"id": "q15", "kind": "multi", "question": "By when can I return an unused part, and by when a bicycle?", "relevant": ["ret-1", "ret-2"], "expected": ["30 days", "14 days"]}
+{"id": "q16", "kind": "multi", "question": "How tight should the crank arm bolts and the Volta rear axle be?", "relevant": ["trq-2", "trq-3"], "expected": ["40 nm", "35 nm"]}
+{"id": "q17", "kind": "multi", "question": "What do a basic service and a brake bleed cost?", "relevant": ["svc-1", "svc-3"], "expected": ["45 euros", "25 euros"]}
+{"id": "q18", "kind": "multi", "question": "How long is the warranty on my e-bike's battery, and how many watt-hours does it hold?", "relevant": ["war-3", "ebk-1"], "expected": ["2 years", "500 wh"]}
+{"id": "q19", "kind": "multi", "question": "Which cassette has an 11 to 50 range, and which chain goes with it?", "relevant": ["prt-5", "prt-3"], "expected": ["cs-1150", "ch-11"]}
+{"id": "q20", "kind": "multi", "question": "What paperwork do I need if a shifter breaks, and how long is it covered?", "relevant": ["war-4", "war-2"], "expected": ["receipt", "2 years"]}
+{"id": "q21", "kind": "unanswerable", "question": "How tight should the seatpost clamp be?", "relevant": [], "expected": []}
+{"id": "q22", "kind": "unanswerable", "question": "Do you sell child seats?", "relevant": [], "expected": []}
+{"id": "q23", "kind": "unanswerable", "question": "What does it cost to have a wheel built?", "relevant": [], "expected": []}
+{"id": "q24", "kind": "unanswerable", "question": "Is there a warranty on second-hand bicycles?", "relevant": [], "expected": []}

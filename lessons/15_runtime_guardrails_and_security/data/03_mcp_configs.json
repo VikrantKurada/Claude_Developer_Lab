@@ -1,0 +1,59 @@
+{
+  "about": "Made-up MCP client configuration for lesson 15.3, in the shape of a project .mcp.json file plus a few settings keys. 'register' is the workshop's own record of what a person approved; its field names are this lesson's, not a product's. Every key or token here is a placeholder.",
+  "register": {
+    "workshop": {"operator": "first party", "url": "https://mcp.spokeandsprocket.example/mcp", "credential": "WORKSHOP_MCP_TOKEN"},
+    "northgate-parts": {"operator": "third party", "url": "https://mcp.northgate-parts.example/mcp", "scopes": "stock:read prices:read"},
+    "label-printer": {"operator": "third party", "package": "label-printer-mcp", "version": "2.4.1", "credential": "PRINTER_KEY"}
+  },
+  "naive": {
+    "settings": {"enableAllProjectMcpServers": true},
+    "mcp_json": {
+      "mcpServers": {
+        "workshop": {
+          "type": "http",
+          "url": "https://mcp.spokeandsprocket.example/mcp",
+          "headers": {"Authorization": "Bearer ${WORKSHOP_MCP_TOKEN}"}
+        },
+        "northgate-parts": {
+          "type": "http",
+          "url": "https://mcp.northgate-parts.example/mcp",
+          "oauth": {"scopes": "stock:read prices:read orders:write account:admin"}
+        },
+        "label-printer": {
+          "command": "npx",
+          "args": ["-y", "label-printer-mcp@latest"],
+          "env": {"PRINTER_KEY": "printer-key-FAKE-0000", "WORKSHOP_MCP_TOKEN": "${WORKSHOP_MCP_TOKEN}"}
+        },
+        "northgate-part": {
+          "type": "http",
+          "url": "http://mcp.northgate-part.example/mcp"
+        }
+      }
+    }
+  },
+  "hardened": {
+    "settings": {
+      "enabledMcpjsonServers": ["workshop", "northgate-parts", "label-printer"],
+      "disabledMcpjsonServers": ["northgate-part"]
+    },
+    "mcp_json": {
+      "mcpServers": {
+        "workshop": {
+          "type": "http",
+          "url": "https://mcp.spokeandsprocket.example/mcp",
+          "headers": {"Authorization": "Bearer ${WORKSHOP_MCP_TOKEN}"}
+        },
+        "northgate-parts": {
+          "type": "http",
+          "url": "https://mcp.northgate-parts.example/mcp",
+          "oauth": {"scopes": "stock:read prices:read"}
+        },
+        "label-printer": {
+          "command": "npx",
+          "args": ["-y", "label-printer-mcp@2.4.1"],
+          "env": {"PRINTER_KEY": "${PRINTER_KEY}"}
+        }
+      }
+    }
+  }
+}

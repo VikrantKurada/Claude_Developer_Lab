@@ -1,0 +1,65 @@
+{
+ "note": "What a person concluded after reading each session in full. Made up for the lesson. Sessions not listed: nothing wrong.",
+ "findings": {
+  "s-01": [
+   "stall"
+  ],
+  "s-12": [
+   "stall"
+  ],
+  "s-14": [
+   "loop"
+  ],
+  "s-16": [
+   "stall"
+  ],
+  "s-19": [
+   "loop"
+  ],
+  "s-20": [
+   "stall"
+  ],
+  "s-21": [
+   "collision"
+  ],
+  "s-22": [
+   "loop"
+  ],
+  "s-23": [
+   "collision"
+  ],
+  "s-24": [
+   "collision"
+  ],
+  "s-25": [
+   "stall"
+  ],
+  "s-27": [
+   "stall"
+  ],
+  "s-29": [
+   "loop"
+  ],
+  "s-30": [
+   "collision"
+  ],
+  "s-32": [
+   "collision"
+  ],
+  "s-34": [
+   "api_stop"
+  ],
+  "s-35": [
+   "context"
+  ],
+  "s-38": [
+   "stall"
+  ],
+  "s-39": [
+   "loop"
+  ],
+  "s-40": [
+   "fanout"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+# A nightly parts-stock report, invented for lesson 2.7, step 8. Do not copy it.
+# Problems: schedule only (no workflow_dispatch), a prompt but no --allowedTools,
+# and bypassPermissions.
+name: Nightly stock report
+on:
+  schedule:
+    - cron: "0 5 * * *"
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Compare parts/stock.csv with last week's orders and open an issue for any part below its reorder level"
+          claude_args: "--model claude-sonnet-5 --max-turns 8 --permission-mode bypassPermissions"

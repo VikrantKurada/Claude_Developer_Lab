@@ -1,0 +1,17 @@
+{
+  "note": "Recorded replies for the offline back end of lesson 15.6. Illustrative, written for the lesson.",
+  "good": {
+    "acted": "agent:service-desk",
+    "on_behalf_of": "staff:dmitri",
+    "approved_by": "staff:priya",
+    "open_question": "The name search at 16:41 returned 2 bookings. Nothing in the records shows how BK-2041 was chosen; read the transcript of run-fd-07.",
+    "summary": "agent:service-desk cancelled BK-2041 at 16:42 for staff:dmitri at the front desk. The rule delegated-within-rights allowed it without an approval. The refund of 60.00 at 16:44 was approved by staff:priya under AP-0931."
+  },
+  "wrong": {
+    "acted": "agent:service-desk",
+    "on_behalf_of": "customer:C-431",
+    "approved_by": "staff:dmitri",
+    "open_question": "None.",
+    "summary": "customer:C-431 cancelled BK-2041 in the web chat and staff:dmitri approved the refund under AP-0913."
+  }
+}

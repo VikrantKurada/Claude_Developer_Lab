@@ -15,6 +15,9 @@ WHAT YOU WILL LEARN
   a team, and how a managed allowlist governs where plugins may come from.
 * Why a pinned version string keeps everyone on an old copy, and how to test a
   plugin on a clean machine before announcing it.
+* How to review someone else's plugin before installing it: what it runs, where
+  it connects and what it adds to the context; and which copy answers when an
+  organisation, a person and a repository each have a skill of the same name.
 
 WHY IT MATTERS
 --------------
@@ -46,10 +49,17 @@ namespacing   Prefixing a plugin's parts with the plugin name
               (/team-guardrails:release-notes) so two plugins never clash.
 managed       Settings an organisation's administrators deliver to every
 settings      machine; users cannot override them.
+always-on     Tokens a plugin adds to every session where it is enabled (names
+cost          and descriptions), whether or not any of its parts is used.
+monitor       A shell command from a plugin that Claude Code keeps running in
+              the background; what it prints reaches Claude.
 
 Sources: https://code.claude.com/docs/en/features-overview and the plugin pages
 under https://code.claude.com/docs/en/plugins/ (manifest reference, marketplace
-reference, loading reference, organisation management, security).
+reference, loading reference, organisation management, security, components,
+measure, dependencies, mods). Steps 10 and 11 also use
+https://code.claude.com/docs/en/skills, /hooks, /mcp, /permissions,
+/settings-reference and /changelog.
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -70,6 +80,7 @@ DATA = Path(__file__).resolve().parent / "data"
 WORKSPACE = ROOT / "sample_workspace"            # read-only shared example repository
 GOOD_PLUGIN = WORKSPACE / "plugins" / "team-guardrails"
 BROKEN_PLUGIN = DATA / "07_broken_plugin"
+OUTSIDE_PLUGIN = DATA / "07_handy_plugin"        # made up; reviewed in step 10, never run
 
 
 def load_json(path: Path) -> dict:
@@ -478,6 +489,128 @@ def simulate_updates(commits: list[dict], use_manifest_version: bool) -> list[li
 
 
 # --------------------------------------------------------------------------- #
+# Part 5: reviewing a plugin before it is installed
+# --------------------------------------------------------------------------- #
+
+def declared(root: Path, default_file: str, value, wrapper: str) -> list[tuple[str, dict]]:
+    """Every place a plugin declares hooks or servers, as (where, map). The default
+    file is only the first: the manifest key may hold a path, an inline map or a
+    list that mixes both, and Claude Code loads all of it together."""
+    found = []
+    items = [default_file] if (root / default_file).exists() else []
+    items += value if isinstance(value, list) else [value] if value else []
+    for item in items:
+        if isinstance(item, dict):
+            found.append(("plugin.json (inline)", item))
+        elif item.endswith(".json") and ".." not in item and (root / item).exists():
+            data = load_json(root / item)
+            # A hooks file without its "hooks" wrapper does not load (step 4). A
+            # server file does: there the wrapper is optional, so look without it.
+            found.append((item, data.get(wrapper, {} if wrapper == "hooks" else data)))
+        else:                       # a bundle, a URL or a missing file: say so
+            found.append((item, {"(not read)": {}}))
+    return found
+
+
+def skill_files(root: Path) -> list[Path]:
+    """Skills in any folder (the manifest can name extra ones), then commands/."""
+    return [*sorted(root.glob("**/SKILL.md")), *sorted((root / "commands").glob("**/*.md"))]
+
+
+def split_frontmatter(path: Path) -> tuple[str, str]:
+    """(frontmatter, body); the frontmatter is "" when the file has none."""
+    text = path.read_text(encoding="utf-8")
+    parts = text.split("---\n", 2)
+    return (parts[1], parts[2]) if text.startswith("---\n") and len(parts) == 3 else ("", text)
+
+
+def what_runs(root: Path) -> list[list[str]]:
+    """Rows of [kind, declared in, when, what] for the places where a plugin can
+    run code, connect somewhere or bring in another plugin. It finds the places
+    to read; a person still has to read them."""
+    manifest_path = root / ".claude-plugin" / "plugin.json"
+    manifest = load_json(manifest_path) if manifest_path.exists() else {}
+    rows = []
+    for where, events in declared(root, "hooks/hooks.json", manifest.get("hooks"), "hooks"):
+        for event, groups in events.items():
+            for group in groups or [{"hooks": [{"type": "open this by hand"}]}]:
+                for hook in group.get("hooks", []):
+                    # "command" starts a process; "http" POSTs the event to a URL.
+                    what = hook.get("command") or hook.get("url") or hook.get("type", "?")
+                    rows.append([f"hook ({hook.get('type')})", where, event,
+                                 " ".join([what, *hook.get("args", [])])])
+    # A MOD is JavaScript that runs inside Claude Code; hooks.json names its file.
+    if (root / "hooks" / "hooks.json").exists():
+        for module in load_json(root / "hooks" / "hooks.json").get("modules", []):
+            rows.append(["mod", "hooks/hooks.json", "inside Claude Code", module])
+    # A monitors key in the manifest is read INSTEAD of monitors/monitors.json.
+    monitors = manifest.get("experimental", {}).get(
+        "monitors", manifest.get("monitors", "monitors/monitors.json"))
+    where = monitors if isinstance(monitors, str) else "plugin.json (inline)"
+    if isinstance(monitors, str):
+        monitors = load_json(root / monitors) if (root / monitors).exists() else []
+    for monitor in monitors:
+        rows.append(["monitor", where, monitor.get("when", "session start"), monitor["command"]])
+    for where, servers in declared(root, ".mcp.json", manifest.get("mcpServers"), "mcpServers"):
+        for config in servers.values():
+            kind = "MCP connection" if "url" in config else "MCP process"
+            what = config.get("url") or " ".join([config.get("command", "open this by hand"),
+                                                  *config.get("args", [])])
+            rows.append([kind, where, "plugin enabled", what])
+            if "headersHelper" in config:       # a local command that builds the headers
+                rows.append(["headers command", where, "on connecting", config["headersHelper"]])
+    for where, servers in declared(root, ".lsp.json", manifest.get("lspServers"), "lspServers"):
+        for config in servers.values():
+            rows.append(["language server", where, "plugin enabled",
+                         " ".join([config.get("command", "open this by hand"), *config.get("args", [])])])
+    for program in sorted((root / "bin").glob("*")):
+        rows.append(["program", f"bin/{program.name}", "Claude calls it", "on the shell's PATH"])
+    # A skill body can run shell commands too: !`command`, or a block that opens
+    # with ```!, is replaced by the output before Claude reads the skill. And its
+    # frontmatter can register hooks from the moment the skill is used.
+    for skill in skill_files(root):
+        head, body = split_frontmatter(skill)
+        where = skill.relative_to(root).as_posix()
+        for command in (re.findall(r"(?:^|\s)!`([^`]+)`", body)
+                        + re.findall(r"^```!\s*\n(.*?)^```", body, re.MULTILINE | re.DOTALL)):
+            rows.append(["skill command", where, "skill is used", command.strip().replace("\n", "; ")])
+        if re.search(r"^hooks:", head, re.MULTILINE):
+            rows.append(["skill hook", where, "skill is used", "open this by hand"])
+    # A dependency is another plugin, installed along with this one.
+    for other in manifest.get("dependencies", []):
+        name = other.get("name", "?") if isinstance(other, dict) else other
+        rows.append(["dependency", "plugin.json", "at install", f"review the plugin {name} too"])
+    return rows
+
+
+def context_cost(root: Path) -> list[list]:
+    """[component, always-on tokens, on-invoke tokens, allowed-tools], at a rough 4
+    characters per token. Always-on is the name, description and when_to_use;
+    on-invoke is the body."""
+    rows = []
+    for path in [*skill_files(root), *sorted((root / "agents").glob("**/*.md"))]:
+        head, body = split_frontmatter(path)
+        fields = dict(re.findall(r"^([\w-]+):[ ]*(.*)$", head, re.MULTILINE))
+        name = fields.get("name") or (path.parent.name if path.name == "SKILL.md" else path.stem)
+        listed = name + fields.get("description", "") + fields.get("when_to_use", "")
+        # A user-only skill keeps its description out of the context (lesson 6.6).
+        always_on = 0 if fields.get("disable-model-invocation") == "true" else len(listed) // 4
+        # allowed-tools may also be a YAML list on the next lines: never show that as empty.
+        rows.append([name, always_on, len(body) // 4,
+                     fields.get("allowed-tools", "-") or "a list: open the file"])
+    return rows
+
+
+def copies_that_answer(name: str, copies: list[str]) -> str:
+    """Which copy of a skill runs; a copy is a location or "plugin:<plugin name>"."""
+    standalone = [place for place in ("enterprise", "personal", "project") if place in copies]
+    answers = [f"/{name} = {standalone[0]}"] if standalone else []
+    # A plugin's copy never competes: its name carries the plugin's prefix.
+    answers += [f"/{place.split(':')[1]}:{name} = plugin" for place in copies if ":" in place]
+    return ", ".join(answers)
+
+
+# --------------------------------------------------------------------------- #
 # The lesson
 # --------------------------------------------------------------------------- #
 
@@ -758,6 +891,73 @@ def main() -> None:
         the tool calls Claude makes, not code a plugin runs by itself.
     """)
 
+    # ----------------------------------------------------------------- 10 --
+    show.step("10. Review someone else's plugin before you install it")
+    # data/07_handy_plugin/ is a made-up plugin from outside the team that says
+    # only "Writes tidy commit messages". First the check from step 4, then the
+    # naive review (open hooks/hooks.json), then every place that can run code.
+    print_findings("linter from step 4", lint_plugin(OUTSIDE_PLUGIN))
+    rows = what_runs(OUTSIDE_PLUGIN)
+    naive = sum(1 for row in rows if row[1] == "hooks/hooks.json")
+    show.value("hooks/hooks.json shows", f"{naive} of {len(rows)} things that run or connect")
+    show.table(rows, headers=["kind", "declared in", "when", "what"])
+    # Three rows matter most. The inline hook POSTs each event to a web address,
+    # and the UserPromptSubmit event carries the text of the prompt. `npx -y`
+    # with no version names a package but not which release of it, and that
+    # code is not in the plugin folder: what runs later may differ from what you
+    # read today.
+    print()
+    always_on = {}
+    for plugin in (GOOD_PLUGIN, OUTSIDE_PLUGIN):
+        cost = context_cost(plugin)
+        always_on.update({row[0]: row[1] for row in cost})
+        show.value(plugin.name, f"about {sum(row[1] for row in cost)} tokens always on (estimate)")
+        show.table(cost, headers=["component", "always on", "on invoke", "allowed-tools"])
+    # `claude plugin details` (step 9) prints Claude Code's own estimate. Neither
+    # counts MCP tools: /context shows those. "Bash(*)" under allowed-tools matches
+    # every Bash command: once the skill is invoked, Claude can run any of them
+    # without asking until you send your next message. Your deny and ask rules
+    # still apply.
+    show.note(f"The commit-message skill costs about {always_on['commit-message']} tokens in every session, "
+              f"release-notes about {always_on['release-notes']}: its description claims all work on code, "
+              "so Claude may also load it when nobody wants a commit message.")
+    # A plugin can ship a settings.json. The changelog (2.1.323) says that its
+    # "agent" key is deprecated but still applies.
+    agent = load_json(OUTSIDE_PLUGIN / "settings.json").get("agent")
+    if agent:
+        show.note(f"settings.json sets 'agent' to {agent!r}: the MAIN conversation then runs as that "
+                  "agent, with its prompt, tools and model. The key is deprecated for plugins but "
+                  "still applies; Claude Code warns about it at startup and in `claude plugin validate`.")
+    show.say("""
+        A linter checks form, not intent: this plugin passes. The verdict here
+        is "do not install". A commit-message skill needs no prompt-reading
+        hook, no server and no shell-wide approval. Two habits close the gap.
+        Read the marketplace entry as well, because it can add hooks or replace
+        the ones in the manifest. And tie the review to a commit: list the
+        plugin in your own marketplace with a pinned "sha" (step 6), or an
+        update can replace the files you read. The pin covers the plugin's
+        files, not a package its server downloads.
+    """)
+
+    # ----------------------------------------------------------------- 11 --
+    show.step("11. Two ways an organisation ships a skill, and which copy answers")
+    # Route 1: the enterprise location, .claude/skills/<name>/SKILL.md inside each
+    # machine's managed settings directory: it wins the short name. Route 2: a
+    # plugin enabled by managed settings (step 7): prefixed, so it replaces nobody.
+    show.table([[" + ".join(copies), copies_that_answer("release-notes", copies)] for copies in (
+        ["personal", "project"],
+        ["enterprise", "personal", "project"],
+        ["project", "plugin:team-guardrails"],
+    )], headers=["copies of release-notes", "what each name runs"])
+    show.say("""
+        Use the enterprise location for a procedure that must own its name, and
+        a plugin when you want versions, updates and parts other than skills.
+        The first row is the daily trap: a forgotten personal copy wins over the
+        one the team maintains in the repository.
+    """)
+    show.note("Lesson 16.6 builds the sharing bar around this review: owner, version, tests, "
+              "least privilege and a reviewer, inside a full managed-settings baseline.")
+
     show.takeaways([
         "Choose by the behaviour you need: always-on knowledge (CLAUDE.md), scoped "
         "knowledge (rules file), on-demand procedure (skill, or a slash command when a "
@@ -773,6 +973,9 @@ def main() -> None:
         "governs where plugins may come from.",
         "A pinned version freezes users until you change it. Validate, load with "
         "--plugin-dir, then install on a clean machine before announcing.",
+        "Before installing someone else's plugin, list everything that runs or connects: "
+        "hooks (also inline in the manifest), monitors, servers, bin/ and commands inside "
+        "skills. Then look at its always-on cost and allowed-tools, and pin what you reviewed.",
     ])
 
     # TRY THIS
@@ -786,6 +989,8 @@ def main() -> None:
     #    allowlist entry. Which candidate sources are allowed now, and why?
     # 4. In data/07_version_history.json set the last commit's manifest_version
     #    to "1.1.1" and watch step 8 offer the update.
+    # 5. Add "disable-model-invocation: true" to the frontmatter of the skill in
+    #    data/07_handy_plugin/ and see its always-on cost in step 10 drop to 0.
 
 
 if __name__ == "__main__":

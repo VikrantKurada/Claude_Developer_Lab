@@ -1,0 +1,4 @@
+{
+  "note": "An illustrative reply written for lesson 11.5. It is not the output of any model.",
+  "bad_note": "The desk assistant degraded badly this week. Refusals reached 3.4% after the model change, most likely because customers asked about brake fluid. Output length is up 31% and will pass the page level within 6 hours. I recommend rolling back now and raising max_tokens to 4096."
+}

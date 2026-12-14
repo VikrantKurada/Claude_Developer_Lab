@@ -1,0 +1,69 @@
+{
+ "note": "Made-up extract of the suppliers' own product feed for the Volt range: the second source the data test compares the catalogue with.",
+ "records": {
+  "BD-220": {
+   "fits": [
+    "Volt City",
+    "Volt Tour",
+    "Volt Step"
+   ],
+   "variant": "160 mm",
+   "list_price_pence": 2850
+  },
+  "BD-240": {
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "variant": "203 mm",
+   "list_price_pence": 3700
+  },
+  "BP-220": {
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "variant": "disc, 2-piston",
+   "list_price_pence": 3250
+  },
+  "BP-230": {
+   "fits": [
+    "Volt Step"
+   ],
+   "variant": "disc, 2-piston compact",
+   "list_price_pence": 2300
+  },
+  "BP-240": {
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "variant": "disc, 4-piston",
+   "list_price_pence": 1750
+  },
+  "CH-220": {
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "variant": "10-speed, e-bike rated",
+   "list_price_pence": 3150
+  },
+  "CS-240": {
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "variant": "11-speed 11-51",
+   "list_price_pence": 7500
+  },
+  "TY-240": {
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "variant": "27.5 x 2.6 reinforced",
+   "list_price_pence": 6350
+  }
+ }
+}

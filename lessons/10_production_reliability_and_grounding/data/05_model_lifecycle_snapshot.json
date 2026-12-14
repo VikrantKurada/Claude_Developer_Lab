@@ -1,0 +1,38 @@
+{
+  "note": "A dated snapshot of the 'Model status' table, copied by hand for lesson 10.5. It goes out of date: read the page again before you plan with it.",
+  "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "read_on": "2026-12-13",
+  "applies_to": "Anthropic-operated platforms; partner-operated platforms set their own dates",
+  "models": {
+    "claude-fable-5-2": {
+      "state": "Active",
+      "retirement": "not sooner than",
+      "date": "2027-11-09"
+    },
+    "claude-opus-5-5": {
+      "state": "Active",
+      "retirement": "not sooner than",
+      "date": "2027-09-22"
+    },
+    "claude-sonnet-5-5": {
+      "state": "Active",
+      "retirement": "not sooner than",
+      "date": "2027-09-28"
+    },
+    "claude-sonnet-5": {
+      "state": "Active",
+      "retirement": "not sooner than",
+      "date": "2027-06-30"
+    },
+    "claude-haiku-5-5": {
+      "state": "Active",
+      "retirement": "not sooner than",
+      "date": "2027-10-07"
+    },
+    "claude-opus-4-5-20251101": {
+      "state": "Deprecated",
+      "retirement": "retires on",
+      "date": "2027-01-22"
+    }
+  }
+}

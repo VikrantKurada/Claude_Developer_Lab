@@ -1,0 +1,38 @@
+{"run": "A", "type": "request", "text": "Which of these two brake pads can we order today, at what cost ex VAT?", "must_carry": ["ex VAT"]}
+{"run": "A", "type": "brief", "from": "lead", "to": "w1", "role": "price-reader", "piece": "Brakewell list", "text": "Read the Brakewell list. Report the cost ex VAT of BW-011 and BW-012."}
+{"run": "A", "type": "brief", "from": "lead", "to": "w2", "role": "stock-checker", "piece": "stock of BW-011, BW-012", "text": "Check the stock of BW-011 and BW-012 at the supplier. Quote any price ex VAT."}
+{"run": "A", "type": "report", "from": "w1", "tokens": 5200, "claims": {"BW-011 cost": "8.40", "BW-012 cost": "9.10"}}
+{"run": "A", "type": "report", "from": "w2", "tokens": 4100, "claims": {"BW-011 stock": "40", "BW-012 stock": "0"}}
+{"run": "A", "type": "answer", "from": "lead", "text": "BW-011 can be ordered today at 8.40 ex VAT. BW-012 is out of stock."}
+{"run": "B", "type": "request", "text": "List the tyres that rise in price, cost ex VAT, in stock items only.", "must_carry": ["ex VAT", "in stock"]}
+{"run": "B", "type": "brief", "from": "lead", "to": "w1", "role": "price-reader", "piece": "Northgate list, rows 1-12", "text": "Read rows 1-12 of the Northgate list. Report rises, cost ex VAT, in stock items only."}
+{"run": "B", "type": "brief", "from": "lead", "to": "w2", "role": "price-reader", "piece": "Northgate list, rows 13-24", "text": "Read rows 13-24 of the Northgate list and report the rises."}
+{"run": "B", "type": "report", "from": "w1", "tokens": 4800, "claims": {"rises rows 1-12": "5"}}
+{"run": "B", "type": "report", "from": "w2", "tokens": 4900, "claims": {"rises rows 13-24": "9"}}
+{"run": "B", "type": "answer", "from": "lead", "text": "14 tyres rise in price."}
+{"run": "C", "type": "request", "text": "Summarise the price changes of Brakewell, Corran Chains and Tubeline.", "must_carry": []}
+{"run": "C", "type": "brief", "from": "lead", "to": "w1", "role": "price-reader", "piece": "Brakewell list", "text": "Summarise the price changes in the Brakewell list."}
+{"run": "C", "type": "brief", "from": "lead", "to": "w2", "role": "price-reader", "piece": "Corran Chains list", "text": "Summarise the price changes in the Corran Chains list."}
+{"run": "C", "type": "brief", "from": "lead", "to": "w3", "role": "price-reader", "piece": "Brakewell list", "text": "Summarise the price changes in the Brakewell list."}
+{"run": "C", "type": "report", "from": "w1", "tokens": 6700, "claims": {"Brakewell rises": "11"}}
+{"run": "C", "type": "report", "from": "w2", "tokens": 6500, "claims": {"Corran Chains rises": "8"}}
+{"run": "C", "type": "report", "from": "w3", "tokens": 6800, "claims": {"Brakewell rises": "11"}}
+{"run": "C", "type": "answer", "from": "lead", "text": "Brakewell: 11 rises. Corran Chains: 8 rises."}
+{"run": "D", "type": "request", "text": "Find a replacement for the discontinued rim HW-077.", "must_carry": ["HW-077"]}
+{"run": "D", "type": "brief", "from": "lead", "to": "w1", "role": "parts-finder", "piece": "replacement for HW-077", "text": "Find a replacement for rim HW-077."}
+{"run": "D", "type": "brief", "from": "w1", "to": "w2", "role": "stock-checker", "piece": "stock of candidates for HW-077", "text": "Check which rims like HW-077 are in stock."}
+{"run": "D", "type": "brief", "from": "w2", "to": "w3", "role": "parts-finder", "piece": "replacement for HW-077", "text": "Find rims that could replace HW-077 so I can check their stock."}
+{"run": "D", "type": "brief", "from": "w3", "to": "w4", "role": "stock-checker", "piece": "stock of candidates for HW-077", "text": "Check which rims like HW-077 are in stock."}
+{"run": "D", "type": "brief", "from": "w4", "to": "w5", "role": "parts-finder", "piece": "replacement for HW-077", "text": "Find rims that could replace HW-077 so I can check their stock."}
+{"run": "D", "type": "report", "from": "w5", "tokens": 7400, "claims": {}}
+{"run": "D", "type": "report", "from": "w4", "tokens": 9900, "claims": {}}
+{"run": "D", "type": "report", "from": "w3", "tokens": 12600, "claims": {}}
+{"run": "D", "type": "report", "from": "w2", "tokens": 15100, "claims": {}}
+{"run": "D", "type": "report", "from": "w1", "tokens": 18300, "claims": {"replacement": "HW-081"}}
+{"run": "D", "type": "answer", "from": "lead", "text": "HW-081 can replace HW-077."}
+{"run": "E", "type": "request", "text": "Can we promise the customer rim HW-014 by Friday?", "must_carry": ["HW-014"]}
+{"run": "E", "type": "brief", "from": "lead", "to": "w1", "role": "stock-checker", "piece": "our shelf stock of HW-014", "text": "Count rim HW-014 on our own shelves."}
+{"run": "E", "type": "brief", "from": "lead", "to": "w2", "role": "stock-checker", "piece": "supplier stock of HW-014", "text": "Check the stock of rim HW-014 at Halden Wheelworks."}
+{"run": "E", "type": "report", "from": "w1", "tokens": 3900, "claims": {"HW-014 in stock": "14"}}
+{"run": "E", "type": "report", "from": "w2", "tokens": 4300, "claims": {"HW-014 in stock": "0"}}
+{"run": "E", "type": "answer", "from": "lead", "text": "Yes. HW-014 is in stock (14), so Friday is safe."}

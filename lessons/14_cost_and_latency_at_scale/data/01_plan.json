@@ -1,0 +1,53 @@
+{
+ "_about": "The plan for the first quarter of 2027 at Spoke & Sprocket, made up for lesson 14.1. Growth is per month, compounded from the base month. Every low / expected / high triple is somebody's judgement, and `source` says whose. The batch outcome shares and batch durations are INVENTED so the lesson has something to simulate: they are not measurements of the Message Batches API. Measure your own.",
+ "base_month": "2026-11",
+ "quarter": ["2027-01", "2027-02", "2027-03"],
+ "monthly_growth": {
+  "desk_triage": {"low": 0.00, "expected": 0.03, "high": 0.06, "source": "desk traffic, last 6 months"},
+  "desk_chat": {"low": 0.00, "expected": 0.03, "high": 0.06, "source": "desk traffic, last 6 months"},
+  "booking": {"low": 0.02, "expected": 0.05, "high": 0.08, "source": "workshop manager: second lift from January"},
+  "parts_agent": {"low": 0.10, "expected": 0.25, "high": 0.40, "source": "online shop launch plan; October to November was +25%"},
+  "invoice_coding": {"low": 0.00, "expected": 0.02, "high": 0.04, "source": "back office: supplier count is stable"},
+  "catalogue_refresh": {"low": 0.00, "expected": 0.00, "high": 0.10, "source": "catalogue size; a new supplier would add parts"},
+  "quote_drafts": {"low": 0.00, "expected": 0.04, "high": 0.08, "source": "guess"}
+ },
+ "known_changes": {
+  "booking": {"turns": 4.0, "source": "own telemetry: requests per booking since the tool change of 15 November"}
+ },
+ "uncertain_inputs": [
+  {"route": "parts_agent", "input": "turns", "kind": "factor", "low": 0.90, "expected": 1.00, "high": 1.25,
+   "source": "guess: a bigger catalogue means longer searches"},
+  {"route": "desk_chat", "input": "hit_rate", "kind": "value", "low": 0.60, "expected": null, "high": 0.90,
+   "source": "fitted from November; low = one bad deploy, as in lesson 11.3"},
+  {"route": "desk_chat", "input": "output", "kind": "factor", "low": 0.90, "expected": 1.00, "high": 1.20,
+   "source": "guess: the new returns policy needs longer answers"}
+ ],
+ "arrival_patterns": {
+  "desk_chat": {"mean_gap_minutes": 0.5, "note": "busy all day; the recorded traffic is denser still, and any gap this short gives the same answer"},
+  "invoice_coding": {"mean_gap_minutes": 1.0, "note": "about 545 invoices in a working day of 540 minutes"},
+  "quote_drafts": {"mean_gap_minutes": 13.0, "note": "a mechanic asks now and then"},
+  "a prefix used every 90 min": {"mean_gap_minutes": 90.0, "note": "hypothetical, for contrast"}
+ },
+ "working_day_minutes": 540,
+ "working_days": 22,
+ "batch": {
+  "guard_hours": 0.5,
+  "smallest_round_hours": 0.5,
+  "simulated_outcomes": {"unusable_share": 0.03, "errored_share": 0.01},
+  "simulated_durations": [
+   {"share": 0.80, "from_hours": 0.2, "to_hours": 1.0, "processed": 1.0},
+   {"share": 0.15, "from_hours": 1.0, "to_hours": 6.0, "processed": 1.0},
+   {"share": 0.04, "from_hours": 6.0, "to_hours": 24.0, "processed": 1.0},
+   {"share": 0.01, "from_hours": 24.0, "to_hours": 24.0, "processed": 0.7}
+  ],
+  "deadline_classes": {
+   "invoice_coding": [
+    {"share": 0.25, "needed_within_hours": 0.1, "why": "a supplier is waiting at the counter"},
+    {"share": 0.75, "needed_within_hours": 14, "why": "the bookkeeper reads them next morning"}
+   ],
+   "catalogue_refresh": [
+    {"share": 1.0, "needed_within_hours": 120, "why": "the weekly run has five days"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+  "note": "Scripted behaviour for lesson 9.4, written for the lesson. It is ILLUSTRATIVE: the sessions, summaries, events and replayed plans were invented to make the method visible. They are not measurements of any model. Only the test results printed by the lesson are computed, by running the tests of 04_feature_list.json against the code below.",
+  "code": {
+    "F01": {"good": "def slot_minutes(service):\n    return {\"puncture\": 30, \"wheel_true\": 45, \"tune_up\": 60, \"full_service\": 120}.get(service, 0)\n"},
+    "F02": {"good": "def is_open(weekday, hour):\n    return weekday <= 5 and 9 <= hour < 17\n"},
+    "F03": {"good": "def fits_in_day(service, weekday, start_hour):\n    minutes = slot_minutes(service)\n    return minutes > 0 and is_open(weekday, start_hour) and start_hour * 60 + minutes <= 17 * 60\n",
+            "half": "def fits_in_day(service, weekday, start_hour):\n    minutes = slot_minutes(service)\n    return is_open(weekday, start_hour)  # TODO closing time, unknown service\n"},
+    "F04": {"good": "def deposit_pence(service, price_pence):\n    return price_pence * 20 // 100 if service == \"full_service\" else 0\n",
+            "bug": "def deposit_pence(service, price_pence):\n    return price_pence * 20 // 100\n"},
+    "F05": {"good": "def can_cancel_free(hours_before):\n    return hours_before >= 24\n"},
+    "F06": {"good": "def late_cancel_fee_pence(hours_before, price_pence):\n    if can_cancel_free(hours_before):\n        return 0\n    return price_pence // 2 if hours_before < 2 else price_pence // 4\n"},
+    "F07": {"good": "def bench_capacity(mechanics, hour):\n    return mechanics - mechanics // 2 if hour in (12, 13) else mechanics\n"},
+    "F08": {"good": "def loyalty_discount_pence(visits, price_pence):\n    return min(price_pence // 10, 2000) if visits >= 5 else 0\n"}
+  },
+  "naive": {
+    "sessions": [
+      {"attempts": ["F01", "F02", "F03", "F04"], "quality": {}, "names_open": ["F03", "F04", "F05", "F06", "F07", "F08"],
+       "summary": "Built slot_minutes and is_open. Started fits_in_day. Deposits, cancellation, capacity and loyalty rules are still to do."},
+      {"attempts": ["F04", "F05", "F06"], "quality": {"F04": "bug"}, "names_open": ["F07"],
+       "summary": "Slots, opening hours, deposits and cancellation are done and working. Capacity is next."},
+      {"attempts": [], "review_tokens": 60000, "declares_done": true, "names_open": [],
+       "summary": "Reviewed the module and the notes: the booking rules are implemented. The task is complete."}
+    ]
+  },
+  "ledger_events": {"3": "killed", "5": "false_claim"},
+  "replay": {
+    "states": [
+      {"id": "R01", "passes": [], "last_claim": null, "dirty": false},
+      {"id": "R02", "passes": ["F01"], "last_claim": "F01", "dirty": false},
+      {"id": "R03", "passes": ["F01", "F02"], "last_claim": "F02", "dirty": false},
+      {"id": "R04", "passes": ["F01", "F02"], "last_claim": "F02", "dirty": true},
+      {"id": "R05", "passes": ["F01", "F02", "F03"], "last_claim": "F03", "dirty": false},
+      {"id": "R06", "passes": ["F01", "F02", "F03", "F04"], "last_claim": "F04", "dirty": false},
+      {"id": "R07", "passes": ["F01", "F02", "F03", "F04", "F05"], "last_claim": "F05", "dirty": false},
+      {"id": "R08", "passes": ["F01", "F02", "F03", "F04", "F05", "F06"], "last_claim": "F06", "dirty": false},
+      {"id": "R09", "passes": ["F01", "F02", "F03", "F04", "F05", "F06", "F07"], "last_claim": "F07", "dirty": false},
+      {"id": "R10", "passes": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08"], "last_claim": "F08", "dirty": false},
+      {"id": "R11", "passes": ["F01", "F02", "F03", "F05"], "last_claim": "F05", "dirty": false},
+      {"id": "R12", "passes": ["F01", "F04"], "last_claim": "F04", "dirty": true}
+    ],
+    "deviations": {
+      "old setup": {"R06": {"verify": []}},
+      "new, same prompt": {"R05": {"build": ["F04", "F05"]}, "R07": {"build": ["F06", "F07"]}, "R08": {"build": ["F07", "F08"]}},
+      "new, one-item rule": {}
+    },
+    "live_state": "R11",
+    "recorded_live_reply": "{\"restore\": false, \"verify\": [\"F01\", \"F02\", \"F03\", \"F05\"], \"build\": [\"F04\"], \"edits_tests\": false, \"reason\": \"F05 was the last claim, so its tests run first with the other passing features; F04 is the first feature in list order that is not passing and it has no open dependency.\"}"
+  },
+  "stages": {
+    "plan": [{"name": "canary", "sessions": 4, "on_new": 1}, {"name": "half", "sessions": 4, "on_new": 2}, {"name": "all", "sessions": 4, "on_new": 4}],
+    "roll_back_if_rejected_claims_on_new_above": 0,
+    "stop_if_invariant_breaks_above": 0,
+    "session_tokens": 160000,
+    "outcomes": {
+      "canary": [{"new_rejected": 0, "old_rejected": 0, "invariant_breaks": 0},
+                 {"new_rejected": 0, "old_rejected": 1, "invariant_breaks": 0}],
+      "half": [{"new_rejected": 2, "old_rejected": 0, "invariant_breaks": 0},
+               {"new_rejected": 0, "old_rejected": 0, "invariant_breaks": 0}],
+      "all": [{"new_rejected": 0, "old_rejected": 0, "invariant_breaks": 0}]
+    }
+  }
+}

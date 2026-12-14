@@ -434,6 +434,16 @@ def main() -> None:
     memory = warranty["from_memory_trace"]
     show.value("SYMPTOM", memory["reply"]["text"])
     print_verdict(diagnose([{"request": memory["request"], **memory["reply"]}], context=policy))
+    # Here one fixed policy is sent, so one text serves both checks. With a
+    # retriever in front they need different texts. Check 2 needs the passage
+    # that HOLDS the answer: call context_reached_model() with it first. (The
+    # chunks that were sent are in the request by definition, so they always
+    # pass.) Check 5 needs ALL the text that was sent: give diagnose() that as
+    # the context, or a number from a second passage looks invented.
+    show.note("If a retriever (code that searches the documents and sends only the best "
+              "matches) picks the text, check first that the passage holding the answer was "
+              "sent. If it was not, or no such passage exists, lesson 10.7 finds the stage "
+              "that failed. Lesson 13.3 scores retriever and answers over a whole set.")
 
     # ------------------------------------------------------------------ 3 --
     show.step("3. Hallucination, live: the fix is permission and sources")

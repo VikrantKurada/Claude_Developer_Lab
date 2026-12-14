@@ -1,0 +1,62 @@
+{
+  "note": "MADE-UP parameters for one simulated week at the Spoke & Sprocket service desk. Nothing here is a measurement of any model. The lesson's simulator turns these into a request log and keeps the hidden truth (was the reply good?) so that every estimate can be checked.",
+  "seed": 135,
+  "week_requests": 12000,
+  "opted_out": 0.08,
+  "cheap_check": {"fails_if_bad": 0.30, "fails_if_good": 0.004},
+  "thumbs": {"if_bad": [0.108, 0.012], "if_good": [0.005, 0.020]},
+  "signals": [
+    {"name": "edited", "what": "staff rewrote the draft before sending", "routes": ["reply_draft"], "if_bad": 0.75, "if_good": 0.25},
+    {"name": "retried", "what": "the customer asked the same thing again", "routes": ["parts_answers", "booking_agent"], "if_bad": 0.35, "if_good": 0.06},
+    {"name": "escalated", "what": "the chat was handed to a person", "routes": ["parts_answers", "booking_agent"], "if_bad": 0.30, "if_good": 0.07},
+    {"name": "abandoned", "what": "the customer left without a closing message", "routes": ["parts_answers", "booking_agent"], "if_bad": 0.25, "if_good": 0.15}
+  ],
+  "judge": {"tier": "small", "flags_if_bad": 0.82, "flags_if_good": 0.07, "input_tokens": 1100, "output_tokens": 90},
+  "routes": [
+    {
+      "route": "triage", "task_type": "classification", "what": "sort an incoming message into a queue",
+      "share": 0.38, "true_good": 0.96, "fleet_share": 0.02, "fleet_penalty": 0.0,
+      "tier": "small", "input_tokens": 450, "output_tokens": 15,
+      "mechanical": ["label not in the queue list", "empty reply"],
+      "outcome": {"name": "staff moved it to another queue", "if_bad": 0.85, "if_good": 0.02},
+      "every_request": "label is in the queue list", "on_a_sample": "is it the right queue?",
+      "failure_classes": {"two_topics_in_one_message": 0.45, "warranty_or_repair": 0.35, "not_in_english": 0.20}
+    },
+    {
+      "route": "booking_details", "task_type": "extraction", "what": "pull bike, date and contact out of a message",
+      "share": 0.22, "true_good": 0.93, "fleet_share": 0.10, "fleet_penalty": 0.0,
+      "tier": "small", "input_tokens": 600, "output_tokens": 80,
+      "mechanical": ["JSON does not parse or lacks a field", "cut off at max_tokens"],
+      "outcome": {"name": "staff corrected a field before saving", "if_bad": 0.80, "if_good": 0.04},
+      "every_request": "JSON parses, fields present", "on_a_sample": "is every field right?",
+      "failure_classes": {"relative_date": 0.50, "two_bikes_in_one_message": 0.30, "phone_number_format": 0.20}
+    },
+    {
+      "route": "reply_draft", "task_type": "drafting", "what": "draft a reply for a staff member to send",
+      "share": 0.20, "true_good": 0.87, "fleet_share": 0.02, "fleet_penalty": 0.0,
+      "tier": "everyday", "input_tokens": 1400, "output_tokens": 220,
+      "mechanical": ["promises a refund", "cut off at max_tokens", "empty reply"],
+      "outcome": null,
+      "every_request": "complete, no banned promise", "on_a_sample": "rubric: correct, polite, in policy",
+      "failure_classes": {"promises_what_policy_forbids": 0.35, "wrong_tone_for_a_complaint": 0.35, "price_missing": 0.30}
+    },
+    {
+      "route": "parts_answers", "task_type": "question answering with retrieval", "what": "answer a parts question from the catalogue",
+      "share": 0.15, "true_good": 0.87, "fleet_share": 0.02, "fleet_penalty": 0.0,
+      "tier": "everyday", "input_tokens": 3200, "output_tokens": 160,
+      "mechanical": ["answer without a citation", "cites a part number not in the catalogue", "refusal"],
+      "outcome": null,
+      "every_request": "has a citation, part exists", "on_a_sample": "is each claim in the cited text?",
+      "failure_classes": {"discontinued_part": 0.50, "wrong_compatibility": 0.30, "answered_when_not_in_catalogue": 0.20}
+    },
+    {
+      "route": "booking_agent", "task_type": "agent task", "what": "book, move or cancel a workshop slot with tools",
+      "share": 0.05, "true_good": 0.78, "fleet_share": 0.20, "fleet_penalty": 0.30,
+      "tier": "everyday", "input_tokens": 9000, "output_tokens": 700,
+      "mechanical": ["run ended at the turn limit", "empty reply"],
+      "outcome": {"name": "booking missing or redone by staff", "if_bad": 0.70, "if_good": 0.03},
+      "every_request": "run finished, reply not empty", "on_a_sample": "does the reply match the calendar?",
+      "failure_classes": {"wrong_slot": 0.40, "double_booking": 0.25, "two_bikes_one_booking": 0.35}
+    }
+  ]
+}

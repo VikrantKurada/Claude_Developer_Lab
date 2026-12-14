@@ -1,0 +1,171 @@
+{
+  "note": "The RESOLVED configuration of four places the desk assistant runs, written for lesson 10.5. Several differences are planted. The host names are made up.",
+  "reference": "production",
+  "must_match": [
+    "bundle",
+    "model",
+    "prompt",
+    "request",
+    "tools",
+    "output_schema",
+    "api",
+    "fallbacks"
+  ],
+  "may_differ": {
+    "base_url": "one gateway address per environment is normal",
+    "credential": "each environment has its own credential, stored outside the config",
+    "tool_server": "one tool server per environment, so a test can never touch live bookings",
+    "platform": "where the model is served"
+  },
+  "model_spelling": {
+    "claude_api": {
+      "prefixes": [],
+      "note": "the Claude API model ID"
+    },
+    "bedrock_runtime": {
+      "prefixes": [
+        "global.",
+        "us.",
+        "eu.",
+        "jp.",
+        "au."
+      ],
+      "vendor": "anthropic.",
+      "note": "inference profile ID: a region prefix, then anthropic., then the model name"
+    }
+  },
+  "platform_gaps": {
+    "bedrock_runtime": {
+      "fallbacks": "no server-side fallback here: use a client-side one",
+      "api.betas:server-side-fallback-2026-07-01": "pairs with the fallbacks field"
+    }
+  },
+  "environments": [
+    {
+      "name": "dev",
+      "platform": "claude_api",
+      "base_url": "https://llm-gateway.spoke-sprocket.example",
+      "credential": "reference: vault path desk/dev",
+      "bundle": "r41",
+      "model": "claude-sonnet-5",
+      "prompt": {
+        "version": "v7",
+        "sha256": "4fc177d245f497f67bf6d01ff6e9c9cdcd820f486c1a32e24502eadec1dbd440"
+      },
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "tool_server": "https://tools.dev.spoke-sprocket.example/mcp",
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "name": "staging",
+      "platform": "claude_api",
+      "base_url": "https://llm-gateway.spoke-sprocket.example",
+      "credential": "reference: vault path desk/staging",
+      "bundle": "r41",
+      "model": "claude-sonnet-5-5",
+      "prompt": {
+        "version": "v7",
+        "sha256": "4fc177d245f497f67bf6d01ff6e9c9cdcd820f486c1a32e24502eadec1dbd440"
+      },
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 3
+      },
+      "tool_server": "https://tools.staging.spoke-sprocket.example/mcp",
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "context-management-2025-06-27",
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "name": "production",
+      "platform": "claude_api",
+      "base_url": "https://llm-gateway.spoke-sprocket.example",
+      "credential": "reference: vault path desk/production",
+      "bundle": "r41",
+      "model": "claude-sonnet-5-5",
+      "prompt": {
+        "version": "v7",
+        "sha256": "4fc177d245f497f67bf6d01ff6e9c9cdcd820f486c1a32e24502eadec1dbd440"
+      },
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "tool_server": "https://tools.production.spoke-sprocket.example/mcp",
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "name": "production-eu",
+      "platform": "bedrock_runtime",
+      "base_url": "https://llm-gateway.spoke-sprocket.example",
+      "credential": "reference: vault path desk/production-eu",
+      "bundle": "r41",
+      "model": "eu.anthropic.claude-sonnet-5-5",
+      "prompt": {
+        "version": "v7",
+        "sha256": "4fc177d245f497f67bf6d01ff6e9c9cdcd820f486c1a32e24502eadec1dbd440"
+      },
+      "request": {
+        "max_tokens": 120,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "tool_server": "https://tools.production-eu.spoke-sprocket.example/mcp",
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": []
+      }
+    }
+  ]
+}

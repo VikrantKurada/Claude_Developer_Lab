@@ -1,0 +1,55 @@
+{"pr": "#801", "path": "src/pricing/quote.py", "line": 306, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}
+{"pr": "#802", "path": "src/pricing/surcharge.py", "line": 300, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#804", "path": "src/booking/messages.py", "line": 303, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#804", "path": "src/booking/messages.py", "line": 318, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#805", "path": "src/payments/refund.py", "line": 310, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#806", "path": "src/pricing/tax.py", "line": 306, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#808", "path": "src/catalogue/search.py", "line": 310, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}
+{"pr": "#808", "path": "src/catalogue/search.py", "line": 317, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}
+{"pr": "#809", "path": "src/reports/weekly.py", "line": 304, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#809", "path": "src/reports/weekly.py", "line": 318, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#810", "path": "src/booking/move.py", "line": 305, "category": "time", "verdict": "wrong", "why": "vague: time zone may be wrong; no line of the change shows it"}
+{"pr": "#812", "path": "src/payments/charge.py", "line": 309, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#813", "path": "src/catalogue/parts.py", "line": 302, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#813", "path": "src/catalogue/parts.py", "line": 328, "category": "logic", "verdict": "wrong", "why": "vague: breaking change of a public function; no line of the change shows it"}
+{"pr": "#814", "path": "src/gen/supplier.py", "line": 311, "category": "logic", "verdict": "wrong", "why": "vague: breaking change of a public function; no line of the change shows it"}
+{"pr": "#815", "path": "src/pricing/discounts.py", "line": 303, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#816", "path": "src/reports/export.py", "line": 303, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#818", "path": "migrations/015_drop_price.sql", "line": 301, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}
+{"pr": "#821", "path": "src/pricing/quote.py", "line": 305, "category": "logic", "verdict": "wrong", "why": "vague: breaking change of a public function; no line of the change shows it"}
+{"pr": "#821", "path": "src/pricing/quote.py", "line": 322, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#823", "path": "src/api/routes.py", "line": 150, "category": "logic", "verdict": "wrong", "why": "says page 0 fails; the router never passes 0"}
+{"pr": "#823", "path": "src/catalogue/search.py", "line": 306, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#823", "path": "src/catalogue/search.py", "line": 326, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#827", "path": "src/pricing/discounts.py", "line": 63, "category": "money", "verdict": "wrong", "why": "says the loyalty price ignores tax; tax is added in the next step"}
+{"pr": "#827", "path": "src/pricing/discounts.py", "line": 308, "category": "time", "verdict": "wrong", "why": "vague: time zone may be wrong; no line of the change shows it"}
+{"pr": "#830", "path": "src/booking/slots.py", "line": 307, "category": "logic", "verdict": "wrong", "why": "vague: breaking change of a public function; no line of the change shows it"}
+{"pr": "#831", "path": "src/pricing/quote.py", "line": 40, "category": "money", "verdict": "wrong", "why": "calls the old price unrounded; it was rounded when it was stored"}
+{"pr": "#831", "path": "src/pricing/quote.py", "line": 305, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#832", "path": "src/reports/monthly.py", "line": 58, "category": "time", "verdict": "wrong", "why": "says the month ends a day early; the end date is exclusive on purpose"}
+{"pr": "#832", "path": "src/reports/monthly.py", "line": 301, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#833", "path": "src/booking/contact.py", "line": 308, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#834", "path": "src/api/routes.py", "line": 212, "category": "data", "verdict": "real", "why": "the transfer route does not check which workshop is calling"}
+{"pr": "#834", "path": "src/payments/transfer.py", "line": 201, "category": "logic", "verdict": "wrong", "why": "says the status can be unknown; the type allows three values only"}
+{"pr": "#835", "path": "src/booking/page.py", "line": 308, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}
+{"pr": "#836", "path": "migrations/017_booking_index.sql", "line": 309, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#838", "path": "src/catalogue/search.py", "line": 303, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#842", "path": "src/payments/receipts.py", "line": 49, "category": "privacy", "verdict": "wrong", "why": "says the receipt leaks an address; it goes to its owner"}
+{"pr": "#842", "path": "src/payments/receipts.py", "line": 309, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#843", "path": "src/api/errors.py", "line": 310, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#844", "path": "src/api/customers.py", "line": 88, "category": "privacy", "verdict": "real", "why": "the merge page shows customers of every workshop"}
+{"pr": "#846", "path": "src/booking/page.py", "line": 306, "category": "logic", "verdict": "wrong", "why": "vague: error is not handled; no line of the change shows it"}
+{"pr": "#847", "path": "src/pricing/discounts.py", "line": 309, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#848", "path": "src/booking/slots.py", "line": 71, "category": "logic", "verdict": "wrong", "why": "fears an empty list; the caller checks for it one line earlier"}
+{"pr": "#848", "path": "src/booking/slots.py", "line": 310, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#849", "path": "src/reports/stock.py", "line": 309, "category": "data", "verdict": "wrong", "why": "vague: input is not validated; no line of the change shows it"}
+{"pr": "#851", "path": "src/booking/page.py", "line": 311, "category": "data", "verdict": "wrong", "why": "vague: input is not validated; no line of the change shows it"}
+{"pr": "#852", "path": "src/booking/slots.py", "line": 305, "category": "data", "verdict": "wrong", "why": "vague: input is not validated; no line of the change shows it"}
+{"pr": "#853", "path": "src/payments/charge.py", "line": 103, "category": "money", "verdict": "real", "why": "a confirmed booking is charged again after an edit"}
+{"pr": "#855", "path": "src/pricing/tax.py", "line": 306, "category": "logic", "verdict": "wrong", "why": "vague: value may be None; no line of the change shows it"}
+{"pr": "#856", "path": "src/reports/weekly.py", "line": 307, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#857", "path": "src/api/history.py", "line": 36, "category": "data", "verdict": "wrong", "why": "says the customer is not checked; the route's decorator does it"}
+{"pr": "#857", "path": "src/api/history.py", "line": 307, "category": "logic", "verdict": "wrong", "why": "vague: possible race condition; no line of the change shows it"}
+{"pr": "#858", "path": "src/api/health.py", "line": 301, "category": "data", "verdict": "wrong", "why": "vague: missing access check; no line of the change shows it"}
+{"pr": "#859", "path": "src/pricing/quote.py", "line": 88, "category": "money", "verdict": "wrong", "why": "says the sum mixes two money types; the PR removes the second type"}
+{"pr": "#860", "path": "src/pricing/quote.py", "line": 311, "category": "money", "verdict": "wrong", "why": "vague: possible rounding problem; no line of the change shows it"}

@@ -1,0 +1,28 @@
+name: Fix CI
+on:
+  workflow_run:
+    workflows: ["CI", "Nightly", "Deploy"]
+    types: [completed]
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "CI failed. Find out why, fix it, push, and run CI again."
+          claude_args: |
+            --allowedTools "Bash(gh run view *)"
+            --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'
+      - run: gh issue create --title "CI failed" --body "${{ steps.claude.outputs.structured_output }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

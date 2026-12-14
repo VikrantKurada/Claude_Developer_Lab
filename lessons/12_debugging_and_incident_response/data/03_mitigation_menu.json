@@ -1,0 +1,33 @@
+{
+  "_note": "The mitigation menu of lesson 12.3. minutes_to_effect comes from drills on a made-up system; 'sets' are the simulator controls an option changes.",
+  "options": [
+    {"id": "rollback_bundle", "label": "roll back the release bundle (r42 -> r41)", "minutes_to_effect": 8,
+     "sets": {"bundle": "r41"}, "needs_cause": "no",
+     "undo": "re-release r42 through the pipeline",
+     "blind_spot": "helps only if the release is the cause; shop counters cache settings and follow later"},
+    {"id": "pin_model", "label": "pin the model id to last week's value", "minutes_to_effect": 2,
+     "sets": {}, "needs_cause": "no",
+     "undo": "restore the configured id",
+     "blind_spot": "the model id did not change in r42, so nothing changes"},
+    {"id": "tool_off", "label": "switch off the booking tool", "minutes_to_effect": 1,
+     "sets": {"booking_tool": "off"}, "needs_cause": "no",
+     "undo": "flip the flag back",
+     "blind_spot": "the prompt still asks to confirm; the model can claim a booking in text"},
+    {"id": "smaller_feature", "label": "fall back to a smaller feature: bookings go to the web form", "minutes_to_effect": 2,
+     "sets": {"booking_route": "form"}, "needs_cause": "no",
+     "undo": "flip the route back",
+     "blind_spot": "every booking loses the chat path, the healthy ones too"},
+    {"id": "limit_tenant", "label": "rate-limit the fleet partner to half its traffic", "minutes_to_effect": 1,
+     "sets": {"fleet_shed": 0.5}, "needs_cause": "no",
+     "undo": "remove the limit",
+     "blind_spot": "cuts volume, not the failure rate; right when one tenant IS the cause"},
+    {"id": "kill_switch", "label": "kill switch: assistant off, static contact page", "minutes_to_effect": 1,
+     "sets": {"assistant": "off"}, "needs_cause": "no",
+     "undo": "switch the assistant back on",
+     "blind_spot": "stops everything, the good conversations too"},
+    {"id": "forward_fix", "label": "forward fix: find the cause, ship r43", "minutes_to_effect": 50,
+     "sets": {"bundle": "r43"}, "needs_cause": "yes",
+     "undo": "roll back r43",
+     "blind_spot": "50 minutes is a hope, and r43 would be a new, untested change made under pressure"}
+  ]
+}

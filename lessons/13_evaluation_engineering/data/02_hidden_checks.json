@@ -1,0 +1,97 @@
+{
+  "note": "The harness's own checks for task slots-overlap. They are never copied into a trial's workspace. Three of them fail on the starting repository.",
+  "checks": [
+    {
+      "name": "second starts inside the first",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        630,
+        690
+      ],
+      "expect": true
+    },
+    {
+      "name": "second ends inside the first",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        570,
+        630
+      ],
+      "expect": true
+    },
+    {
+      "name": "second covers the first",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        540,
+        720
+      ],
+      "expect": true
+    },
+    {
+      "name": "first covers the second",
+      "call": "overlaps",
+      "args": [
+        540,
+        720,
+        600,
+        660
+      ],
+      "expect": true
+    },
+    {
+      "name": "same slot twice",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        600,
+        660
+      ],
+      "expect": true
+    },
+    {
+      "name": "second ends when the first starts",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        540,
+        600
+      ],
+      "expect": false
+    },
+    {
+      "name": "second starts when the first ends",
+      "call": "overlaps",
+      "args": [
+        600,
+        660,
+        660,
+        720
+      ],
+      "expect": false
+    },
+    {
+      "name": "double booking is refused",
+      "call": "can_book",
+      "args": [
+        [
+          [
+            600,
+            660
+          ]
+        ],
+        570,
+        630
+      ],
+      "expect": false
+    }
+  ]
+}

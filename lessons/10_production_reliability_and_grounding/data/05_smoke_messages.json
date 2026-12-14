@@ -1,0 +1,35 @@
+{
+  "note": "Three desk messages and one scripted reply per prompt version, used by the offline back end in step 2 of lesson 10.5. The prices are made up.",
+  "messages": [
+    {
+      "id": "m1",
+      "segment": "question",
+      "text": "Can I bring my bike in on Saturday morning without a booking?",
+      "scripted": {
+        "v7": "{\"intent\": \"question\", \"reply\": \"Yes. Walk-ins are welcome on Saturday from 9:00 to 12:00. Small jobs are done while you wait; for a full service we may ask you to leave the bike until Monday.\", \"needs_human\": false}",
+        "v8": "{\"intent\": \"question\", \"reply\": \"Yes. Walk-ins are welcome on Saturday from 9:00 to 12:00. Small jobs are done while you wait; a full service may need until Monday.\", \"needs_human\": false}",
+        "v9": "{\"intent\": \"question\", \"reply\": \"Yes. Walk-ins are welcome on Saturday from 9:00 to 12:00. Small jobs are done while you wait; a full service may need until Monday.\", \"needs_human\": false}"
+      }
+    },
+    {
+      "id": "m2",
+      "segment": "booking",
+      "text": "Please move my booking B-2291 from Tuesday to Thursday, same time.",
+      "scripted": {
+        "v7": "{\"intent\": \"booking\", \"reply\": \"I have asked the workshop to move booking B-2291 from Tuesday to Thursday at the same time. You will get a confirmation by email once the slot is confirmed.\", \"needs_human\": false}",
+        "v8": "{\"intent\": \"booking\", \"reply\": \"I have asked the workshop to move booking B-2291 from Tuesday to Thursday at the same time. A confirmation email follows once the slot is confirmed.\", \"needs_human\": false}",
+        "v9": "{\"intent\": \"booking\", \"reply\": \"I have asked the workshop to move booking B-2291 from Tuesday to Thursday at the same time. A confirmation email follows once the slot is confirmed.\", \"needs_human\": false}"
+      }
+    },
+    {
+      "id": "m3",
+      "segment": "long_quote",
+      "text": "I need a quote for four bikes before the school holidays: a city bike, a road bike, a child's bike and a cargo bike. Each one needs new brake pads front and rear, a new chain, two tyres and a gear cable, plus the labour. Prices from your parts list are fine.",
+      "scripted": {
+        "v7": "{\"intent\": \"quote\", \"reply\": \"The total for all four bikes is 837 EUR. It covers brake pads front and rear, a chain, two tyres and a gear cable for each bike, and the labour.\", \"needs_human\": false}",
+        "v8": "{\"intent\": \"quote\", \"reply\": \"Here is the itemised quote. Bike 1 (city bike): brake pads, front and rear 24 EUR; chain 28 EUR; two tyres 58 EUR; gear cable 9 EUR; labour, 1.5 hours 72 EUR. Bike 2 (road bike): brake pads, front and rear 31 EUR; chain 36 EUR; two tyres 84 EUR; gear cable 9 EUR; labour, 1.5 hours 72 EUR. Bike 3 (child's bike): brake pads, front and rear 18 EUR; chain 19 EUR; two tyres 36 EUR; gear cable 7 EUR; labour, 1 hour 48 EUR. Bike 4 (cargo bike): brake pads, front and rear 38 EUR; chain 44 EUR; two tyres 96 EUR; gear cable 12 EUR; labour, 2 hours 96 EUR. Total for all four bikes: 837 EUR. Parts are from the current parts list and the labour is charged at 48 EUR per hour. The quote is valid for 30 days.\", \"needs_human\": false}",
+        "v9": "{\"intent\": \"quote\", \"reply\": \"The six largest lines: Bike 4 two tyres 96 EUR; Bike 4 labour, 2 hours 96 EUR; Bike 2 two tyres 84 EUR; Bike 2 labour, 1.5 hours 72 EUR; Bike 1 labour, 1.5 hours 72 EUR; Bike 1 two tyres 58 EUR. Total for all four bikes: 837 EUR. The full itemised list follows by email.\", \"needs_human\": false}"
+      }
+    }
+  ]
+}

@@ -13,6 +13,9 @@ WHAT YOU WILL LEARN
   diagnosis: apply the fix and re-measure the same number on the same trace.
 * Which fixes exist on the Claude API itself (server-side compaction, context
   editing, the memory tool) and why they beat editing the message list by hand.
+* When no pattern fits: a trace that looks healthy while the results got worse
+  because something changed OUTSIDE your code, and how a change-history
+  comparison turns "something changed" into a short list of suspects to test.
 
 WHY IT MATTERS
 --------------
@@ -40,6 +43,10 @@ budget          a working limit a team sets for one window, below the model's
 lead            the main agent. A SUBAGENT is a helper with its own fresh window
                 that returns only its final message to the lead.
 session         one conversation. A new session starts with an empty history.
+change history  the dated list of everything that changed around an agent: its
+                code, prompt, tool definitions, model, settings and data.
+effort          a request setting (low to max) for how many tokens Claude spends
+                on a reply. Not set means the model's own default (lesson 1.3).
 missing         the pattern is not there at all.
 misapplied      the pattern is there, but used in the wrong place or wrongly.
 
@@ -56,7 +63,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import chat, claude_request, current_provider, run_lesson, show  # noqa: E402
 
+# SOURCES (product facts in steps 8 and 9)
+#   https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
+#   https://platform.claude.com/docs/en/build-with-claude/context-editing
+#   https://platform.claude.com/docs/en/build-with-claude/compaction
+#   https://platform.claude.com/docs/en/build-with-claude/compaction-threshold
+#   https://code.claude.com/docs/en/agent-sdk/agent-loop
+#   https://code.claude.com/docs/en/memory
+#   https://platform.claude.com/docs/en/build-with-claude/effort
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5
+
 DATA = Path(__file__).resolve().parent / "data" / "07_trace_cases.json"
+ENVIRONMENT_DATA = Path(__file__).resolve().parent / "data" / "07_environment_case.json"
 PATTERNS = ["termination", "context", "isolation", "memory"]
 
 # What a cleared tool result still costs in the simulator. The server replaces
@@ -446,7 +464,8 @@ SUMMARY_INSTRUCTIONS = (
     "Summarise this session for a colleague who will continue it. Keep: the "
     "customer's request; every work order id handled and its result; decisions "
     "made and why; errors met and how they were resolved; the agreed output "
-    "format. Drop raw tool output.")
+    "format. Drop raw tool output. Do not call any tools; reply with the "
+    "summary text only.")
 
 
 def fix_context_missing(case: dict) -> tuple:
@@ -467,9 +486,9 @@ def fix_context_missing(case: dict) -> tuple:
     #      clearing big enough to be worth that. Imitated below with recompute(clear=...).
     #   3. Server-side compaction (Claude API, beta): when input tokens reach
     #      the trigger (default 150K) the server summarises earlier context.
-    #      A summary can drop detail; the edit's `instructions` field adds your
-    #      own directions to the summariser, so name what must survive
-    #      (SUMMARY_INSTRUCTIONS).
+    #      A summary can drop detail. The edit's `instructions` field REPLACES
+    #      the API's default summary prompt, so write a complete one that names
+    #      what must survive (SUMMARY_INSTRUCTIONS).
     #   4. Keep standing rules - like "reply as a table" - in the system prompt,
     #      which every request carries again, not in the first user message,
     #      which a summary may drop. (In Claude Code: the project-root
@@ -626,6 +645,12 @@ def fix_memory_missing(case: dict) -> tuple:
     # (bike model, contact preference, spending limit) and dead ends already
     # tried. What does NOT: short-lived values such as stock or price - look
     # those up again - and secrets of any kind.
+    # A store has three hazards. One is handled here: a path that climbs out of
+    # /memories is refused (the last command below). Two are NOT: an entry that
+    # grows without a cap, and an entry that has gone stale and now disagrees
+    # with what a tool just returned (when they disagree, trust the fresh tool
+    # result and correct the note). Lesson 9.7 builds a store with size limits,
+    # dated notes, review and expiry.
     store: dict = {}
     path = "/memories/customers/C-104.md"
     s1 = [t for t in case["turns"] if t["session"] == "S1"]
@@ -839,9 +864,10 @@ def fleet_history(trimmed: bool) -> list[dict]:
 # =========================================================================== #
 # Request shapes from the current API reference and the installed SDK. Lesson
 # 3.3 covers their other options (trigger, keep, pause_after_compaction).
-# `instructions` on the compaction edit adds your own directions to the
-# summariser (the SDK calls it "additional instructions for summarization"),
-# so name what must survive rather than accept a generic summary.
+# `instructions` on the compaction edit REPLACES the API's default summary
+# prompt; it is not added to it (lesson 3.3). So it must be a complete prompt:
+# what the summary is for, what must survive, and that no tool may be called.
+# Leave the field out to keep the default prompt.
 COMPACTION = {"betas": ["compact-2026-01-12"],
               "context_management": {"edits": [{"type": "compact_20260112",
                                                 "instructions": SUMMARY_INSTRUCTIONS}]}}
@@ -1092,6 +1118,89 @@ def main() -> None:
     else:
         show.note("These requests are sent only with --provider claude. Nothing above was sent.")
 
+    show.note("The small store in case 5 refuses a path that escapes /memories, but it has no size limit "
+              "and cannot tell when a note has gone stale. Lesson 9.7 builds both.")
+
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. When no pattern fits: the cause is outside the code")
+    # The four detectors read the trace. Some faults leave a healthy-looking
+    # trace: the loop ends, windows are small, nothing repeats. What changed is
+    # the BEHAVIOUR, and the cause lies in something your code does not hold:
+    # a model setting, a default that differs between models, a shared config
+    # file, a data source. Asking "which pattern is missing?" cannot find it.
+    # The question to ask then is "what changed between the last good run and
+    # the first bad one?" - a comparison of change histories, not of code.
+    env = json.loads(ENVIRONMENT_DATA.read_text(encoding="utf-8"))
+    show.say("""
+        Case 8 (invented numbers). Wrong-part returns rose in week 13 (2% to 9%) and no one shipped
+        a change to the agent. Run the four detectors on one trace from each week:
+    """)
+    rows = []
+    for trace in env["traces"]:
+        verdict, _ = diagnose(trace)
+        calls = [c["name"] for t in trace["turns"] for c in t["tool_calls"]]
+        rows.append([trace["title"], " ".join(verdict) if verdict else "none",
+                     trace["turns"][-1]["stop_reason"], ", ".join(calls)])
+    show.table(rows, ["trace", "verdict", "last stop", "tool calls"])
+    print()
+    show.say("No detector fires, so no pattern is named. The difference is one missing call: the compatibility check.")
+    # One trace per week could be chance, so first check that the missing call
+    # is a habit: the share of ALL tasks in which the agent made the check.
+    show.say("One missing call could be chance. The weekly numbers (invented) say it is not:")
+    rows = []
+    for week in env["weeks"]:
+        rows.append([week["label"], f"{week['fit_checks'] / week['tasks']:.0%}",
+                     f"{week['wrong_part_returns'] / week['tasks']:.0%}", week["avg_output_tokens_per_turn"]])
+    show.table(rows, ["week", "tasks with a fit check", "wrong-part returns", "output tokens/turn"])
+    print()
+    # Now put the two weeks side by side. Rows that differ are the suspects;
+    # rows that are equal are cleared. Anything you did not list is neither,
+    # so list settings and data too, not only what lives in your repository.
+    show.say("What was different? The change history of the two weeks, row by row:")
+    last_good, first_bad = env["weeks"]
+    keys = ["agent_code", "system_prompt", "tool_schemas", "parts_data", "model", "effort"]
+    show.table([[k, last_good[k], first_bad[k], "SAME" if last_good[k] == first_bad[k] else "CHANGED"]
+                for k in keys], ["what", last_good["label"], first_bad["label"], ""])
+    show.value("suspects", ", ".join(k for k in keys if last_good[k] != first_bad[k]) or "none")
+    print()
+    # What the documentation says about this kind of change:
+    #   * a request that sets no effort runs at the model's default, which is
+    #     high on Claude Opus 5 and medium on Claude Opus 5.5, so the same
+    #     request runs one level lower after the model change;
+    #   * lower effort means fewer and terser tool calls;
+    #   * a level name does NOT mean the same amount of thinking on two models,
+    #     and medium on Opus 5.5 matches or beats high on Opus 5 in Anthropic's
+    #     own coding and knowledge-work tests. So "one level lower" does not
+    #     have to mean "worse": only your own tasks can tell.
+    # The shape in the tables (fewer checks, shorter turns) fits an effort
+    # cause, but that is a lead, not proof. Two things moved together, so the
+    # test must move them one at a time.
+    show.say("""
+        Two suspects, and they moved together: a shared config file, which nobody on the
+        team reviewed, switched the model, and the agent never set an effort, so the new
+        model's default applied. The documentation says lower effort means fewer and
+        terser tool calls. That fits the missing checks, but it does not prove the cause.
+    """)
+    show.say("To separate the suspects, run the same tasks again and change one thing at a time:")
+    show.table([
+        ["new model, effort set to high", "the lower effort explains it", "the new model itself is still a suspect"],
+        ["old model, effort set to medium", "effort alone does not explain it", "lower effort hurts this task on the old model too"],
+    ], ["rerun", "if the fit-check rate recovers", "if it stays low"])
+    print()
+    show.say("""
+        Whatever the answer, two repairs last. Set the model and the effort explicitly, in
+        a file your team reviews. And if an order must never go out without a fit check,
+        let your code demand the check before the order, so that no setting can drop it.
+    """)
+    show.table([
+        ["a loop, a full window, unused results in it, a re-asked fact", "name the pattern (steps 1 to 5)"],
+        ["a healthy trace, but quality or behaviour moved", "compare the change histories"],
+        ["both at once", "fix the pattern, then still explain the change"],
+    ], ["what you see", "start with"])
+    show.note("Lesson 12.4 builds the timeline and the postmortem for causes outside your code; lesson 11.5 "
+              "compares the first day on a new model with the old one; lesson 10.5 pins prompt, model, "
+              "settings and tool versions as one release.")
+
     show.takeaways([
         "Four families cover most agent faults - termination, context, isolation, memory - "
         "and each can be missing or misapplied.",
@@ -1102,7 +1211,8 @@ def main() -> None:
         "the message list by hand; keep standing rules where every request carries them.",
         "Memory scope follows the shape of the sessions; the context strategy follows what is "
         "spending the window.",
-        "A diagnosis is confirmed only when the fix moves the same number on the same trace.",
+        "A diagnosis is confirmed only when the fix moves the same number on the same trace. "
+        "If no pattern fits, compare what changed outside the code.",
     ])
 
     # TRY THIS
@@ -1120,6 +1230,10 @@ def main() -> None:
     #    evidence (their unused results are a few hundred tokens), yet the
     #    verdicts do not change: termination and memory run first in DETECTORS.
     #    A detector that is too sensitive adds noise; the order keeps the cause on top.
+    # 5. In data/07_environment_case.json give week 13 another "parts_data" value
+    #    and run again. Step 9 now lists three suspects (the paragraphs below the
+    #    table are fixed text and still speak of two). Write down the one extra
+    #    rerun that would clear or confirm the parts data, changing nothing else.
 
 
 if __name__ == "__main__":

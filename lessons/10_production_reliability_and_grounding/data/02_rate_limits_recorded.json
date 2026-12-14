@@ -1,0 +1,206 @@
+{
+  "_about": "RECORDED EXAMPLE (illustrative). Two listings in the shape that GET /v1/organizations/rate_limits returns. The values are the standard limits the rate-limits page listed for the Start and Build usage tiers when this lesson was written (December 2026). The ids are made up. Limits change: read your own from the Console or from this endpoint.",
+  "source": "https://platform.claude.com/docs/en/api/rate-limits",
+  "current": {
+    "tier": "Start",
+    "listing": {
+      "data": [
+        {
+          "id": "rlt_EXAMPLE_opus55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_opus55",
+            "display_name": "Claude Opus 5.5"
+          },
+          "models": [
+            "claude-opus-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 4000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 2000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 400000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_sonnet55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_sonnet55",
+            "display_name": "Claude Sonnet 5.5"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 4000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 2000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 400000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_haiku55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_haiku55",
+            "display_name": "Claude Haiku 5.5"
+          },
+          "models": [
+            "claude-haiku-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 4000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 2000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 400000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_batch",
+          "type": "rate_limit",
+          "group": {
+            "type": "batch",
+            "id": "rlg_EXAMPLE_batch"
+          },
+          "models": null,
+          "limits": [
+            {
+              "type": "enqueued_batch_requests",
+              "value": 200000
+            }
+          ]
+        }
+      ],
+      "next_page": null
+    }
+  },
+  "next_tier": {
+    "tier": "Build",
+    "listing": {
+      "data": [
+        {
+          "id": "rlt_EXAMPLE_opus55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_opus55",
+            "display_name": "Claude Opus 5.5"
+          },
+          "models": [
+            "claude-opus-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 10000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 5000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 1000000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_sonnet55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_sonnet55",
+            "display_name": "Claude Sonnet 5.5"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 10000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 5000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 1000000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_haiku55",
+          "type": "rate_limit",
+          "group": {
+            "type": "model_group",
+            "id": "rlg_EXAMPLE_haiku55",
+            "display_name": "Claude Haiku 5.5"
+          },
+          "models": [
+            "claude-haiku-5-5"
+          ],
+          "limits": [
+            {
+              "type": "requests_per_minute",
+              "value": 10000
+            },
+            {
+              "type": "input_tokens_per_minute",
+              "value": 5000000
+            },
+            {
+              "type": "output_tokens_per_minute",
+              "value": 1000000
+            }
+          ]
+        },
+        {
+          "id": "rlt_EXAMPLE_batch",
+          "type": "rate_limit",
+          "group": {
+            "type": "batch",
+            "id": "rlg_EXAMPLE_batch"
+          },
+          "models": null,
+          "limits": [
+            {
+              "type": "enqueued_batch_requests",
+              "value": 300000
+            }
+          ]
+        }
+      ],
+      "next_page": null
+    }
+  }
+}

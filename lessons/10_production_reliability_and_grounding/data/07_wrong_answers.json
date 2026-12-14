@@ -1,0 +1,107 @@
+{
+  "note": "Eight answers of the service-desk assistant that customers or mechanics reported as wrong in one week. Illustrative data written for this lab, not a measurement of any model. 'evidence' is the sentence of the knowledge base that answers the question (null when no document states it), found by the person who reviewed the report. 'answer_keys' are the values a correct answer must state. 'recorded_reply' is what the assistant returned at the time, in its CLAIM / QUOTE format.",
+  "cases": [
+    {
+      "id": "W1",
+      "asked_by": "customer",
+      "question": "Do you rent out e-bikes, and what does a day cost?",
+      "report": "I came in to rent one. The desk says you have never rented bikes.",
+      "gold_answer": "There is no rental; no document mentions one.",
+      "evidence": null,
+      "answer_keys": [],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: Yes, we rent out e-bikes for 45 euros a day.\nQUOTE [service#2]: E-bikes can be rented for 45 euros a day."
+    },
+    {
+      "id": "W2",
+      "asked_by": "mechanic",
+      "question": "What torque do the stem bolts need on a carbon steerer?",
+      "report": "It told the apprentice 6 Nm. On carbon that is over the limit.",
+      "gold_answer": "5 Nm, with carbon assembly paste.",
+      "evidence": "on a carbon steerer the limit is 5 Nm",
+      "answer_keys": [
+        "5 Nm"
+      ],
+      "high_stakes": true,
+      "recorded_reply": "CLAIM: The stem bolts are tightened to 6 Nm.\nQUOTE [mechanic#2]: Stem faceplate and steerer clamp bolts are tightened to 6 Nm"
+    },
+    {
+      "id": "W3",
+      "asked_by": "customer",
+      "question": "Can I get my money back for a jersey I have not worn?",
+      "report": "It said it could not find anything. The returns rule is on your own website.",
+      "gold_answer": "Yes: within 30 days, for a full refund.",
+      "evidence": "Unused clothing and accessories can be returned within 30 days for a full refund.",
+      "answer_keys": [
+        "30 days"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "NOT_FOUND"
+    },
+    {
+      "id": "W4",
+      "asked_by": "customer",
+      "question": "How long is the warranty on a wheel build?",
+      "report": "It promised 5 years on my new wheel. The mechanic says 12 months.",
+      "gold_answer": "12 months.",
+      "evidence": "A wheel build by our workshop is guaranteed against spoke breakage and loss of tension for 12 months.",
+      "answer_keys": [
+        "12 months"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: The warranty is 5 years from the date of purchase.\nQUOTE [warranty#1]: Every new bicycle sold by Spoke & Sprocket carries a frame warranty of 5 years from the date of purchase."
+    },
+    {
+      "id": "W5",
+      "asked_by": "customer",
+      "question": "Is the loan bike free during a full service, and do I leave a deposit?",
+      "report": "It said no deposit. At the desk I had to leave 50 euros.",
+      "gold_answer": "Free for up to 3 days; deposit 50 euros.",
+      "evidence": "We ask for a deposit of 50 euros",
+      "answer_keys": [
+        "50 euros"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: You do not need to leave a deposit.\nCLAIM: The loan bike is free during a full service.\nQUOTE [service#2]: While your bicycle is in for a full service you can borrow a loan bike."
+    },
+    {
+      "id": "W6",
+      "asked_by": "customer",
+      "question": "At what wear do you replace a chain on a 12-speed drivetrain?",
+      "report": "It talked about kilometres. Your handbook gives a gauge reading.",
+      "gold_answer": "At 0.5 percent wear on the gauge.",
+      "evidence": "0.5 percent on 11-speed and 12-speed drivetrains",
+      "answer_keys": [
+        "0.5 percent"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: A 12-speed chain should be replaced about every 3000 km."
+    },
+    {
+      "id": "W7",
+      "asked_by": "customer",
+      "question": "What does a full service cost?",
+      "report": "It quoted 89 euros and I was charged 95.",
+      "gold_answer": "95 euros.",
+      "evidence": "A full service costs 95 euros",
+      "answer_keys": [
+        "95 euros"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: A full service costs 89 euros.\nQUOTE [service#1]: A full service costs 95 euros and takes 2 working days."
+    },
+    {
+      "id": "W8",
+      "asked_by": "customer",
+      "question": "How long is the frame warranty on a new bicycle?",
+      "report": "The answer said 5 years, but the source it linked is the parts paragraph, which says 2.",
+      "gold_answer": "5 years from the date of purchase.",
+      "evidence": "a frame warranty of 5 years from the date of purchase",
+      "answer_keys": [
+        "5 years"
+      ],
+      "high_stakes": false,
+      "recorded_reply": "CLAIM: The frame warranty is 5 years from the date of purchase.\nQUOTE [warranty#2]: carries a frame warranty of 5 years from the date of purchase"
+    }
+  ]
+}

@@ -9,6 +9,9 @@ WHAT YOU WILL LEARN
 * Why the hardest cases get their own line, and why a wrong answer has a price.
 * Two moves to try before "use a smaller model": a lower effort level, and
   routing the easy requests to a small model.
+* How to compare two routing signals: count and price each router's mistakes
+  in both directions, against the cheapest single model and effort level that
+  clears the bar.
 * How to write the choice down as a decision record.
 
 WHY IT MATTERS
@@ -39,6 +42,9 @@ golden set       a frozen list of real inputs, each with the answer you expect
 hard tail        the small share of inputs that are much harder than the typical one
 p95 latency      the time that 95 requests out of 100 finish within
 effort           a Claude setting for how much work goes into a reply (low ... max)
+router           code that picks the model for a request before it is answered
+misroute         a router mistake: a hard request sent to the small model (under-
+                 routing) or an easy one sent to the large model (over-routing)
 """
 
 import json
@@ -50,6 +56,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import ROOT, chat, claude_client, claude_request, current_provider, run_lesson, show  # noqa: E402
+
+# SOURCES (the order "tune effort first, add a second model later" in steps 5 and 8;
+# read December 2026)
+#   https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence
+#   https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
 
 DATA = Path(__file__).resolve().parent / "data"
 CARDS = json.loads((DATA / "04_model_cards.json").read_text(encoding="utf-8"))
@@ -105,6 +116,14 @@ MAX_TOKENS = 1024
 LOCAL_SAMPLE = ["T02", "T06", "T12", "T19", "T21", "T24"]   # three easy, three hard
 CLAUDE_SAMPLE = ["T06", "T19"]                              # one easy, one hard
 ROUTE_MAX_WORDS = 20      # the router in step 6 calls a ticket "short" up to this length
+# The second signal, used in step 8: words that mark a ticket as risky. They follow
+# the description of a hard ticket in step 1: a safety part or damage mentioned
+# ("brake", "crack", "hot"), or a contrast word that often joins two issues in one
+# message ("but", "also", "not"). They were also picked AFTER reading the golden
+# tickets, which step 8 comes back to. Exact words, after lower-casing and
+# stripping punctuation, so "brakes" must be listed on its own.
+ROUTE_RISK_WORDS = {"brake", "brakes", "crack", "cracked", "crash", "crashed", "hot",
+                    "fork", "battery", "but", "also", "not"}
 
 
 def screen(card: dict, needs: dict) -> list[str]:
@@ -547,6 +566,8 @@ def main() -> None:
     #     (lesson 1.7) is kept per model, so switching model mid-conversation
     #     starts it from nothing;
     #   * if the traffic is uniform, pin one model and skip the router.
+    # Step 8 scores a second signal on the same tickets. Lesson 14.2 builds the
+    # dynamic alternative, a cascade that escalates after seeing the small reply.
     passing = [row for row in rows if not misses(row, NEEDS)]
     small = min(rows, key=lambda row: row["per_request"]) if rows else None
     large = min(passing, key=lambda row: row["all_in"]) if passing else None
@@ -619,6 +640,96 @@ def main() -> None:
         print()
         show.note("Saved to .lab_output/1_4_decision_record.txt")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. A second routing signal, and the price of each misroute")
+    # Step 6 tried one signal and stopped. A router is a design choice like a
+    # model is, so give it the same treatment: several candidates, scored on the
+    # SAME golden set, mistakes priced. Three routers, same two arms:
+    #   length     the step 6 router (short -> small model)
+    #   keywords   any word of ROUTE_RISK_WORDS -> large model, else small
+    #   either     large if the ticket is long OR has a risk word
+    # A misroute costs money in two different ways, so count them apart:
+    #   under-routing  a hard ticket on the small model. Cost: the wrong answers
+    #                  it causes, at NEEDS["wrong_answer_cost_usd"] each. This is
+    #                  the dangerous direction.
+    #   over-routing   an easy ticket on the large model. Cost: the token price
+    #                  difference (and a slower reply). Safe, but it eats the saving.
+    # The "right" arm is the small one for a ticket flagged easy and the large one
+    # for a ticket flagged hard. Each mistake is priced against what the right arm
+    # would have cost on that same ticket, tokens plus any wrong-answer cost: the
+    # money the router lost. (An easy ticket the small model fails is the model's
+    # mistake, not the router's. It shows up in the pass column instead.)
+    # FIXED EFFORT. Each arm keeps the effort level it was measured at: the small
+    # arm at its own level, the large arm at the level that cleared the bar most
+    # cheaply (step 5). That single configuration is the first row of the second
+    # table, above the routers. The documentation gives the order: sweep effort on
+    # one model first; a design with two models has to beat that whole curve, not
+    # only the default setting. Compare the routers with "opus-5-5 @ medium" and
+    # part of the saving you see would come from the lower effort, not from routing.
+    if large is None or large is small:
+        show.note("No cheap arm and passing arm to route between (see step 6), so nothing to score.")
+    else:
+        def all_in(name: str, case: dict) -> float:
+            """One ticket's cost on one arm: tokens, plus the wrong answer if it failed."""
+            result = results_by_name[name][case["id"]]
+            return result["cost"] + (0.0 if grade(result, case)[0] else NEEDS["wrong_answer_cost_usd"])
+
+        def risky(case: dict) -> bool:
+            words = {word.strip(".,:;!?()\"'").lower() for word in case["ticket"].split()}
+            return bool(words & ROUTE_RISK_WORDS)
+
+        def is_long(case: dict) -> bool:
+            return len(case["ticket"].split()) > ROUTE_MAX_WORDS
+
+        routers = {"length": is_long, "keywords": risky,
+                   "either": lambda case: is_long(case) or risky(case)}
+        misroute_rows, router_rows = [], []
+        for router_name, to_large in routers.items():
+            routed, under, over, under_usd, over_usd = {}, [], [], 0.0, 0.0
+            for case in CASES:
+                arm = large if to_large(case) else small
+                routed[case["id"]] = results_by_name[arm["name"]][case["id"]]
+                if case["hard"] and arm is small:
+                    under.append(case["id"])
+                    under_usd += all_in(small["name"], case) - all_in(large["name"], case)
+                elif not case["hard"] and arm is large:
+                    over.append(case["id"])
+                    over_usd += all_in(large["name"], case) - all_in(small["name"], case)
+            router_rows.append(summarise(router_name, routed, NEEDS))
+            sent_large = sum(1 for case in CASES if to_large(case))
+            # Per 1,000 tickets AT THIS MIX. The golden set is 25% hard on purpose;
+            # live traffic usually has fewer hard tickets, so rescale by your mix.
+            scale = 1000 / len(CASES)
+            misroute_rows.append([router_name, f"{len(CASES) - sent_large} / {sent_large}",
+                                  ", ".join(under) or "none", f"{under_usd * scale:,.2f}",
+                                  len(over), f"{over_usd * scale:,.2f}"])
+        show.table(misroute_rows, ["router", "small / large", "under-routed (hard)",
+                                   "under $/1k", "over-routed", "over $/1k"])
+        show.note("Both $ columns: dollars lost per 1,000 tickets at this golden set's mix of easy and hard.")
+        show.note("Count and cost are different things. An under-routed hard ticket that the small "
+                  "model gets wrong costs a wrong answer. One it happens to get right costs nothing "
+                  "(it even saves tokens), but do not plan on that luck.")
+        show_rows([large] + router_rows)
+        for row in router_rows:
+            show.value(row["name"], "; ".join(misses(row, NEEDS)) or "clears the bar on these tickets")
+        show.say("""
+            The first row is the cheapest single configuration that clears the bar, at a
+            fixed effort level. A router is worth its complexity only if it clears the
+            same bar for less.
+        """)
+        winners = [row["name"] for row in router_rows
+                   if not misses(row, NEEDS) and row["all_in"] < large["all_in"]]
+        show.value("routers that do both", ", ".join(winners) or "none")
+        if {"keywords", "either"} & set(winners):
+            show.say(f"""
+                Read why before you trust a router that uses the keywords: ROUTE_RISK_WORDS
+                was written by someone who had read these {len(CASES)} tickets, so this score
+                flatters it. Freeze the list, then score it on labelled tickets it has never
+                seen. Until then the decision record from step 7 stands.
+            """)
+        show.note("Lesson 14.2 builds the dynamic alternative, a cascade (small model first, "
+                  "escalate on a failed check), and guards a router with an eval.")
+
     show.takeaways([
         "Constraints eliminate, the evaluation ranks, cost per completed task decides.",
         "The cheapest configuration you would ship is the right one, and 'would ship' is "
@@ -628,6 +739,9 @@ def main() -> None:
         "signal separates easy requests from hard ones.",
         "A choice with its evidence and its rejected alternatives is a decision. "
         "A model name alone is a guess.",
+        "Score a router like a model: same tickets, misroutes priced in both directions, "
+        "against the cheapest single configuration that clears the bar, on tickets the router "
+        "was not tuned on.",
     ])
 
     # TRY THIS
@@ -641,6 +755,8 @@ def main() -> None:
     #    step 2. Read what the lesson prints at each dead end.
     # 3. Set ROUTE_MAX_WORDS to 10. The short-but-tricky ticket T24 now goes to
     #    the larger model, the routed design passes, and it becomes the choice.
+    #    In step 8, remove "but", "also" and "not" from ROUTE_RISK_WORDS and
+    #    watch which hard tickets the keyword router now under-routes.
     # 4. Measure two tiers yourself. Run the lesson on your local model, then
     #    again with  python run.py 1.4 --model <another installed Ollama model>
     #    and put the two six-ticket rows of step 4 side by side: pass, hard tail

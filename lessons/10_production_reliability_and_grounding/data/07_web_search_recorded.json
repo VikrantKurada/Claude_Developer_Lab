@@ -1,0 +1,66 @@
+{
+  "note": "A recorded example of a Messages API response that used the web search server tool, in the documented shape. Illustrative, written for this lab: the sites are invented (.example is a reserved name), the encrypted fields are placeholders, and nothing here is a measurement. 'approved_policy' is what the workshop's owner signed off. 'deployed_tool' is the tools entry that was actually in the request.",
+  "question": "Is there a recall on the Kettlewheel K2 carbon stem, and what torque does the maker give for its bolts?",
+  "approved_policy": {
+    "allowed_domains": ["bikesafety.example/recalls", "docs.kettlewheel.example", "veloparts.example"],
+    "max_uses": 3
+  },
+  "deployed_tool": {
+    "type": "web_search_20250305",
+    "name": "web_search",
+    "max_uses": 3,
+    "allowed_domains": ["bikesafety.example", "docs.kettlewheel.example", "veloparts.example", "forum.pedaltalk.example"]
+  },
+  "recorded_response": {
+    "role": "assistant",
+    "content": [
+      {"type": "text", "text": "I will check the safety agency and the maker's own documents."},
+      {"type": "server_tool_use", "id": "srvtoolu_demo_01", "name": "web_search",
+       "input": {"query": "Kettlewheel K2 carbon stem recall"}},
+      {"type": "web_search_tool_result", "tool_use_id": "srvtoolu_demo_01", "content": [
+        {"type": "web_search_result", "url": "https://www.bikesafety.example/recalls/2026-14",
+         "title": "Recall 2026-14: Kettlewheel K2 carbon stem", "encrypted_content": "(placeholder)", "page_age": "July 9, 2026"},
+        {"type": "web_search_result", "url": "https://bikesafety.example/blog/stem-recalls-explained",
+         "title": "Stem recalls explained", "encrypted_content": "(placeholder)", "page_age": "May 2, 2026"},
+        {"type": "web_search_result", "url": "https://forum.pedaltalk.example/t/k2-stem-creak/8812",
+         "title": "K2 stem creak - what worked for me", "encrypted_content": "(placeholder)", "page_age": "August 21, 2026"}
+      ]},
+      {"type": "server_tool_use", "id": "srvtoolu_demo_02", "name": "web_search",
+       "input": {"query": "Kettlewheel K2 stem faceplate bolt torque"}},
+      {"type": "web_search_tool_result", "tool_use_id": "srvtoolu_demo_02", "content": [
+        {"type": "web_search_result", "url": "https://docs.kettlewheel.example/k2/torque",
+         "title": "K2 stem: torque values", "encrypted_content": "(placeholder)", "page_age": "March 3, 2026"},
+        {"type": "web_search_result", "url": "https://support.veloparts.example/stems/k2",
+         "title": "Kettlewheel K2 stem - fitting notes", "encrypted_content": "(placeholder)", "page_age": "April 18, 2026"}
+      ]},
+      {"type": "text", "text": "Yes, there is a recall. "},
+      {"type": "text", "text": "K2 carbon stems made between March and June 2026 must be replaced before further use",
+       "citations": [{"type": "web_search_result_location", "url": "https://www.bikesafety.example/recalls/2026-14",
+                      "title": "Recall 2026-14: Kettlewheel K2 carbon stem", "encrypted_index": "(placeholder)",
+                      "cited_text": "Kettlewheel K2 carbon stems manufactured between March and June 2026 must be replaced before further use."}]},
+      {"type": "text", "text": ". "},
+      {"type": "text", "text": "A recall can also be checked by the serial number under the faceplate",
+       "citations": [{"type": "web_search_result_location", "url": "https://bikesafety.example/blog/stem-recalls-explained",
+                      "title": "Stem recalls explained", "encrypted_index": "(placeholder)",
+                      "cited_text": "You can check whether a stem is affected by the serial number under the faceplate."}]},
+      {"type": "text", "text": ". For a stem that is not affected, "},
+      {"type": "text", "text": "the maker gives 5 Nm for the faceplate bolts",
+       "citations": [{"type": "web_search_result_location", "url": "https://docs.kettlewheel.example/k2/torque",
+                      "title": "K2 stem: torque values", "encrypted_index": "(placeholder)",
+                      "cited_text": "Faceplate bolts: 5 Nm. Steerer clamp bolts: 5 Nm. Use carbon assembly paste."}]},
+      {"type": "text", "text": ", although "},
+      {"type": "text", "text": "some riders report that 6 Nm stops the stem from creaking",
+       "citations": [{"type": "web_search_result_location", "url": "https://forum.pedaltalk.example/t/k2-stem-creak/8812",
+                      "title": "K2 stem creak - what worked for me", "encrypted_index": "(placeholder)",
+                      "cited_text": "I went up to 6 Nm and the creak was gone."}]},
+      {"type": "text", "text": "."}
+    ],
+    "stop_reason": "end_turn",
+    "usage": {"input_tokens": 9412, "output_tokens": 318, "server_tool_use": {"web_search_requests": 2}}
+  },
+  "cap_error_block": {
+    "type": "web_search_tool_result",
+    "tool_use_id": "srvtoolu_demo_04",
+    "content": {"type": "web_search_tool_result_error", "error_code": "max_uses_exceeded"}
+  }
+}

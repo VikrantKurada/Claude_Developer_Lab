@@ -1,0 +1,270 @@
+{
+ "about": "Made-up numbers for lesson 16.3; not a measurement of any reviewer.",
+ "nit_ratings": {
+  "no_policy": {
+   "rated": 40,
+   "useful": 11
+  },
+  "policy_run_1": {
+   "rated": 40,
+   "useful": 26
+  }
+ },
+ "seeded_defects": [
+  {
+   "id": "P1",
+   "area": "migrations/",
+   "defect": "a column is dropped and the down step is empty",
+   "reported_in_runs": [0, 0, 1]
+  },
+  {
+   "id": "P2",
+   "area": "src/payments/",
+   "defect": "a refund is sent twice after a timeout",
+   "reported_in_runs": [1, 1, 1]
+  },
+  {
+   "id": "P3",
+   "area": "src/payments/",
+   "defect": "the card number is written to the log",
+   "reported_in_runs": [1, 1, 1]
+  },
+  {
+   "id": "P4",
+   "area": "src/pricing/",
+   "defect": "tax is added twice for club invoices",
+   "reported_in_runs": [1, 1, 1]
+  },
+  {
+   "id": "P5",
+   "area": "src/api/",
+   "defect": "a route returns orders of every workshop",
+   "reported_in_runs": [1, 1, 1]
+  },
+  {
+   "id": "P6",
+   "area": "src/booking/",
+   "defect": "two bookings can hold the same stand",
+   "reported_in_runs": [1, 0, 1]
+  },
+  {
+   "id": "P7",
+   "area": "src/pricing/",
+   "defect": "a negative discount raises the price",
+   "reported_in_runs": [1, 1, 0]
+  },
+  {
+   "id": "P8",
+   "area": "src/api/",
+   "defect": "the sign-in check is commented out",
+   "reported_in_runs": [1, 1, 1]
+  }
+ ],
+ "seeded_caught_by_reviewer": {
+  "A": 7,
+  "B": 8,
+  "C": 8
+ },
+ "weeks": [
+  {
+   "week": 1,
+   "reviewer": "A",
+   "clean_prs": 13,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 1,
+   "note": "the first week of comments"
+  },
+  {
+   "week": 2,
+   "reviewer": "A",
+   "clean_prs": 12,
+   "false_blocks": 0,
+   "important_shown": 4,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 3,
+   "reviewer": "B",
+   "clean_prs": 14,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": "new migration rule; planted defects: 8/8"
+  },
+  {
+   "week": 4,
+   "reviewer": "B",
+   "clean_prs": 13,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 1,
+   "note": ""
+  },
+  {
+   "week": 5,
+   "reviewer": "B",
+   "clean_prs": 12,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 6,
+   "reviewer": "B",
+   "clean_prs": 15,
+   "false_blocks": 0,
+   "important_shown": 4,
+   "important_real": 3,
+   "real_ignored": 1,
+   "note": ""
+  },
+  {
+   "week": 7,
+   "reviewer": "B",
+   "clean_prs": 13,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 8,
+   "reviewer": "B",
+   "clean_prs": 14,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 4,
+   "real_ignored": 1,
+   "note": ""
+  },
+  {
+   "week": 9,
+   "reviewer": "B",
+   "clean_prs": 13,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 10,
+   "reviewer": "B",
+   "clean_prs": 12,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 11,
+   "reviewer": "B",
+   "clean_prs": 14,
+   "false_blocks": 0,
+   "important_shown": 4,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 12,
+   "reviewer": "B",
+   "clean_prs": 13,
+   "false_blocks": 2,
+   "important_shown": 7,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": "a new rental module arrives"
+  },
+  {
+   "week": 13,
+   "reviewer": "B",
+   "clean_prs": 14,
+   "false_blocks": 4,
+   "important_shown": 9,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": "more rental work"
+  },
+  {
+   "week": 14,
+   "reviewer": "C",
+   "clean_prs": 13,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 4,
+   "real_ignored": 1,
+   "note": "new rental rule; planted defects: 8/8"
+  },
+  {
+   "week": 15,
+   "reviewer": "C",
+   "clean_prs": 14,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 16,
+   "reviewer": "C",
+   "clean_prs": 12,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 4,
+   "real_ignored": 1,
+   "note": ""
+  },
+  {
+   "week": 17,
+   "reviewer": "C",
+   "clean_prs": 15,
+   "false_blocks": 1,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 18,
+   "reviewer": "C",
+   "clean_prs": 13,
+   "false_blocks": 0,
+   "important_shown": 4,
+   "important_real": 4,
+   "real_ignored": 0,
+   "note": ""
+  },
+  {
+   "week": 19,
+   "reviewer": "C",
+   "clean_prs": 14,
+   "false_blocks": 0,
+   "important_shown": 5,
+   "important_real": 4,
+   "real_ignored": 1,
+   "note": ""
+  },
+  {
+   "week": 20,
+   "reviewer": "C",
+   "clean_prs": 13,
+   "false_blocks": 0,
+   "important_shown": 6,
+   "important_real": 5,
+   "real_ignored": 0,
+   "note": ""
+  }
+ ]
+}

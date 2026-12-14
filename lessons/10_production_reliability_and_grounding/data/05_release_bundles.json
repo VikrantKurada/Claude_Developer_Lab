@@ -1,0 +1,135 @@
+{
+  "note": "Release bundles of the desk assistant, written for lesson 10.5. A bundle pins everything that decides behaviour. 'id', 'previous' and 'status' are labels and are not part of the fingerprint.",
+  "pinned_keys": [
+    "prompt",
+    "model",
+    "request",
+    "tools",
+    "output_schema",
+    "api",
+    "fallbacks"
+  ],
+  "pass_bar": 0.95,
+  "bundles": [
+    {
+      "id": "r41",
+      "previous": "r40",
+      "status": "live",
+      "prompt": {
+        "name": "desk-reply",
+        "version": "v7",
+        "sha256": "4fc177d245f497f67bf6d01ff6e9c9cdcd820f486c1a32e24502eadec1dbd440"
+      },
+      "model": "claude-sonnet-5-5",
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "id": "r42",
+      "previous": "r41",
+      "status": "candidate: itemised quotes",
+      "prompt": {
+        "name": "desk-reply",
+        "version": "v8",
+        "sha256": "3b86838b7dbb843f9413d06a40b07fe675765449a082b37d002f1ee2d246166b"
+      },
+      "model": "claude-sonnet-5-5",
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "id": "r42x",
+      "previous": "r41",
+      "status": "candidate: r42 with the schema bumped by a second change",
+      "prompt": {
+        "name": "desk-reply",
+        "version": "v8",
+        "sha256": "3b86838b7dbb843f9413d06a40b07fe675765449a082b37d002f1ee2d246166b"
+      },
+      "model": "claude-sonnet-5-5",
+      "request": {
+        "max_tokens": 160,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "output_schema": "desk_reply@3",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    },
+    {
+      "id": "r43",
+      "previous": "r41",
+      "status": "candidate: capped itemised quotes, larger max_tokens",
+      "prompt": {
+        "name": "desk-reply",
+        "version": "v9",
+        "sha256": "1db8b13aceb226afefeab46d3d1b312905c2aa671ba4a0c2960a19344a60bcb2"
+      },
+      "model": "claude-sonnet-5-5",
+      "request": {
+        "max_tokens": 320,
+        "effort": "low",
+        "thinking": {
+          "type": "between_tools"
+        }
+      },
+      "tools": {
+        "lookup_booking": 3,
+        "parts_price": 2
+      },
+      "output_schema": "desk_reply@2",
+      "api": {
+        "anthropic_version": "2026-10-21",
+        "betas": [
+          "server-side-fallback-2026-07-01"
+        ]
+      },
+      "fallbacks": "default"
+    }
+  ]
+}

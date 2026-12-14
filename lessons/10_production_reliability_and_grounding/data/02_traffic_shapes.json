@@ -1,0 +1,64 @@
+{
+  "_about": "Made-up request shapes and session types for the Spoke & Sprocket service desk. Every size is invented for the arithmetic of the lesson. None is a measurement.",
+  "shapes": {
+    "intent_tag": {
+      "what": "label an incoming message: booking, repair status, parts or complaint",
+      "prefix_tokens": 300,
+      "variable_tokens": 80,
+      "output_tokens": 12,
+      "max_tokens": 64
+    },
+    "desk_reply": {
+      "what": "answer a customer from the desk rules and a catalogue extract",
+      "prefix_tokens": 5400,
+      "variable_tokens": 800,
+      "output_tokens": 260,
+      "max_tokens": 1024
+    },
+    "estimate_writeup": {
+      "what": "write a repair estimate with parts, labour and options",
+      "prefix_tokens": 1800,
+      "variable_tokens": 600,
+      "output_tokens": 1900,
+      "max_tokens": 4096
+    },
+    "agent_step": {
+      "what": "one turn of the booking agent's tool loop",
+      "prefix_tokens": 11000,
+      "variable_tokens": 3000,
+      "output_tokens": 350,
+      "max_tokens": 2048
+    }
+  },
+  "sessions": {
+    "desk_user": {
+      "what": "a customer chatting with the desk: a message every 40 seconds",
+      "per_minute": {
+        "intent_tag": 1.5,
+        "desk_reply": 1.5
+      }
+    },
+    "booking_agent": {
+      "what": "an agent rescheduling bookings: five model calls a minute",
+      "per_minute": {
+        "agent_step": 5
+      }
+    },
+    "estimate_job": {
+      "what": "the back-office job that writes repair estimates, one a second",
+      "per_minute": {
+        "estimate_writeup": 60
+      }
+    }
+  },
+  "planned_mix": {
+    "desk_user": 250,
+    "booking_agent": 30,
+    "estimate_job": 1
+  },
+  "live_question": "My rear wheel was trued last week and it is rubbing the brake again. Can I bring it back, and will it cost me anything?",
+  "recorded_live_usage": {
+    "input_tokens": 196,
+    "output_tokens": 58
+  }
+}

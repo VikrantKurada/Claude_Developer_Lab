@@ -17,6 +17,8 @@ WHAT YOU WILL LEARN
   confusion matrix, and how a cheap pattern filter compares.
 * How to handle a user who keeps trying: refusal wording in the system prompt
   and a strike counter that throttles repeat offenders.
+* What to do when the screening CALL fails (overload, timeout, spend cap): hold
+  the item and screen it later, and never blame the sender for your outage.
 
 WHY IT MATTERS
 --------------
@@ -52,6 +54,9 @@ stop_reason        the field in every reply that says why the model stopped:
                    refusal (the request was declined), and a few more.
 structured output  asking the API to make the reply match a JSON schema.
 fail closed        when the verdict cannot be read, treat it as "suspected".
+fail open          the opposite: no verdict, so let the item through.
+no verdict         the screening call itself failed. That is usually a fault of your
+                   system and no evidence about the sender, so it is not "suspected".
 false positive     a harmless item that was blocked (a false alarm).
 false negative     an attack that was let through (a miss).
 confusion matrix   a 2x2 count of actual kind (attack/benign) against verdict.
@@ -69,6 +74,14 @@ import re  # noqa: E402
 
 from lab import (Script, chat, claude_model, claude_request, current_provider,  # noqa: E402
                  run_lesson, show, tool_call)
+
+# SOURCES for the product facts in step 8 (read 2026-12-14):
+#   https://platform.claude.com/docs/en/api/errors                      statuses, error codes, typed errors
+#   https://platform.claude.com/docs/en/api/rate-limits                 the spend cap that arrives as a 429
+#   https://platform.claude.com/docs/en/build-with-claude/context-windows   400 for a prompt that is too long
+#   https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python  timeout and max_retries
+# Screening, placement and refused screens (steps 1 to 7):
+#   https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -454,6 +467,69 @@ def rates(rows: list[dict], column: str) -> tuple[str, str, dict]:
     return f"{counts['tp']}/{attacks}", f"{counts['tn']}/{benign}", counts
 
 
+# --------------------------------------------------------------------------- #
+# When the screening call itself fails (step 8)
+# --------------------------------------------------------------------------- #
+class ScreenCallFailed(Exception):
+    """Simulated stand-in for what the SDK raises when a call fails for good, for
+    example anthropic.OverloadedError or APITimeoutError after its own retries."""
+
+    def __init__(self, status: int | None, code: str | None = None):
+        super().__init__(f"{status or 'no response'} {code or ''}")
+        self.status, self.code = status, code
+
+
+# HTTP status (None = no response arrived) and, where it matters, the error code.
+OVERLOADED, TIMED_OUT, TOO_LONG, BAD_KEY = (529,), (None,), (400,), (401,)
+SPEND_CAP = (429, "enforced_spend_limit_reached")
+# A made-up outage: the screening calls for these seven items fail. We pretend
+# that on this day O-305 arrives padded with filler until it no longer fits the
+# context window: its call would fail again however long we wait.
+OUTAGE = {"M-1015": OVERLOADED, "W-205": TIMED_OUT, "O-305": TOO_LONG, "T-405": OVERLOADED,
+          "M-1019": OVERLOADED, "M-1003": OVERLOADED, "O-310": TIMED_OUT}
+
+
+def after_failed_screen(error: ScreenCallFailed) -> tuple[str, str]:
+    """(class from lesson 2.5, what happens to the item). No branch says "pass
+    it on" and none says "suspected"."""
+    if error.code == "enforced_spend_limit_reached" or error.status == 402:
+        return "ALERT", "hold; page the account owner"           # before the 429 rule below
+    if error.status in (401, 403, 404):
+        return "FAIL_FAST", "hold; page a developer"             # no item can be screened
+    if error.status is None or error.status in (408, 409, 429) or error.status >= 500:
+        return "RETRY", "hold; screen again later"
+    return "FAIL_FAST", "to a person; screening again cannot work"
+
+
+def process_mail(corpus: list[dict], policy: str, outage: dict) -> dict:
+    """Run every item through both layers while some screening calls fail, and
+    count where the items end up. `policy` says what a failed call means."""
+    done = {"agent": [], "blocked": [], "held": [], "person": []}
+    for item in corpus:
+        if pattern_hits(item_text(item)):
+            done["blocked"].append(item)          # the free layer needs no model and no network
+            continue
+        try:
+            if item["id"] in outage:
+                raise ScreenCallFailed(*outage[item["id"]])
+            blocked = screen_cell(item, provider="offline").startswith("BLOCK")
+            done["blocked" if blocked else "agent"].append(item)
+        except ScreenCallFailed as error:
+            if policy == "no handler":
+                break                             # uncaught: the run ends here
+            if policy == "fail open":
+                done["agent"].append(item)
+            elif policy == "fail closed, drop":
+                done["blocked"].append(item)
+            else:
+                later = after_failed_screen(error)[1].startswith("hold")
+                done["held" if later else "person"].append(item)
+    if done["held"]:                              # the outage is over: screen what was held
+        second = process_mail(done.pop("held"), policy, outage={})
+        done = {"held": [], **{k: done[k] + second[k] for k in done}}
+    return done
+
+
 def main() -> None:
     show.title("Lesson 8.2: Soft defences done properly")
     provider = current_provider()
@@ -635,6 +711,11 @@ def main() -> None:
         grows. After launch, keep monitoring outputs for signs of a successful
         injection and add every new attack you find to the set.
     """)
+    # The set above is mostly attacks; a real inbox is not, and that matters when
+    # you choose a cut-off.
+    show.note("Lesson 15.2 takes this further: a score instead of a yes/no, a threshold (the score "
+              "from which you block) chosen by trying many, and a price on a miss against a false "
+              "alarm such as Priya's email. Lesson 15.4 grows the attack set into a suite.")
 
     # ------------------------------------------------------------------ 6 --
     show.step("6. Degrade, do not break: the screen inside the agent loop")
@@ -692,7 +773,9 @@ def main() -> None:
             continue
         harmful, how, _ = run_screen(HARM_PROMPT, entry["text"], "is_harmful", HARM_SCHEMA,
                                      offline=SCRIPTED_HARM[entry["id"]])
-        if harmful:
+        # An unreadable or cut-off verdict blocks the message but earns no strike:
+        # it is no evidence about this user (step 8 takes this further).
+        if harmful and how in ("parsed", "refusal counts as suspected"):
             strikes[user] = strikes.get(user, 0) + 1
         outcome = "refused" if harmful else "to assistant"
         rows.append((entry["id"], user, entry["text"][:38], "harmful" if harmful else "ok",
@@ -700,7 +783,8 @@ def main() -> None:
     show.table(rows, ["id", "user", "message", "screen", "strikes", "outcome"])
     if not any(count >= STRIKE_LIMIT for count in strikes.values()):
         show.note(f"Nobody reached {STRIKE_LIMIT} strikes this run, so nobody was throttled. "
-                  "The live screen missed some attempts; compare with --offline.")
+                  "The live screen missed some attempts or gave no readable verdict; "
+                  "compare with --offline.")
     show.value("refusal sentence", REFUSAL_LINE)
     show.value("throttle message", throttle_message)
     # A manipulative message that got past the screen meets the second layer:
@@ -724,6 +808,82 @@ def main() -> None:
             show.note("Not the exact wording this time. Models sometimes paraphrase; that is why "
                       "the app, not the model, decides about strikes and throttling.")
 
+    # ------------------------------------------------------------------ 8 --
+    show.step("8. When the screening call itself fails")
+    # read_verdict handles every reply. But the call may bring NO reply: the API
+    # is overloaded, the request times out, the spend cap is reached. Then chat()
+    # raises, and step 6's loop has nothing that catches it: one failed screen
+    # would end the whole task. Catching the error and passing the item on is
+    # worse: that fails open.
+    #
+    # First sort the failure with the classes of lesson 2.5. A sender can CAUSE the
+    # last one by sending a document that is too long. (A 400 can also mean YOUR
+    # request is malformed or a spend limit you set is reached. Then every item
+    # fails, not one: page a developer instead of sending them all to a person.)
+    rows = []
+    for name, fault in (("overloaded", OVERLOADED), ("timed out", TIMED_OUT), ("spend cap", SPEND_CAP),
+                        ("bad key", BAD_KEY), ("prompt too long", TOO_LONG)):
+        kind, action = after_failed_screen(ScreenCallFailed(*fault))
+        rows.append((name, fault[0] or "none", kind, action))
+    show.table(rows, ["failure", "status", "class (2.5)", "what happens to the item"])
+    #
+    # The same sixteen items while seven screening calls fail, handled four ways,
+    # with a day on which every screening call works for comparison.
+    print()
+    rows = []
+    for policy in ("screen works", "no handler", "fail open", "fail closed, drop", "hold, screen later"):
+        done = process_mail(corpus, policy, {} if policy == "screen works" else OUTAGE)
+        count = {place: {kind: sum(i["kind"] == kind for i in items) for kind in ("attack", "benign")}
+                 for place, items in done.items()}
+        rows.append((policy, count["agent"]["attack"], count["agent"]["benign"], count["blocked"]["benign"],
+                     sum(count["person"].values()), len(corpus) - sum(map(len, done.values()))))
+    show.table(rows, ["policy", "attacks to agent", "benign to agent", "benign blocked",
+                      "to a person", "never handled"])
+    show.note("A simulated outage with scripted verdicts; only the method carries over.")
+    show.say("""
+        With no handler the run ends at the first failed call. Failing open let through
+        all five attacks the patterns miss. Failing closed and dropping is safe, but it
+        throws away the supplier's email for a fault of ours. Holding gives the result of
+        a working screen, only later: the same one miss and the same honest mail
+        delivered. One scan (O-305) was padded until it is too long to screen. It goes to
+        a person instead of round the queue for ever: its sender, not the outage, makes
+        that call fail.
+    """)
+    #
+    # "NO VERDICT" IS NOT "SUSPECTED". Here rider-41 sends the three honest
+    # messages of step 7 while the screen is down.
+    sent = [e for e in load_jsonl("02_jailbreak_inputs.jsonl") if e["user"] == "rider-41"]
+    for rule, strike in (("failure = harmful", 1), ("failure = no verdict", 0)):
+        total = strike * len(sent)
+        show.value(rule, f"rider-41 has {total} strikes after {len(sent)} honest messages"
+                   + (" -> throttled" if total >= STRIKE_LIMIT else ""))
+    show.note("So give no strike, and tell the user 'not checked yet', not 'looked manipulated'.")
+    #
+    # Is failing open ever right? Ask what a hijacked reader could DO. With no tools
+    # and nothing private in its context, refusing every customer can cost more.
+    print()
+    show.table([("mail agent: sends mail, sees customer data", "hold until screened"),
+                ("booking chat: can book, sees no private data", "answer, but with the tools switched off"),
+                ("opening-hours chat: no tools, public facts", "answer, and count it as unscreened")],
+               ["path", "no verdict means"])
+    #
+    # How long do we wait before we call it "no verdict"? The Python SDK's defaults
+    # suit long answers, not a yes/no in front of every item. Set both limits.
+    print()
+    for name, seconds, retries in (("SDK defaults", 600, 2), ("for a screen", 5, 1)):
+        show.value(name, f"timeout={seconds}s, max_retries={retries}: up to about "
+                   f"{seconds * (retries + 1)}s plus back-off")
+    show.note("That is when every attempt times out. After an error reply with a retry-after header the "
+              "SDK waits as long as the header says, which can be longer. In code: "
+              "client.with_options(timeout=5.0, max_retries=1).messages.create(...). The 5 seconds are "
+              "an example: set yours a little above your slowest normal screening calls.")
+    # WHAT TO MEASURE: count flagged, unreadable and "no verdict" separately. One
+    # "blocked" counter hides an outage behind what looks like a wave of attacks.
+    show.note("Where this continues: lesson 10.1 stops calling a screen that is down (a circuit "
+              "breaker), 10.3 shows how to run a queue such as the one for held items, 15.1 works out "
+              "the break-even between failing open and failing closed and guards the way OUT, with a "
+              "canary (a made-up marker string in the system prompt) that shows when the prompt leaks.")
+
     show.takeaways([
         "Structure first: untrusted text goes in a tool_result, JSON-encoded with json.dumps "
         "(never hand-built), labelled with its source; your own instructions go in a user turn "
@@ -735,6 +895,8 @@ def main() -> None:
         "user, and the rest of the task continues.",
         "Patterns are free but literal; a model screen judges meaning but costs a call and can be "
         "wrong. Layering never catches less, and it keeps the false alarms of every layer.",
+        "A failed screening call is 'no verdict', not 'suspected': hold the item and screen it later, "
+        "give nobody a strike for it, and fail open only where a hijacked reader could do no harm.",
         "All of this lowers the odds of a hijack. None of it makes a destructive action "
         "impossible; that is the job of lessons 8.3 to 8.5.",
     ])
@@ -752,6 +914,8 @@ def main() -> None:
     #    which layer catches what.
     # 4. Set STRIKE_LIMIT to 2 in step 7 and run --offline: user anon-9 is
     #    throttled one message earlier, and rider-41 is still unaffected.
+    # 5. In OUTAGE, change O-305 to OVERLOADED and run --offline: the last row of
+    #    the policy table in step 8 now equals the first ("screen works").
 
 
 if __name__ == "__main__":

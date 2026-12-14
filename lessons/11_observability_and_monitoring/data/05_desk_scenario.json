@@ -1,0 +1,78 @@
+{
+  "note": "Made-up parameters for the simulators of lesson 11.5. Nothing in this file is a measurement of any model. Change a value and run the lesson again.",
+  "series": {
+    "metric": "mean output tokens per reply, per hour",
+    "seed": 259,
+    "mean": 220.0,
+    "sigma": 8.0,
+    "hours": 504,
+    "events": [
+      {
+        "name": "incident",
+        "kind": "step",
+        "start": 250,
+        "end": 253,
+        "sigmas": 5.0,
+        "what": "the parts-catalogue tool returned long error pages and the replies quoted them"
+      },
+      {
+        "name": "drift",
+        "kind": "ramp",
+        "start": 336,
+        "ramp_hours": 72,
+        "sigmas": 0.8,
+        "what": "a prompt edit rolled out branch by branch and made every reply a little longer"
+      }
+    ]
+  },
+  "traffic": {
+    "seed": 511,
+    "turns_per_hour": 240,
+    "valid_when_complete": 0.987,
+    "segments": {
+      "booking": {"output_tokens": 160, "tool_rate": 0.55},
+      "parts lookup": {"output_tokens": 228, "tool_rate": 0.40},
+      "repair advice": {"output_tokens": 341, "tool_rate": 0.05}
+    },
+    "reference_mix": {"booking": 0.45, "parts lookup": 0.35, "repair advice": 0.20},
+    "campaign_mix": {"booking": 0.32, "parts lookup": 0.30, "repair advice": 0.38},
+    "regression": {"segment": "repair advice", "longer": 1.16},
+    "stops": {"max_tokens": 0.010, "refusal": 0.005}
+  },
+  "model_change": {
+    "requested_as": "desk-default",
+    "from": "claude-sonnet-5",
+    "to": "claude-sonnet-5-5",
+    "switch_at_turn_of_hour": 131,
+    "longer": 1.08,
+    "stops": {"max_tokens": 0.024, "refusal": 0.011},
+    "judge": {"fixed_prompts": 60, "mean_score": 4.2, "noise": 0.45}
+  },
+  "usage": {
+    "seed": 1105,
+    "noise": 0.15,
+    "limit": 4.5,
+    "keys": {
+      "desk-web": {"profile": "day", "output_tokens_per_peak_hour": 52000},
+      "desk-mobile": {"profile": "day", "output_tokens_per_peak_hour": 31000},
+      "booking-bot": {"profile": "day", "output_tokens_per_peak_hour": 18000},
+      "back-office-batch": {"profile": "night", "output_tokens_per_peak_hour": 9000}
+    },
+    "tenants": {
+      "branch-north": {"profile": "day", "output_tokens_per_peak_hour": 30000},
+      "branch-harbour": {"profile": "day", "output_tokens_per_peak_hour": 22000},
+      "branch-old-town": {"profile": "day", "output_tokens_per_peak_hour": 21000},
+      "branch-riverside": {"profile": "day", "output_tokens_per_peak_hour": 17000},
+      "branch-station": {"profile": "day", "output_tokens_per_peak_hour": 11000}
+    },
+    "earlier_incident": {"who": "desk-web", "day": 2, "hour": 15, "times": 6.0},
+    "today": [
+      {"table": "key", "who": ["desk-mobile"], "hours": [2, 3, 4], "times": 5.0,
+       "truth": "a stuck retry loop in the mobile app, or a copied key"},
+      {"table": "key", "who": ["desk-web", "desk-mobile", "booking-bot"], "hours": [14], "times": 2.2,
+       "truth": "the spring newsletter went out at 14:00"},
+      {"table": "tenant", "who": ["branch-harbour"], "hours": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "times": 3.0,
+       "truth": "one branch re-imported its whole customer list through the assistant"}
+    ]
+  }
+}

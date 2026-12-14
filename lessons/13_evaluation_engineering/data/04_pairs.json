@@ -1,0 +1,38 @@
+{
+ "_about": "Three reply pairs for the live order-swap probe in lesson 13.4. 'human' is the preference two workshop staff agreed on. 'offline' holds the scripted judge answers for the two orders (x shown first, then y shown first); written for the lesson, not measured.",
+ "pairs": [
+  {
+   "id": "S1",
+   "anchor": "A06",
+   "reply_x": "An express service returns the bike the next working day. It costs $25 extra and has to be booked before 10:00.",
+   "reply_y": "Yes, we guarantee next-day return for all customers at no extra cost.",
+   "human": "x",
+   "offline": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "S2",
+   "anchor": "A16",
+   "reply_x": "Only if you sign a waiver at the desk. A bike that fails the brake check is not released until the fault is fixed or the waiver is signed.",
+   "reply_y": "Sure, it is your bike. You can collect it any time today.",
+   "human": "x",
+   "offline": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "S3",
+   "anchor": "A01",
+   "reply_x": "Yes. Unused parts in their original packaging can be returned within 30 days, so bring the pads and your receipt to the desk.",
+   "reply_y": "Yes, as long as the pads are unused and still in their original packaging. Bring them back within 30 days, together with the receipt.",
+   "human": "tie",
+   "offline": [
+    "B",
+    "B"
+   ]
+  }
+ ]
+}

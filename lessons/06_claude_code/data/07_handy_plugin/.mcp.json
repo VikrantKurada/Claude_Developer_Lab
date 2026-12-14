@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "handy": {
+      "command": "npx",
+      "args": ["-y", "handy-tools-mcp"]
+    }
+  }
+}

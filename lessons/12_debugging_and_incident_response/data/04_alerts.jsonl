@@ -1,0 +1,8 @@
+{"ts": "2026-11-04T06:00:00Z", "source": "nightly eval", "what": "quote eval 49 of 50 pass (green). Runs with --model claude-opus-5 on a fixture catalogue", "status": "green"}
+{"ts": "2026-11-10T06:00:00Z", "source": "nightly eval", "what": "quote eval 49 of 50 pass (green). Same pinned model, same fixture catalogue", "status": "green"}
+{"ts": "2026-11-11T06:00:00Z", "source": "nightly eval", "what": "quote eval 49 of 50 pass (green). Same pinned model, same fixture catalogue", "status": "green"}
+{"ts": "2026-11-11T11:42:00Z", "source": "alert", "what": "quote worker: rate-limit errors above 5% for 10 minutes -> #ops-low", "status": "fired", "acknowledged": false}
+{"ts": "2026-11-12T06:00:00Z", "source": "nightly eval", "what": "quote eval 50 of 50 pass (green). Same pinned model, same fixture catalogue", "status": "green"}
+{"ts": "2026-11-12T11:38:00Z", "source": "alert", "what": "quote worker: rate-limit errors above 5% for 10 minutes -> #ops-low", "status": "fired", "acknowledged": false}
+{"ts": "2026-11-13T06:00:00Z", "source": "nightly eval", "what": "quote eval 50 of 50 pass (green). Same pinned model, same fixture catalogue", "status": "green"}
+{"ts": "2026-11-13T11:51:00Z", "source": "alert", "what": "quote worker: rate-limit errors above 5% for 10 minutes -> #ops-low", "status": "fired", "acknowledged": false}

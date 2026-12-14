@@ -1,8 +1,9 @@
 # Claude Developer Lab
 
-A hands-on lab for learning to build with Claude: 57 Python lessons you run, read
-and change. Each lesson is one file. Every concept in the code has a comment
-next to it that says what it is, why it exists and what goes wrong without it.
+A hands-on lab for learning to build with Claude and to run what you built: 105
+Python lessons you run, read and change. Each lesson is one file. Every concept in the
+code has a comment next to it that says what it is, why it exists and what goes wrong
+without it.
 
 It is written for three kinds of reader:
 
@@ -42,7 +43,7 @@ python run.py 0.1 --offline
 
 ## Prefer one place? Every lesson in one notebook
 
-`all_lessons.ipynb` holds all 57 lessons, one code cell per lesson with every comment,
+`all_lessons.ipynb` holds all 105 lessons, one code cell per lesson with every comment,
 under a heading per module and per lesson. Read and run the whole lab from one file:
 
 1. Notebooks need the `ipykernel` package. Create a virtual environment for the lab
@@ -118,6 +119,8 @@ python run.py 3.2 --step pause before each stage of the lesson
 
 ## What the lab covers
 
+**Part 1, modules 0 to 8: build it.** The foundations, one idea at a time.
+
 | Module | Folder | What you learn |
 |---|---|---|
 | 0 | `lessons/00_start_here` | One request, one reply, and how lessons are laid out |
@@ -130,8 +133,26 @@ python run.py 3.2 --step pause before each stage of the lesson
 | 7 | `lessons/07_evals_and_debugging` | Golden sets and graders, calibrating a model judge, metrics you can defend, regression gates, tracing, diagnosing failure modes |
 | 8 | `lessons/08_security_and_safety` | Prompt injection and jailbreaks, handling untrusted content, least privilege, hooks as guardrails, layered defences, API key handling |
 
+**Part 2, modules 9 to 16: run it in production.** The same subjects at scale: many
+agents, many customers, real budgets, real incidents. Most of these lessons contain a
+small simulator or a recorded log, so you can watch a design fail and then fix it.
+
+| Module | Folder | What you learn |
+|---|---|---|
+| 9 | `lessons/09_agent_architecture_at_scale` | Choosing an orchestration shape, approval queues, surviving a crash, tasks longer than one context window, moving between workflow and agent with production data, cache-safe changes, memory an agent can trust |
+| 10 | `lessons/10_production_reliability_and_grounding` | Circuit breakers and failover, rate limits, queues and tenant quotas, changing tools and MCP servers safely, rolling out prompt versions, building a retriever, finding where a wrong answer started |
+| 11 | `lessons/11_observability_and_monitoring` | Traces, logs and metrics, what you may record, cost and cache telemetry, SLOs and burn-rate alerts, drift detection, analysing thousands of traces |
+| 12 | `lessons/12_debugging_and_incident_response` | Failures across agents and turns, faults that come and go, incident command, postmortems, turning an incident into tests and monitors |
+| 13 | `lessons/13_evaluation_engineering` | Keeping an eval suite honest, agent evals, retrieval metrics and groundedness, engineering a judge, measuring live quality, A/B tests |
+| 14 | `lessons/14_cost_and_latency_at_scale` | Forecasting cost, model routing and cascades, budgets per tenant, latency budgets, parallel and programmatic tool calling |
+| 15 | `lessons/15_runtime_guardrails_and_security` | Filtering outputs and protecting personal data, tuning a guardrail, poisoned memory and tools, red-teaming, workload identity, agent identity and audit trails |
+| 16 | `lessons/16_agent_fleet_operations` | Parallel coding agents on worktrees, fleet telemetry, AI code review in shadow mode, unattended runs, first response to a failing pipeline, rolling out to an organisation |
+
 Run `python run.py list` for the full lesson list. The modules are ordered for learning;
-each lesson also stands on its own.
+each lesson also stands on its own. Lessons in part 2 name the part 1 lesson they build on.
+
+The traffic, latencies, failure rates and logs in part 2 are simulated or made up, and the
+lessons say so where they print them. They teach the method, not how Claude performs.
 
 ## How a lesson is laid out
 

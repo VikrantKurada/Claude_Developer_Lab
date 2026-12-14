@@ -1,0 +1,105 @@
+{
+  "note": "Written for this lesson. This is the plan a team signs BEFORE the first conversation is assigned: what is compared, on which unit, for how long, which number decides, and which numbers may veto.",
+  "experiment": "booking-assistant-prompt-v8",
+  "salt": "2026-11-booking-prompt-v8",
+  "unit": "conversation",
+  "share_in_B": 0.5,
+  "arms": {
+    "A": {
+      "role": "control",
+      "prompt_version": "v7",
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 400,
+      "system": "You are the booking assistant of Spoke & Sprocket, a bicycle workshop. Answer questions about repairs, opening hours and prices from the shop notes. To book a repair, ask for the bike type, the problem and a preferred day, then call the booking tool. Hand over to a person for complaints, injuries and anything about money already paid."
+    },
+    "B": {
+      "role": "candidate",
+      "prompt_version": "v8",
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 400,
+      "system": "You are the booking assistant of Spoke & Sprocket, a bicycle workshop. Answer questions about repairs, opening hours and prices from the shop notes. To book a repair, ask for the bike type, the problem and a preferred day, then call the booking tool. When a customer describes a problem, offer the next free slot in the same reply and confirm the booking in one message. Hand over to a person for complaints, injuries and anything about money already paid."
+    }
+  },
+  "primary_metric": {
+    "key": "resolved",
+    "definition": "share of conversations that end with the request done (repair booked or question answered) with no hand-over to a person and no repeat contact about the same request within 48 hours"
+  },
+  "baseline_rate": 0.61,
+  "smallest_effect_worth_having": 0.03,
+  "alpha": 0.05,
+  "power": 0.8,
+  "stopping_rule": {
+    "kind": "fixed horizon",
+    "run_days": 21,
+    "why": "three whole weeks: every weekday counted equally often, and enough conversations for the smallest effect worth having",
+    "analysis": "the primary metric is tested once, after day 21; guardrails are watched every day, for harm only and against a stricter limit (z = 3); their 95% intervals are read once, after day 21"
+  },
+  "guardrails": [
+    {
+      "key": "cost",
+      "name": "cost per conversation",
+      "kind": "relative_mean",
+      "margin": 0.1,
+      "if_unclear": "hold"
+    },
+    {
+      "key": "slow",
+      "name": "share with a reply over 6 s",
+      "kind": "share",
+      "margin": 0.025,
+      "if_unclear": "hold"
+    },
+    {
+      "key": "escalated",
+      "name": "share handed to a person",
+      "kind": "share",
+      "margin": 0.025,
+      "if_unclear": "hold"
+    },
+    {
+      "key": "refusal",
+      "name": "share with a refusal",
+      "kind": "share",
+      "margin": 0.002,
+      "if_unclear": "watch in roll-out"
+    }
+  ],
+  "segments": {
+    "booking": "book or move a repair",
+    "hours_and_prices": "opening hours and prices",
+    "ebike_and_warranty": "e-bike and warranty",
+    "complaints_and_returns": "complaints and returns"
+  },
+  "decision_rules": [
+    {
+      "if": "a guardrail is breached",
+      "then": "stop",
+      "meaning": "end the test, keep v7, open a fix"
+    },
+    {
+      "if": "the primary interval includes 0",
+      "then": "hold",
+      "meaning": "keep v7; no extra days until it looks good"
+    },
+    {
+      "if": "a guardrail marked 'hold' is unclear",
+      "then": "hold",
+      "meaning": "keep v7 until the guardrail is settled"
+    },
+    {
+      "if": "primary wins, a declared segment is worse",
+      "then": "ship_partly",
+      "meaning": "v8, except v7 for the losing segment"
+    },
+    {
+      "if": "primary wins, nothing above applies",
+      "then": "ship",
+      "meaning": "v8 for everyone"
+    }
+  ],
+  "after_the_decision": {
+    "rollout": "staged roll-out as in lesson 10.5: 1%, 10%, 50%, 100%",
+    "holdback": "5% stay on v7 for four more weeks (long-run effect)",
+    "feed_back": "add 30 conversations of each losing segment to the offline suite"
+  }
+}

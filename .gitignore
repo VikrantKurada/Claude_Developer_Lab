@@ -13,3 +13,5 @@ venv/
 .ipynb_checkpoints/
 # the voice-over scripts stay on this machine
 walkthrough/
+# the Medium articles stay on this machine
+MediumContent/

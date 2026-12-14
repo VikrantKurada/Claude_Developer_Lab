@@ -12,6 +12,9 @@ WHAT YOU WILL LEARN
   cannot be combined.
 * How to decide between sending whole documents (cached) and retrieving a few
   chunks, using corpus size, cost per query and how often the corpus changes.
+* How to write a grounding record for every answer, so the not-found and
+  rejected rates can be watched over time, and what to drop from it when the
+  text itself may not be stored.
 
 WHY IT MATTERS
 --------------
@@ -39,9 +42,16 @@ retrieval     Searching the corpus for the few chunks that match a question and
               sending only those (often called RAG, retrieval-augmented generation).
 prompt cache  The API remembering a request prefix so repeats cost far less (lesson 1.7).
 sentinel      A fixed marker word that code can test for exactly, here NOT_FOUND.
+grounding record  One log line per answer: which sources were sent, which were
+              cited, the checker's verdict. The question and answer text may be
+              stored with it only where your data policy allows that.
+keyed hash    A fingerprint of a text made with a secret key: equal texts match, and
+              without the key nobody can test guesses against it (lesson 11.2).
 """
 
 # --- Standard opening of every lesson ---------------------------------------
+import hashlib
+import hmac
 import json
 import re
 import sys
@@ -50,9 +60,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from lab import chat, claude_model, claude_request, current_provider, estimate_tokens, pricing, run_lesson, show  # noqa: E402
+from lab import (ROOT, chat, claude_model, claude_request, current_provider, estimate_tokens,  # noqa: E402
+                 pricing, run_lesson, show)
 
 DATA = Path(__file__).resolve().parent / "data"
+OUT = ROOT / ".lab_output" / "lesson_3_7"   # step 9 writes its log here, overwritten each run
+LOG_HASH_KEY = b"lab-demo-key-not-a-secret"  # step 9; a real key comes from a secret store
+
+# SOURCES (product facts in this lesson)
+#   https://platform.claude.com/docs/en/build-with-claude/citations
+#   https://platform.claude.com/docs/en/build-with-claude/search-results
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 
 # The documents: (id, title, file). Original text written for this lab.
 POLICY_FILES = [
@@ -339,8 +357,8 @@ def retrieve(question: str, chunks: list[dict], top_k: int = 2) -> list[tuple[in
     and keep the best `top_k`. This is the second place to fail. Word matching
     finds exact terms and misses paraphrases; matching by meaning (embeddings)
     finds paraphrases and can miss exact part numbers. Production systems often
-    combine the two. Whatever the method, a chunk that is not returned does not
-    exist as far as the model is concerned."""
+    combine the two (lesson 10.6 builds both). Whatever the method, a chunk that is
+    not returned does not exist as far as the model is concerned."""
     wanted = content_words(question)
     scored = [(len(wanted & content_words(chunk["text"])), chunk) for chunk in chunks]
     scored = [pair for pair in scored if pair[0] > 0]
@@ -461,10 +479,64 @@ def claude_or_recorded(messages: list[dict], recorded: list[dict],
     return recorded, None
 
 
+def cited_ids(reply, sent: list[str]) -> list[str]:
+    """The ids of the sources a reply cites. `sent` lists the ids of the sources in
+    request order. A cited reply (list of blocks) names them by position:
+    `document_index` or `search_result_index`, from 0. A quotes-first reply (a
+    string) names them in doc="...". A position with no source behind it is kept,
+    marked "?", so the log shows it."""
+    if isinstance(reply, str):
+        return sorted(set(re.findall(r'<quote doc="([^"]*)">', reply)))
+    ids = set()
+    for block in reply:
+        for citation in block.get("citations") or []:
+            index = citation.get("search_result_index", citation.get("document_index"))
+            ids.add(sent[index] if isinstance(index, int) and 0 <= index < len(sent) else f"{index}?")
+    return sorted(ids)
+
+
+def grounding_record(answer_id: str, question: str, path: str, sent: list[str], reply, verdict: dict) -> dict:
+    """One log line per answer (step 9). The checker already decided; this writes
+    the decision down so it can be counted later instead of only printed once."""
+    text = reply if isinstance(reply, str) else "".join(
+        block.get("text", "") for block in reply if block.get("type") == "text")
+    cited = cited_ids(reply, sent)
+    status = verdict["status"]
+    return {
+        "answer_id": answer_id,
+        "path": path,                            # "citations" (API feature) or "quotes" (prompt)
+        "sent": sent,                            # what the model was given
+        "cited": cited,                          # what it said it used
+        "cited_not_sent": sorted(set(cited) - set(sent)),
+        "status": status,
+        # Did the evidence check out? None (null in JSON) for a not-found reply: it
+        # quotes nothing, so there was nothing to verify.
+        "verified": None if status == "not_found" else status == "grounded",
+        "problems": len(verdict["problems"]),
+        "question": question,                    # CONTENT: dropped in the strict profile
+        "answer": text.strip(),                  # CONTENT: dropped in the strict profile
+    }
+
+
+def metadata_only(record: dict) -> dict:
+    """The same record when prompts and answers may not be stored. Each text becomes
+    a length and a keyed hash: equal questions still group together, and the text is
+    gone. The KEY matters: these texts are short and easy to guess, and anyone can
+    run a plain hash over a list of guesses and compare (lesson 11.2 does it)."""
+    kept = {key: value for key, value in record.items() if key not in ("question", "answer")}
+    for key in ("question", "answer"):
+        digest = hmac.new(LOG_HASH_KEY, record[key].encode("utf-8"), hashlib.sha256).hexdigest()
+        kept[f"{key}_hash"] = digest[:16]
+        kept[f"{key}_chars"] = len(record[key])
+    return kept
+
+
 def main() -> None:
     show.title("Lesson 3.7: Grounded answers, citations and the retrieval decision")
     documents = load_documents()
     recorded = json.loads((DATA / "07_recorded_replies.json").read_text(encoding="utf-8"))
+    log = []                    # one grounding record per checked answer (step 9)
+    doc_ids = [document["id"] for document in documents]
 
     # ------------------------------------------------------------------ 1 --
     show.step("1. The documents and the grounding rules")
@@ -538,7 +610,9 @@ def main() -> None:
     # and the quoted source behind each marker. A product runs the checker BEFORE
     # showing anything; the lesson prints both so you can see what was checked.
     print_with_footnotes(content)
-    report(verify_reply(content, documents), expected="grounded")
+    verdict = verify_reply(content, documents)
+    report(verdict, expected="grounded")
+    log.append(grounding_record("3-cited", question, "citations", doc_ids, content, verdict))
     # To continue the conversation, send this reply back as the assistant message
     # UNCHANGED. Do not copy its cited blocks into a user message: on API version
     # 2026-10-21 a user-side text block with a non-empty citations list is rejected.
@@ -553,7 +627,9 @@ def main() -> None:
     show.value("question", rental)
     content, second_usage = claude_or_recorded(rental_messages, recorded["not_found"], send)
     print_with_footnotes(content)
-    report(verify_reply(content, documents), expected="not_found")
+    verdict = verify_reply(content, documents)
+    report(verdict, expected="not_found")
+    log.append(grounding_record("4-not-found", rental, "citations", doc_ids, content, verdict))
     if first_usage is not None and second_usage is not None:
         # Both requests share the prefix (system prompt + documents) up to the
         # breakpoint. The first should WRITE the cache, the second should READ it.
@@ -568,7 +644,9 @@ def main() -> None:
     print()
     show.say("Now a reply that looks fine and is not. (Always a recorded example: a model cannot be asked to fail on cue.)")
     print_with_footnotes(recorded["bad"])
-    report(verify_reply(recorded["bad"], documents), expected="rejected")
+    verdict = verify_reply(recorded["bad"], documents)
+    report(verdict, expected="rejected")
+    log.append(grounding_record("4-bad", "(recorded example)", "citations", doc_ids, recorded["bad"], verdict))
     show.say(f"""
         The first sentence has no citation, and it is wrong: the price list says 95
         euros. The second has a citation whose position does not hold the quoted
@@ -604,7 +682,7 @@ def main() -> None:
         SENTINEL,
     ]
     tally = {"as expected": 0, "quotes": 0, "verbatim": 0}
-    for (asked_question, expected), offline_reply in zip(asked, scripted):
+    for number, ((asked_question, expected), offline_reply) in enumerate(zip(asked, scripted), 1):
         reply = chat(
             [{"role": "user", "content": tagged_sources(documents, asked_question)}],
             system=FALLBACK_RULES,
@@ -619,6 +697,8 @@ def main() -> None:
         show.reply(reply)
         verdict = check_quotes(reply.text, documents)
         report(verdict, expected)
+        log.append(grounding_record(f"5-quotes-{number}", asked_question, "quotes", doc_ids,
+                                    reply.text, verdict))
         if verdict["status"] == expected:
             tally["as expected"] += 1
         tally["quotes"] += verdict["quotes"]
@@ -676,6 +756,8 @@ def main() -> None:
     # and, as with documents, every search result in a request must use the same
     # setting. The blocks go in a user message, as below, or inside the tool_result
     # of your own search tool (that tool_result may then hold only search results).
+    # Chunking, matching and assembly are three of the stages lesson 10.7 tests one
+    # by one when it traces a wrong answer back to where it started.
     results = [{"type": "search_result", "source": chunk["source"], "title": chunk["title"],
                 "content": [{"type": "text", "text": chunk["text"]}],
                 "citations": {"enabled": True}} for _, chunk in hits]
@@ -686,7 +768,10 @@ def main() -> None:
     # content blocks: for finer citations, split a chunk into several text blocks.
     content, _ = claude_or_recorded(search_messages, recorded["search_result"], send)
     print_with_footnotes(content)
-    report(verify_reply(content, search_results=results), expected="grounded")
+    verdict = verify_reply(content, search_results=results)
+    report(verdict, expected="grounded")
+    log.append(grounding_record("7-hit", hit_question, "citations", [chunk["id"] for _, chunk in hits],
+                                content, verdict))
 
     # THE MISS. The returns policy answers this question ("Unused accessories ...
     # can be returned ... for a full refund"), and step 5 answered it from the whole
@@ -706,7 +791,10 @@ def main() -> None:
                      system=FALLBACK_RULES, max_tokens=800, temperature=0, offline=SENTINEL,
                      provider=fallback)
         show.reply(reply)
-        report(check_quotes(reply.text, miss_sources), expected="not_found")
+        verdict = check_quotes(reply.text, miss_sources)
+        report(verdict, expected="not_found")
+        log.append(grounding_record("7-miss", miss_question, "quotes", [c["id"] for c in miss_sources],
+                                    reply.text, verdict))
     show.say("""
         The right outcome here is NOT_FOUND: the model was given the wrong paragraph
         and must not invent a refund rule from it. That is the trade. Full context
@@ -760,6 +848,67 @@ def main() -> None:
         this calculator does not model.
     """)
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. A grounding record for every answer")
+    # Steps 3, 4, 5 and 7 checked each answer and printed a verdict. Printed once, a
+    # verdict is gone. Written down as ONE JSON LINE PER ANSWER, it becomes a number
+    # you can watch. A rising not-found rate can mean a gap in the documents, a worse
+    # retriever, or customers asking about something new. A rising rejected rate can
+    # mean that the model, the prompt or a document changed. To tell which, a real
+    # record also carries the time, the model, the prompt version and the id of the
+    # request's trace (lesson 11.1). They are left out here to keep the output fixed.
+    OUT.mkdir(parents=True, exist_ok=True)
+    log_file = OUT / "grounding_log.jsonl"
+    log_file.write_text("".join(json.dumps(record) + "\n" for record in log), encoding="utf-8")
+    show.value("records written", f"{len(log)} lines to {log_file.relative_to(ROOT).as_posix()}")
+    show.data(shorten(log[0], 60), "the first record (long text shortened for display)")
+    show.table([[r["answer_id"], r["path"], len(r["sent"]), ", ".join(r["cited"]) or "-", r["status"]]
+                for r in log], ["answer", "path", "sources sent", "cited", "verdict"])
+
+    # THE RATES. Two denominators, on purpose. The grounded and rejected rates count
+    # only replies that tried to answer: a not-found reply is neither a success nor a
+    # failure of grounding. The not-found rate counts every reply. "Grounded" means
+    # what the checkers prove: the cited text exists. Not that the answer is right.
+    grounded, not_found, rejected = (sum(r["status"] == status for r in log)
+                                     for status in ("grounded", "not_found", "rejected"))
+    attempted = grounded + rejected               # never 0: step 4's bad reply is always logged
+    show.value("grounded-answer rate", f"{grounded} of {attempted} answers = {grounded / attempted:.0%}")
+    show.value("rejected rate", f"{rejected} of {attempted} answers = {rejected / attempted:.0%}")
+    show.value("not-found rate", f"{not_found} of {len(log)} replies = {not_found / len(log):.0%}")
+    show.value("cited but not sent", f"{sum(bool(r['cited_not_sent']) for r in log)} replies")
+    show.note("These rates show the arithmetic, not how often a model fails: recorded and scripted "
+              "replies are counted too, and 4-bad was made to fail. Count your own over real traffic.")
+
+    # A NOT-FOUND IS NOT ALWAYS A GAP IN THE DOCUMENTS. If the same question got a
+    # grounded answer elsewhere in the log, compare the ids: was the source that answer
+    # cites also sent this time? No: suspect retrieval. Yes: suspect the model or the
+    # prompt. It is a lead, not a proof (see "grounded" above), so read both replies.
+    # Customers seldom repeat a question word for word, so lesson 13.3 does this
+    # properly, with questions whose right passages a person has labelled.
+    for miss in (r for r in log if r["status"] == "not_found"):
+        proofs = [r["cited"] for r in log if r["status"] == "grounded" and r["question"] == miss["question"]]
+        if not proofs:
+            lead = "no grounded answer to this question in the log."
+        elif any(set(cited) <= set(miss["sent"]) for cited in proofs):
+            lead = "answered elsewhere from sources that were sent here too: suspect the model or the prompt."
+        else:
+            lead = f"answered elsewhere from '{', '.join(proofs[0])}', not sent in full here: suspect retrieval."
+        show.note(f"{miss['answer_id']}: {lead}")
+
+    # WHEN THE TEXT MAY NOT BE STORED (a customer agreement, personal data in the
+    # question), drop the question, the answer and any quoted passage. Keep the ids,
+    # the verdict and the counts.
+    print()
+    show.data(metadata_only(log[-1]), "the last record, metadata only")
+    show.say("""
+        Every rate above can be computed from the metadata-only record, and the
+        question hash still finds repeated questions. What you lose is the ability to
+        read why one answer failed; keep the text, if at all, in a separate store with
+        a short retention.
+    """)
+    show.note("Next: lesson 10.7 traces one wrong answer to its stage, 11.2 sets what a log may "
+              "keep, and 13.3 measures retrieval and groundedness on labelled questions.")
+
     show.takeaways([
         "A grounding instruction has three parts: only these documents, explicit permission "
         "to say they are silent, and the exact not-found sentence code can recognise.",
@@ -771,14 +920,17 @@ def main() -> None:
         "documents and before the question. Too large or always changing: retrieve.",
         "Retrieval adds three places to fail: chunking, matching and assembly. The "
         "not-found path keeps a retrieval miss from becoming an invented answer.",
-        "Decide with numbers: corpus tokens, queries per day, changes per day and price.",
+        "Decide with numbers: corpus tokens, queries per day, changes per day and price. "
+        "Log one grounding record per answer and watch the not-found and rejected rates.",
     ])
 
     # TRY THIS
     # --------
     # 1. Change one word in the first sentence of data/07_policy_warranty.txt and run
     #    with --offline. The recorded citations in step 3 no longer match the text
-    #    at their positions and the reply is rejected. Undo the change afterwards.
+    #    at their positions and the reply is rejected. The step 5 quote of that
+    #    sentence fails too, so step 9's grounded-answer rate falls from 80% to
+    #    40% (try "carries" -> "gives"). Undo the change afterwards.
     # 2. In step 7 ask "What voids the frame warranty?" instead. "voids" is not the
     #    word "void" (word matching is literal), so the right chunk only ties with
     #    the first paragraph and drops to second place. The recorded reply then

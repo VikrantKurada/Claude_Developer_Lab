@@ -1,0 +1,59 @@
+{
+  "note": "Illustrative facts about the catalogue job and one small trial batch. Not a measurement of any service.",
+  "items": 230000,
+  "style_guide_tokens": 6000,
+  "item_tokens": 400,
+  "output_tokens": 300,
+  "max_tokens": 400,
+  "item_bytes": [
+    1200,
+    2000
+  ],
+  "bytes_per_token": 4,
+  "envelope_bytes": 220,
+  "your_batch_queue_limit": 200000,
+  "your_batch_requests_per_minute": 1000,
+  "trial_batch": {
+    "ended_after_seconds": 2820,
+    "submitted_custom_ids": [
+      "desc-sku-10400",
+      "desc-sku-10407",
+      "desc-sku-10414",
+      "desc-sku-10421",
+      "desc-sku-10428",
+      "desc-sku-10435",
+      "desc-sku-10442",
+      "desc-sku-10449",
+      "desc-sku-10456",
+      "desc-sku-10463",
+      "desc-sku-10470",
+      "desc-sku-10477",
+      "desc-sku-10484",
+      "desc-sku-10491",
+      "desc-sku-10498",
+      "desc-sku-10505",
+      "desc-sku-10512",
+      "desc-sku-10519",
+      "desc-sku-10526",
+      "desc-sku-10533"
+    ],
+    "recorded_batch_object": {
+      "id": "msgbatch_example_trial",
+      "type": "message_batch",
+      "processing_status": "ended",
+      "request_counts": {
+        "processing": 0,
+        "succeeded": 15,
+        "errored": 5,
+        "canceled": 0,
+        "expired": 0
+      },
+      "created_at": "2026-11-05T20:00:00Z",
+      "expires_at": "2026-11-06T20:00:00Z",
+      "ended_at": "2026-11-05T20:47:00Z",
+      "cancel_initiated_at": null,
+      "archived_at": null,
+      "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_example_trial/results"
+    }
+  }
+}

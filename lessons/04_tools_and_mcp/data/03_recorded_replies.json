@@ -1,5 +1,5 @@
 {
-  "about": "Two assistant replies in the documented Messages API shapes, written by hand for lesson 4.3. Illustrative, not captured from a live call: the ids, the URL, the search result and the texts are made up, and 'encrypted_content' is a placeholder for the opaque text the API returns. The web search is shown as a direct call (as with web_search_20250305, or allowed_callers ['direct'] on newer versions); with dynamic filtering a real reply also contains code execution blocks.",
+  "about": "Three assistant replies in the documented Messages API shapes, written by hand for lesson 4.3. Illustrative, not captured from a live call: the ids, the URLs, the search results and the texts are made up, and 'encrypted_content' is a placeholder for the opaque text the API returns. The web search is shown as a direct call (as with web_search_20250305, or allowed_callers ['direct'] on newer versions); with dynamic filtering a real reply also contains code execution blocks. The 'search' reply (used in step 8) shows three direct web searches under max_uses 2; its token counts are made up.",
   "mixed": {
     "role": "assistant",
     "stop_reason": "tool_use",
@@ -69,5 +69,125 @@
         "input": {"query": "DR-RD-510 recall replacement procedure"}
       }
     ]
+  },
+  "search": {
+    "role": "assistant",
+    "stop_reason": "end_turn",
+    "content": [
+      {
+        "type": "text",
+        "text": "I will look for a recall notice and for the replacement part."
+      },
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_01LabSearchA",
+        "name": "web_search",
+        "input": {
+          "query": "DR-RD-510 recall"
+        }
+      },
+      {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_01LabSearchA",
+        "content": [
+          {
+            "type": "web_search_result",
+            "url": "https://example.com/recalls/dr-rd-510",
+            "title": "Recall notice: DR-RD-510 rear derailleur cage",
+            "encrypted_content": "(opaque text from the API; send it back unchanged)",
+            "page_age": "3 weeks ago"
+          },
+          {
+            "type": "web_search_result",
+            "url": "https://service.example.com/bulletins/rd-510",
+            "title": "Service bulletin: inspecting the DR-RD-510 cage",
+            "encrypted_content": "(opaque text from the API; send it back unchanged)",
+            "page_age": "2 weeks ago"
+          }
+        ]
+      },
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_01LabSearchB",
+        "name": "web_search",
+        "input": {
+          "query": "DR-RD-510 replacement cage kit"
+        }
+      },
+      {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_01LabSearchB",
+        "content": [
+          {
+            "type": "web_search_result",
+            "url": "https://parts.example.org/dr-rd-510-cage",
+            "title": "DR-RD-510 replacement cage kit",
+            "encrypted_content": "(opaque text from the API; send it back unchanged)",
+            "page_age": "5 days ago"
+          }
+        ]
+      },
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_01LabSearchC",
+        "name": "web_search",
+        "input": {
+          "query": "DR-RD-510 cage failure reports"
+        }
+      },
+      {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_01LabSearchC",
+        "content": {
+          "type": "web_search_tool_result_error",
+          "error_code": "max_uses_exceeded"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Yes. "
+      },
+      {
+        "type": "text",
+        "text": "The DR-RD-510 cage is under recall because it can crack under load",
+        "citations": [
+          {
+            "type": "web_search_result_location",
+            "url": "https://example.com/recalls/dr-rd-510",
+            "title": "Recall notice: DR-RD-510 rear derailleur cage",
+            "encrypted_index": "(opaque)",
+            "cited_text": "Recall notice: the DR-RD-510 rear derailleur cage can crack under load."
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": ". Inspect the cage before the bike leaves the workshop"
+      },
+      {
+        "type": "text",
+        "text": ", and fit the replacement cage kit, which is listed as available",
+        "citations": [
+          {
+            "type": "web_search_result_location",
+            "url": "https://parts.example.org/dr-rd-510-cage",
+            "title": "DR-RD-510 replacement cage kit",
+            "encrypted_index": "(opaque)",
+            "cited_text": "DR-RD-510 replacement cage kit. In stock."
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "."
+      }
+    ],
+    "usage": {
+      "input_tokens": 7310,
+      "output_tokens": 214,
+      "server_tool_use": {
+        "web_search_requests": 2
+      }
+    }
   }
 }

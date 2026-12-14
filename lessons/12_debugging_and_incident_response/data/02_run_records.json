@@ -1,0 +1,179 @@
+{
+  "note": "Illustrative run records written for lesson 12.2. Ids, token counts and timings are made up; the field names follow the Messages API. 'thin' is what the team logged at first; the two 'full' records are the same question from two different runs after logging was widened. They are a short form: each run made two API calls, 'request' is the first, 'response' is the last reply, and its usage is the total of the run.",
+  "thin": {
+    "conversation_id": "c-1187",
+    "time": "2026-11-18T10:42:07Z",
+    "user": "Hi, what does a hydraulic brake bleed cost for one brake? I'd like to book it for Friday.",
+    "answer": "A hydraulic brake bleed costs 43.50 EUR for one brake. I can book it for Friday."
+  },
+  "full_failed": {
+    "run_id": "run-2291",
+    "conversation_id": "c-2291",
+    "recorded_at": "2026-12-02T09:15:44Z",
+    "versions": {
+      "prompt": "desk-v7",
+      "harness": "desk-harness 3.4.1",
+      "tools": "price-tools 1.9.0"
+    },
+    "request": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 600,
+      "system": "You are the service desk assistant of Spoke & Sprocket, a bicycle workshop. To quote a price, call lookup_price for the job and add labour and parts. Never quote a price from memory. Keep the answer to two sentences. End your reply with one line in the form QUOTE: <total with two decimals>",
+      "tools": [
+        {
+          "name": "lookup_price",
+          "description": "Return labour and parts prices in EUR for one workshop job, from the price catalogue.",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "job"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "job": {
+                "type": "string",
+                "enum": [
+                  "hydraulic brake bleed",
+                  "cable brake service",
+                  "wheel true"
+                ],
+                "description": "The job name exactly as listed."
+              }
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hi, what does a hydraulic brake bleed cost for one brake? I'd like to book it for Friday."
+        }
+      ],
+      "output_config": {
+        "effort": "low"
+      },
+      "anthropic_version": "2026-10-21",
+      "betas": []
+    },
+    "tool_exchanges": [
+      {
+        "tool_use_id": "toolu_EXAMPLE_NOT_REAL_1",
+        "name": "lookup_price",
+        "input": {
+          "job": "hydraulic brake bleed"
+        },
+        "result": "{\"job\": \"hydraulic brake bleed\", \"labour\": 34.0, \"parts\": 9.5, \"currency\": \"EUR\", \"price_list\": \"2026-05\"}",
+        "is_error": false,
+        "served_by": "catalogue-replica-b",
+        "ms": 38
+      }
+    ],
+    "response": {
+      "id": "msg_EXAMPLE_NOT_REAL_1",
+      "request_id": "req_EXAMPLE_NOT_REAL_1",
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 1380,
+        "output_tokens": 150
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "A hydraulic brake bleed costs 43.50 EUR for one brake (34.00 labour plus 9.50 parts). I can book it for Friday.\nQUOTE: 43.50"
+        }
+      ]
+    },
+    "outcome": {
+      "quoted_total": 43.5,
+      "expected_total": 47.5,
+      "correct": false
+    }
+  },
+  "full_clean": {
+    "run_id": "run-2305",
+    "conversation_id": "c-2305",
+    "recorded_at": "2026-12-02T11:03:10Z",
+    "versions": {
+      "prompt": "desk-v7",
+      "harness": "desk-harness 3.4.1",
+      "tools": "price-tools 1.9.0"
+    },
+    "request": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 600,
+      "system": "You are the service desk assistant of Spoke & Sprocket, a bicycle workshop. To quote a price, call lookup_price for the job and add labour and parts. Never quote a price from memory. Keep the answer to two sentences. End your reply with one line in the form QUOTE: <total with two decimals>",
+      "tools": [
+        {
+          "name": "lookup_price",
+          "description": "Return labour and parts prices in EUR for one workshop job, from the price catalogue.",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "job"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "job": {
+                "type": "string",
+                "enum": [
+                  "hydraulic brake bleed",
+                  "cable brake service",
+                  "wheel true"
+                ],
+                "description": "The job name exactly as listed."
+              }
+            }
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hi, what does a hydraulic brake bleed cost for one brake? I'd like to book it for Friday."
+        }
+      ],
+      "output_config": {
+        "effort": "low"
+      },
+      "anthropic_version": "2026-10-21",
+      "betas": []
+    },
+    "tool_exchanges": [
+      {
+        "tool_use_id": "toolu_EXAMPLE_NOT_REAL_2",
+        "name": "lookup_price",
+        "input": {
+          "job": "hydraulic brake bleed"
+        },
+        "result": "{\"job\": \"hydraulic brake bleed\", \"labour\": 38.0, \"parts\": 9.5, \"currency\": \"EUR\", \"price_list\": \"2026-11\"}",
+        "is_error": false,
+        "served_by": "catalogue-replica-a",
+        "ms": 41
+      }
+    ],
+    "response": {
+      "id": "msg_EXAMPLE_NOT_REAL_2",
+      "request_id": "req_EXAMPLE_NOT_REAL_2",
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 1380,
+        "output_tokens": 150
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "A hydraulic brake bleed costs 47.50 EUR for one brake (38.00 labour plus 9.50 parts). I can book it for Friday.\nQUOTE: 47.50"
+        }
+      ]
+    },
+    "outcome": {
+      "quoted_total": 47.5,
+      "expected_total": 47.5,
+      "correct": true
+    }
+  }
+}

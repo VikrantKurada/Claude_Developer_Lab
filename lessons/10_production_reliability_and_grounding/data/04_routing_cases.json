@@ -1,0 +1,78 @@
+{
+ "note": "Six labelled requests for the routing check of step 4. recorded_* are hand-written picks used offline: illustrative, not a measurement of any model.",
+ "system": "You route requests at the parts desk of Spoke & Sprocket, a bicycle workshop. Call exactly one tool: the one that serves the request best. Do not answer in text.",
+ "cases": [
+  {
+   "id": "R1",
+   "question": "Is SP-1042 on the shelf right now?",
+   "expect": {
+    "v1": "stock_check",
+    "v2": "stock_check"
+   },
+   "recorded": {
+    "v1": "stock_check",
+    "v2": "parts_search"
+   }
+  },
+  {
+   "id": "R2",
+   "question": "Do we have BP-2210 in at the moment?",
+   "expect": {
+    "v1": "stock_check",
+    "v2": "stock_check"
+   },
+   "recorded": {
+    "v1": "stock_check",
+    "v2": "parts_search"
+   }
+  },
+  {
+   "id": "R3",
+   "question": "What does part SP-1042 cost, and who supplies it?",
+   "expect": {
+    "v1": "parts_lookup",
+    "v2": "parts_lookup"
+   },
+   "recorded": {
+    "v1": "parts_lookup",
+    "v2": "parts_lookup"
+   }
+  },
+  {
+   "id": "R4",
+   "question": "A customer wants a touring tyre, 28 inch. What do we sell?",
+   "expect": {
+    "v1": "parts_search",
+    "v2": "parts_search"
+   },
+   "recorded": {
+    "v1": "parts_search",
+    "v2": "parts_search"
+   }
+  },
+  {
+   "id": "R5",
+   "question": "How many days until the supplier can deliver CH-3301?",
+   "expect": {
+    "v1": "supplier_eta",
+    "v2": "supplier_eta"
+   },
+   "recorded": {
+    "v1": "supplier_eta",
+    "v2": "supplier_eta"
+   }
+  },
+  {
+   "id": "R6",
+   "question": "Hold two BP-2210 for booking B-7731.",
+   "expect": {
+    "v1": "reserve_part",
+    "v2": "hold_part"
+   },
+   "recorded": {
+    "v1": "reserve_part",
+    "v2": "hold_part"
+   }
+  }
+ ]
+}

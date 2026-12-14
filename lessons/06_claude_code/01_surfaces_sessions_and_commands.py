@@ -10,6 +10,8 @@ WHAT YOU WILL LEARN
 * What a resumed session gets back, and which launch flags you must repeat.
 * How to tell a built-in command from a bundled skill and from your own
   skills, and why a command only counts at the start of a message.
+* What /rewind cannot take back after a session worked without you, and the
+  restore point to make before you leave it alone.
 
 WHY IT MATTERS
 --------------
@@ -38,6 +40,7 @@ checkpoint     a restore point Claude Code makes at each prompt, for edited file
 built-in       a command whose behaviour is fixed code inside Claude Code
 bundled skill  a prompt that ships with Claude Code and is handed to Claude
 custom skill   a skill you or your team wrote (.claude/skills/<name>/SKILL.md)
+unattended     a session that keeps working while nobody is watching it
 """
 
 # --- Standard opening of every lesson (see lesson 0.1) ----------------------
@@ -52,6 +55,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import ROOT, Script, chat, current_provider, estimate_tokens, run_lesson, show  # noqa: E402
+
+# SOURCES for step 9 (pages under https://code.claude.com/docs/en/):
+#   commands          /goal is a built-in command, /loop a bundled skill
+#   checkpointing     what /rewind restores, and its limitations
+#   goal              how /goal decides to start another turn
+#   scheduled-tasks   /loop: fixed and self-paced loops, and when they expire
 
 DATA = Path(__file__).resolve().parent / "data"     # this lesson's files start with 01_
 WORKSPACE = ROOT / "sample_workspace"               # the pretend team repository (read-only)
@@ -551,6 +560,8 @@ def main() -> None:
     # command touched it, so it stays changed. The same goes for anything a
     # command did outside files: a database write or a git push stays done.
     show.note("Rewind restored the tracked file; the file only the shell changed stayed changed.")
+    show.note("Nor does rewind undo what a command did outside the files: a database write, a push "
+              "or an email stays done. Step 9 counts what that leaves behind after an unattended run.")
 
     # ------------------------------------------------------------------ 7 --
     show.step("7. Built-in command, bundled skill, custom skill or plain text?")
@@ -610,6 +621,101 @@ def main() -> None:
         a turn without losing the work done so far.
     """)
 
+    # ------------------------------------------------------------------ 9 --
+    show.step("9. Before you leave a session alone: make your own restore point")
+    # Two commands keep a session working without a new prompt from you:
+    #   /goal <condition>   after each turn a small model judges from the
+    #                       conversation alone whether the condition holds; if
+    #                       not yet, another turn starts. /goal clear ends it early.
+    #   /loop [5m] <prompt> repeats a prompt, at a fixed interval or at one
+    #                       Claude picks, while the session stays open.
+    # Lesson 16.4 is about running them well: conditions a check can verify,
+    # budgets and stop rules. This step is about the morning after.
+    #
+    # Checkpoints are made at the prompts YOU send, and a goal or a loop needs
+    # only one. The documentation does not say whether the turns that start
+    # without you get checkpoints of their own, so count on a single one: the
+    # state before the whole run. The simulation below assumes exactly that.
+    show.say("""
+        Simulated: you type one prompt, "/goal all billing tests pass", and leave. /goal
+        starts turn after turn until a small model judges from the conversation that the
+        condition is met (or impossible), or an error you must fix ends it. Checkpoints are
+        made at the prompts you send, and you sent one, so count on one. Can you get back
+        to where you were?
+    """)
+    yard = OUT / "unattended"
+    yard.mkdir()
+    names = {"edited": "invoice.py", "reformatted": "parts.py", "helper": "labels.py",
+             "database": "bookings.db", "new": "report.txt"}
+    files = {key: yard / name for key, name in names.items()}
+    for key in ("edited", "reformatted", "helper", "database"):          # report.txt does not exist yet
+        files[key].write_text("as you left it\n", encoding="utf-8")
+    outbox = []                                        # the world outside the folder
+
+    # YOUR restore point. A copy of three files stands in for a Git commit.
+    # bookings.db is missing from it on purpose: it is listed in .gitignore, as
+    # local databases usually are, so `git add -A` skips it without a warning.
+    commit = {files[key]: files[key].read_text(encoding="utf-8")
+              for key in ("edited", "reformatted", "helper")}
+
+    # The run: one prompt from you, then six actions, invented for this lesson.
+    run = {"checkpoints": [], "first": {}}
+    new_checkpoint(run, "/goal all billing tests pass")
+    edit_tool_write(run, files["edited"], "changed by the Edit tool\n")
+    shell_write(files["reformatted"], "changed by a formatter\n")
+    # A subagent does use the edit tools, but its edits are usually not captured
+    # in your session's checkpoints. So: a plain write, unknown to `run`.
+    files["helper"].write_text("changed by a subagent\n", encoding="utf-8")
+    shell_write(files["new"], "written by a script\n")
+    shell_write(files["database"], "migrated by a script\n")
+    outbox.append("Your bike is ready")                # a script mailed a customer
+
+    def put_back() -> dict[str, bool]:
+        """For each action: is the world as it was before the run?"""
+        state = {key: path.read_text(encoding="utf-8") == "as you left it\n"
+                 for key, path in files.items() if key != "new"}
+        return dict(state, new=not files["new"].exists(), email=not outbox)
+
+    restore_code(run, 1)                               # /rewind, Restore code, the only prompt
+    after_rewind = put_back()
+    # Now the commit as well. It also holds invoice.py, so git alone, without
+    # the rewind before it, would give the same result.
+    for path, text in commit.items():                  # git reset --hard <your commit>
+        path.write_text(text, encoding="utf-8")
+    after_git = put_back()
+
+    actions = [
+        ("edited", "Edit tool changed invoice.py", "-"),
+        ("reformatted", "a formatter (Bash) changed parts.py", "-"),
+        ("helper", "a subagent edited labels.py", "-"),
+        ("new", "a script created report.txt", "git status lists it: delete it"),
+        ("database", "a script migrated bookings.db", "a copy made BEFORE the run"),
+        ("email", "a script emailed a customer", "nothing: block it BEFORE the run"),
+    ]
+    word = {True: "undone", False: "STILL THERE"}
+    show.table([[what, word[after_rewind[key]], word[after_git[key]], rest] for key, what, rest in actions],
+               ["what the run did (simulated)", "/rewind", "git reset", "what is left to do"])
+    show.value("restore points", f"{len(run['checkpoints'])} from Claude Code, 1 commit from you")
+    show.value("undone by /rewind", f"{sum(after_rewind.values())} of {len(actions)}")
+    show.value("undone with the commit", f"{sum(after_git.values())} of {len(actions)}")
+    # `git reset --hard <commit>` also works when the run made commits of its
+    # own, but it throws away EVERY uncommitted change to the files Git tracks.
+    # That is safe only because you committed your own work first.
+    #
+    # The last two rows decide whether the run may start at all. What no restore
+    # point holds must be copied first, or put out of reach: permission rules
+    # (lesson 6.3), a hook (lesson 6.5), no production credentials in the shell.
+    show.say("""
+        So before you walk away: commit (on a branch of its own), copy the data Git
+        ignores, and block every action that reaches other people or other systems.
+        Anything the run can touch should be in the commit, in a copy, or out of reach.
+    """)
+    show.note("Goals, loops, schedules and their stop rules: lesson 16.4. One worktree per parallel "
+              "session: lesson 16.1. Actions that must not happen twice after a resume: lesson 9.3.")
+    # A forgotten loop does end by itself, but late: a recurring task expires 30
+    # days after it was created (7 days before Claude Code v2.1.330). Cancel a
+    # loop when its work is done; do not rely on the expiry.
+
     show.takeaways([
         "Surfaces differ in ergonomics, not in engine or project configuration: the "
         "repository's CLAUDE.md, settings and MCP servers follow you everywhere.",
@@ -620,6 +726,8 @@ def main() -> None:
         "Checkpoints cover edit-tool changes only; Git remains the safety net.",
         "Built-in commands are fixed code; bundled and custom skills share the slash syntax "
         "but are prompts. A command counts only at the start of a message.",
+        "Before a session works without you, make the restore point yourself: commit, copy what "
+        "Git ignores, and block what nothing can undo.",
     ])
 
     # TRY THIS
@@ -632,6 +740,10 @@ def main() -> None:
     #    predict the kind before you run it.
     # 4. Open .lab_output/lesson_6_1/home/.claude/projects/ and read the JSONL
     #    files: the compact summary is the last line, the old turns are still there.
+    # 5. In step 9, add "database" to the keys that go into `commit` (as if the
+    #    file were not ignored) and predict the two counts. Then let the run
+    #    start with edit_tool_write on files["reformatted"] as well: what does
+    #    /rewind undo now, and why does the later shell change not matter?
 
 
 if __name__ == "__main__":

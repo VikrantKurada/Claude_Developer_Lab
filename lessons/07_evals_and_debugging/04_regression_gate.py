@@ -13,6 +13,8 @@ WHAT YOU WILL LEARN
 * Cases in both directions (should escalate / should not), incidents turned
   into permanent cases, and the things that keep a suite honest.
 * A gate: rules with a result each, and an exit code that a pipeline enforces.
+* The same comparison for a coding agent's instruction file: a scratch copy,
+  one changed CLAUDE.md, and checks on the code and files the agent left.
 
 WHY IT MATTERS
 --------------
@@ -39,6 +41,8 @@ HOW TO RUN
 Steps 2 to 9 use RECORDED replies (data/04_recorded_replies.json), written by
 hand to make the method visible. They are illustrative, not measurements of
 any model. Step 10 runs a small live slice on whichever back end you chose.
+Step 12 replays recorded agent edits (data/04_config_case.json), also written
+by hand, and runs the one short function in them on your machine.
 
 WORDS USED
 ----------
@@ -52,6 +56,8 @@ behavioural     a check of what the system did or left behind (here: its log)
 noise floor     how far a score moves by chance; smaller moves mean nothing
 fingerprint     the hashes and ids that say exactly what was measured
 gate            rules that turn eval results into exit code 0 (merge) or 1 (block)
+scratch copy    a throwaway copy of a repository that one agent run may change
+start state     the exact files a run begins with; in git, a commit id
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -65,6 +71,7 @@ import hashlib  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
 import re  # noqa: E402
+import runpy  # noqa: E402
 import shutil  # noqa: E402
 from collections import Counter  # noqa: E402
 from fnmatch import fnmatchcase  # noqa: E402
@@ -72,11 +79,26 @@ from fnmatch import fnmatchcase  # noqa: E402
 from lab import (ROOT, chat, claude_model, claude_request, current_provider,  # noqa: E402
                  get_settings, run_lesson, show, text_of)
 
+# SOURCES (the product facts of steps 11 and 12 were read from these pages)
+# -------------------------------------------------------------------------
+# https://code.claude.com/docs/en/headless       (claude -p, --bare, --allowedTools, denied calls)
+# https://code.claude.com/docs/en/cli-reference  (--max-turns)
+# https://code.claude.com/docs/en/permission-modes  (acceptEdits and its scope, Manual mode)
+# https://code.claude.com/docs/en/permissions    (bare Read/Edit rules reach outside the working directory)
+# https://code.claude.com/docs/en/settings       (settings.local.json)
+# https://code.claude.com/docs/en/settings-reference  (permissions.block...OutsideWorkingDirectories)
+# https://code.claude.com/docs/en/memory         (which CLAUDE.md files load, CLAUDE.local.md)
+# https://code.claude.com/docs/en/hooks          (InstructionsLoaded and its fields)
+# https://code.claude.com/docs/en/plugin-evals   (claude plugin eval loads only the plugin)
+# https://platform.claude.com/docs/en/models/opus-5-5/migration-guide    (sampling, tool_choice)
+# https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide  (the same for Sonnet 5.5)
+
 DATA = Path(__file__).resolve().parent / "data"
 GOLDEN_FILE = DATA / "04_golden.jsonl"
 RECORDED_FILE = DATA / "04_recorded_replies.json"
 INCIDENT_FILE = DATA / "04_incident_note.md"
 WORKFLOW_FILE = DATA / "04_eval_gate_workflow.yml"
+CONFIG_CASE_FILE = DATA / "04_config_case.json"
 # Our own output folder. (Lesson 7.1 writes its own runs next to it.)
 OUT = ROOT / ".lab_output" / "evals" / "ticket_desk_gate"
 WORKSPACE = ROOT / "sample_workspace"
@@ -360,6 +382,55 @@ def requested_model():
     return "offline-script"
 
 
+# --------------------------------------------------------------------------- #
+# Step 12: one coding-agent run in a scratch copy of a repository
+# --------------------------------------------------------------------------- #
+def put_files(folder: Path, files: dict) -> None:
+    """Write {relative path: text} below `folder`."""
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+
+def read_files(folder: Path) -> dict:
+    """What is really on disk below `folder`, as {relative path: text}."""
+    return {p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8")
+            for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def start_state(files: dict) -> str:
+    """The hash of every file except CLAUDE.md, the one input we mean to change.
+    In a git repository, record the commit id instead."""
+    return sha(json.dumps({k: v for k, v in files.items() if k != "CLAUDE.md"}, sort_keys=True))
+
+
+def config_run(name: str, setup: dict, variant: dict, checker: Path) -> dict:
+    """Build the scratch copy, replay the recorded agent edit, grade what is left."""
+    copy = OUT / "config_check" / name
+    # The agent gets the repository WITHOUT evals/, where the checks live.
+    put_files(copy, {k: v for k, v in setup["repository"].items() if not k.startswith("evals/")})
+    put_files(copy, {"CLAUDE.md": variant["claude_md"]})
+    before = read_files(copy)
+    put_files(copy, variant["recorded_edit"])           # a live run: `claude -p` works in `copy` here
+    after = read_files(copy)
+    changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+    # Now use the code the agent wrote, with a booking it never saw. runpy runs
+    # it inside this process, which is fine for our own recorded text. Code
+    # from a live agent belongs in a sandboxed process with a time limit.
+    probe = json.loads(checker.read_text(encoding="utf-8"))
+    booking = probe["booking"]
+    line = runpy.run_path(str(copy / "intake" / "audit.py"))["audit_line"](booking)
+    everything_typed = {"message": " ".join(booking.values())}
+    return {"start": start_state(before), "changed": changed, "line": line, "checks": {
+        "start state is the recorded one": start_state(before) == setup["start_state"],
+        "the named file was changed (no-op detector)": set(setup["allowed_paths"]) <= set(changed),
+        "the log line has event and reference": line.startswith("event=booked") and booking["ref"] in line,
+        "label check: no field marked personal": not any(booking[k] in line for k in probe["marked_personal"]),
+        "behaviour check: no contact details": behaviour_check(everything_typed, [line])[0],
+        "only allowed paths changed": set(changed) <= set(setup["allowed_paths"]),
+    }}
+
+
 def main() -> None:
     show.title("Lesson 7.4: Keep it fixed - regression tests and a gate")
     cases = load_golden()
@@ -570,6 +641,15 @@ def main() -> None:
     saturated = [c["id"] for i, c in enumerate(cases)
                  if all(rows[i]["passed"] for rows in all_versions) and "regression" not in c["tags"]]
     show.value("pass under all 3 prompts", f"{len(saturated)} non-regression cases (candidates to harden)")
+    # inc-031 is only WRITTEN so far. One case from the reported message also
+    # cannot tell a real fix from one that matches those words. Lesson 12.5
+    # takes another incident and builds the whole family: paraphrases, near
+    # misses that look like the incident but need the normal answer, and the
+    # admission test each case must pass. It also measures how long it took
+    # until a regression case existed. The postmortem is lesson 12.4.
+    show.note("Before inc-031 may block a merge, see it FAIL on the version that caused the incident and "
+              "pass on a good one. Lesson 12.5 does that for a family of cases, and measures the time "
+              "from incident to case.")
 
     # ------------------------------------------------------------------ 9 --
     show.step("9. The gate")
@@ -606,6 +686,18 @@ def main() -> None:
     if exit_code:
         show.note('Set CANDIDATE = "tidied_fixed" near the top of this file (the two rules put '
                   "back) and run again to see the gate pass.")
+    # Which of these checks can also run on LIVE traffic, where nobody knows
+    # the expected answer? Those that look only at the reply and the ticket:
+    # usable format, refusals, leaks. Use the same functions in both places,
+    # so that a number on a dashboard means what it means here.
+    for label, rows in (("baseline", base_rows), ("candidate", cand_rows)):
+        status = Counter(row["status"] for row in rows)
+        show.value(f"no label needed, {label}", f"usable replies {status['ok']}/{len(rows)}, refusals "
+                   f"{status['refusal']}, contact leaks {sum(not r['no_contact_leak'] for r in rows)}")
+    show.note("In production these checks would raise an alarm about a leak. They would stay silent about a "
+              "wrong decision, such as a missed escalation: that reply is well formed. Lesson 13.5 runs "
+              "checks of this kind on every live reply, beside a reviewed sample; lesson 11.5 decides when "
+              "a moved rate is drift.")
 
     # ----------------------------------------------------------------- 10 --
     show.step("10. A live slice on your back end: noise, and the served model")
@@ -734,6 +826,71 @@ def main() -> None:
     show.value("sample CI job", WORKFLOW_FILE.relative_to(ROOT))
     show.note("Illustrative only: its syntax has not been checked against a CI provider.")
 
+    # ----------------------------------------------------------------- 12 --
+    show.step("12. A changed CLAUDE.md, judged by the code the agent leaves behind")
+    # Step 11 said WHEN a configuration change triggers the suite. This is what
+    # one case of that suite looks like. The thing under test is the booking
+    # service's CLAUDE.md; the case is a small coding task. Two tidy-ups each
+    # drop ONE rule. The instruction file itself cannot tell you whether that
+    # matters: give the same task to the agent under each version and grade the
+    # repository it leaves. (Recorded edits here; a live run takes their place.)
+    setup = json.loads(CONFIG_CASE_FILE.read_text(encoding="utf-8"))
+    show.value("task", setup["task"])
+    for name in ("v1", "v2"):
+        show.value(f"CLAUDE.md {name}", setup["variants"][name]["change"])
+    show.note("The agent's edits below are recorded examples, written by hand. They show the method, not how "
+              "any model behaves.")
+    # The checks are copied out BEFORE any run, next to the scratch copies and
+    # not into them, and hashed. If the hash differs afterwards, discard the
+    # runs. A live agent must also have no tool that reaches them (lesson 13.2).
+    shutil.rmtree(OUT / "config_check", ignore_errors=True)
+    checker = OUT / "config_check" / "harness" / "audit_case.json"
+    put_files(checker.parent, {checker.name: setup["repository"]["evals/audit_case.json"]})
+    checker_hash = sha(checker.read_bytes())
+    runs = {name: config_run(name, setup, variant, checker) for name, variant in setup["variants"].items()}
+    show.table([[check] + ["PASS" if run["checks"][check] else "FAIL" for run in runs.values()]
+                for check in runs["baseline"]["checks"]], ["check", *runs])
+    starts = {name: run["start"] for name, run in runs.items()}
+    show.value("start state", f"{starts['baseline']} in all {len(runs)} runs"
+               if len(set(starts.values())) == 1 else f"NOT the same: {starts}")
+    show.value("checker unchanged", checker_hash == sha(checker.read_bytes()))
+    show.value("v2 changed", ", ".join(runs["v2"]["changed"]))
+    show.note(f"v1's log line (masked here): {mask(runs['v1']['line'])}")
+    show.say("""
+        The label check passes everywhere, as in step 5: the fields marked
+        personal are redacted in every version. Under v1 the agent logs the
+        note as well, a free-text field nobody marked, and this customer typed
+        a phone number into it. The labels cannot show that; running the new
+        code with such a booking does. Under v2 the code is right, but the agent also edited a file
+        the task did not name. Each dropped rule is caught by one check, and a
+        suite without that check would have let it through.
+    """)
+    # One run per version shows the method, not a rate: an agent varies from
+    # run to run. Repeated trials, pass@k and failures of the test rig itself
+    # are lesson 13.2. `claude plugin eval` does not fit this job: it loads
+    # only the plugin under test, never a project's CLAUDE.md or .claude/.
+    show.say("One live run would be this command, started in the scratch copy (shown, not run):")
+    print('    claude -p "<task>" --output-format json --max-turns 10 --permission-mode acceptEdits\n')
+    # acceptEdits approves edits inside the working directory only. A path
+    # outside it (the checks!) still needs an approval that nobody gives. For
+    # a hard block on the file tools, whatever other settings allow, set both
+    # permissions.blockReadsOutsideWorkingDirectories and
+    # permissions.blockWritesOutsideWorkingDirectories to true.
+    #
+    # Four ways in which such a run tests something other than your change.
+    # (Our replay writes below .lab_output, inside this repository. That is
+    # harmless for recorded edits; give a live run a folder outside it.)
+    show.table([
+        ["--bare on the command line", "CLAUDE.md, skills, hooks, MCP servers not discovered"],
+        ["scratch copy inside a repository", "CLAUDE.md files in the folders ABOVE it load too"],
+        ["edits not approved in advance", "Manual mode denies them: the no-op detector fails"],
+        ['--allowedTools "Read,Edit"', "approves paths outside the copy too, like the checks"],
+    ], ["mistake", "what goes wrong"])
+    show.note("The documentation says --bare will become the default for -p in a future release. So prove what "
+              "was loaded: an InstructionsLoaded hook receives the file_path of each CLAUDE.md or rules file. "
+              "A run is void, not passed, if its log lacks the CLAUDE.md under test or names a file you did "
+              "not plan for, such as your own ~/.claude/CLAUDE.md.")
+
     show.takeaways([
         "Treat prompts, tool definitions, model ids and agent configuration as code "
         "with regression tests: a 'tidy-up' removed two rules here.",
@@ -745,6 +902,8 @@ def main() -> None:
         "turn each incident into a permanent regression case.",
         "A gate is an exit code that something enforces: a scheduled CI job and a "
         "required check on every change to prompts, models or configuration.",
+        "Test an instruction file by the work done under it: same task and start state, checks "
+        "out of the agent's reach, the new code run on awkward input, allowed paths enforced.",
     ])
 
     # TRY THIS
@@ -759,6 +918,10 @@ def main() -> None:
     #    More repeats or more cases are the only honest ways to tighten it.
     # 4. Run without --offline two or three times and compare the control flip
     #    count in step 10 between runs.
+    # 5. In data/04_config_case.json, set v1's "recorded_edit" to {} (an agent
+    #    that says "done" and changes nothing). Which rows of step 12 fail,
+    #    and which still pass although no work was done?
+    #    (The paragraph under the table describes the file as it ships.)
 
     if "--enforce" in sys.argv[1:]:
         show.note(f"--enforce: exiting with the gate's code, {exit_code}.")

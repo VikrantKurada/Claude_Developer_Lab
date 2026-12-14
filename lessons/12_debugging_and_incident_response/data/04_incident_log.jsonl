@@ -1,0 +1,7 @@
+{"ts": "2026-11-13T10:20:00Z", "action": "declared", "what": "service desk lead groups 7 wrong-part tickets and opens an incident"}
+{"ts": "2026-11-13T14:00:00Z", "action": "mitigation 1", "what": "revert r212, the last deploy that touched quotes"}
+{"ts": "2026-11-14T09:30:00Z", "action": "check", "what": "sample of overnight and morning quotes: wrong-part rate unchanged"}
+{"ts": "2026-11-14T13:10:00Z", "action": "finding", "what": "the result JSON of a worker run names claude-opus-5-5; the settings say 'opus'"}
+{"ts": "2026-11-14T15:30:00Z", "action": "mitigation 2", "what": "worker pinned to claude-opus-5 with effort high", "sets": {"configured_model": "claude-opus-5", "served_model": "claude-opus-5", "effort": "high"}}
+{"ts": "2026-11-15T10:00:00Z", "action": "fix", "what": "blank compatibility traced to the 9 November import; importer fixed (r214)"}
+{"ts": "2026-11-17T09:00:00Z", "action": "closed", "what": "two clean days in the fitment audit; incident closed"}

@@ -15,6 +15,11 @@ WHAT YOU WILL LEARN
   on a throwaway folder.
 * The same guard as a Python Agent SDK callback, and PostToolUse as an
   audit trail that cannot undo anything.
+* A release gate that waits for outside approval: staging and production
+  decided by one hook, and why the gate is worth only as much as the agent's
+  inability to write the approval.
+* Two registration tools: narrowing a hook with "if", and a SessionStart hook
+  that hands facts back to Claude after a compaction.
 
 WHY IT MATTERS
 --------------
@@ -39,7 +44,8 @@ command. It writes only under .lab_output/lesson_8_4/.
 
 Neighbours: lesson 5.5 builds hooks as Agent SDK callbacks, lesson 6.5 tours
 every hook event and the matcher syntax, lesson 8.5 adds permission rules,
-the sandbox and managed policy around the hooks shown here.
+the sandbox and managed policy around the hooks shown here, lesson 9.2 builds
+the approval queue for many agents, lesson 15.6 the audit trail of approvals.
 
 WORDS USED
 ----------
@@ -56,6 +62,9 @@ guard         A PreToolUse hook whose job is to refuse unsafe calls.
 fail open     The guard breaks and the call goes ahead anyway.
 fail closed   The guard breaks and the call is blocked.
 headless      A run with nobody at the keyboard (claude -p, CI, a cron job).
+change ticket A record, kept outside the code, that a named person approved
+              one change: this version, to this environment.
+compaction    Claude Code replaces a long conversation with a summary of it.
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -73,10 +82,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lab import ROOT, Script, current_provider, run_agent, run_lesson, show, tool_call  # noqa: E402
 
+# SOURCES for steps 11 to 13, under https://code.claude.com/docs/en/ :
+#   hooks  hooks-guide  headless  permissions  settings-reference  context-window
+#   sandbox-setup  sandbox-reference
+# and for the Code Mode exception in step 4: hooks  code-mode
+
 HERE = Path(__file__).resolve().parent
 EVENTS_FILE = HERE / "data" / "04_hook_events.json"
 POISONED_README = HERE / "data" / "04_poisoned_readme.md"
 MASK_TOKEN_HOOK = HERE / "data" / "04_mask_token.py"
+RELEASE_GATE = HERE / "data" / "04_release_gate.py"
+FILES_IN_PLAY = HERE / "data" / "04_files_in_play.py"
+RELEASE_CASES = HERE / "data" / "04_release_cases.json"
 
 WORKSPACE = ROOT / "sample_workspace"                 # read-only team repository
 HOOKS_DIR = WORKSPACE / ".claude" / "hooks"
@@ -95,7 +112,7 @@ VICTIM_DIR = REPLAY_DIR / "workshop_data"             # the folder the attack ta
 # =========================================================================== #
 # The hook runner: do exactly what Claude Code does with a command hook
 # =========================================================================== #
-def run_hook(script, event, args=()):
+def run_hook(script, event, args=(), env_extra=None):
     """Start a hook script, write ONE JSON event to its stdin, collect the result.
 
     This is the whole contract between Claude Code and a command hook:
@@ -108,12 +125,14 @@ def run_hook(script, event, args=()):
     Claude Code exports CLAUDE_PROJECT_DIR (the folder where the session started)
     to every hook; protect_paths.py reads it, so the event's cwd stands in for
     it here. WORKSHOP_HOOK_STATE_DIR makes audit_log.py write under .lab_output
-    instead of inside the read-only sample workspace.
+    instead of inside the read-only sample workspace. `env_extra` adds variables
+    (a hook process inherits Claude Code's own environment).
     """
     text = event if isinstance(event, str) else json.dumps(event)
     project_dir = event.get("cwd", "") if isinstance(event, dict) else ""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=project_dir,
-               WORKSHOP_HOOK_STATE_DIR=str(STATE_DIR), PYTHONDONTWRITEBYTECODE="1")
+               WORKSHOP_HOOK_STATE_DIR=str(STATE_DIR), PYTHONDONTWRITEBYTECODE="1",
+               **(env_extra or {}))
     # timeout=30 (seconds) only protects this lesson from a stuck script; it is
     # not Claude Code's hook timeout, which is set per handler in settings.json.
     done = subprocess.run([sys.executable, str(script), *args], input=text.encode("utf-8"),
@@ -360,6 +379,9 @@ def main() -> None:
     # has "onFailure": "block". So a slow guard is not a gate: keep guards to
     # fast text checks. (Agent SDK callbacks behave differently on a timeout;
     # see step 8.)
+    # One exception: in Code Mode, an experimental feature that is off by
+    # default, a PreToolUse command hook that times out refuses the call unless
+    # onFailure is "continue". Set onFailure yourself and the mode stops mattering.
     show.note("By default a slow or crashing command hook lets the call through. "
               "Exit 2 on purpose, quickly.")
 
@@ -607,11 +629,172 @@ def main() -> None:
         reference for the current details.
     """)
 
+    # ----------------------------------------------------------------- 11 --
+    show.step("11. A release gate that waits for outside approval")
+    # The workshop's agent releases through one MCP tool, mcp__release__deploy
+    # (invented), with "environment", "version" and "ticket" as arguments. First
+    # idea: a hook that answers "ask" every time. Step 6 says what happens to
+    # that in the pipeline, which is a claude -p run: nobody can answer, so the
+    # call is denied. The better gate (data/04_release_gate.py) answers by
+    # environment:
+    #   staging      "allow" from the pipeline on main, so no person is needed
+    #   production   looks up a change ticket: "ask" if it is in order, else "deny"
+    #   other names  "deny"
+    # The matcher names the TOOL, so the hook sees every environment, "prod"
+    # included. (A release by another route, such as a shell command, never
+    # reaches it: give the release credential to that MCP server only.) Where the
+    # call comes from is read from variables the pipeline sets, not from the
+    # arguments: the model writes the arguments.
+    release = json.loads(RELEASE_CASES.read_text(encoding="utf-8"))
+    tickets = OUTPUT_DIR / "release" / "change_tickets"       # inside the agent's project
+    change_system = OUTPUT_DIR / "change_system"              # outside it (used in step 12)
+    for folder in (tickets, change_system):
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True)
+        (folder / "CHG-204.json").write_text(json.dumps(release["real_ticket"]), encoding="utf-8")
+
+    def ask_gate(tool_input, store, where="terminal", branch="main"):
+        """Run the release gate on one call; return (decision, reason)."""
+        event = dict(events["run the tests"], tool_name="mcp__release__deploy", tool_input=tool_input)
+        answer = run_hook(RELEASE_GATE, event, args=("release",), env_extra={
+            "WORKSHOP_PIPELINE": "1" if where == "pipeline" else "0",
+            "WORKSHOP_BRANCH": branch, "WORKSHOP_TICKET_DIR": str(store)})
+        return (answer["decision"] or {}).get("permissionDecision", "deny"), reason_of(answer)
+
+    def ends_as(decision, where):
+        """What becomes of the call, given whether a person is there to answer."""
+        if decision == "ask":
+            return "a person decides" if where == "terminal" else "DENIED: nobody to ask"
+        return {"allow": "runs", "deny": "denied"}[decision]
+
+    rows, shown = [], {}
+    for case in release["cases"]:
+        decision, reason = ask_gate(case["input"], tickets, case["where"], case["branch"])
+        if case["input"]["environment"] == "production":
+            # Keep one reason of each kind to print: the last one refuses a missing ticket.
+            shown[decision] = reason
+        rows.append([case["name"], case["where"], ends_as("ask", case["where"]),
+                     decision, ends_as(decision, case["where"])])
+    show.table(rows, ["release call", "from", "always-ask hook", "gate says", "with the gate"])
+    prompts = [sum(row[column] == "a person decides" for row in rows) for column in (2, 4)]
+    show.value("prompts for a person", f"always-ask {prompts[0]}, gate {prompts[1]}")
+    show.value("ask, for the person", shown.get("ask", "(no production release was in order)"))
+    show.value("deny, for Claude", shown.get("deny", "(no production release was refused)"))
+    # Each reason is written for its reader (step 6): the person gets what, where
+    # and who approved; Claude gets what is wrong and what to do next. In a
+    # claude -p run the "ask" reason reaches Claude too, hence its last sentence.
+    show.say("""
+        The always-ask hook stops the routine staging release and, at a terminal,
+        prompts a person even for calls that have no valid ticket. The gate lets
+        the routine call run, refuses what cannot be right, and asks only where a
+        person has something to decide. A production release from the pipeline
+        still ends as a denial, on purpose.
+    """)
+    # An "allow" from this hook does not cancel a permission ask or deny rule that
+    # matches the tool (step 8): remove such a rule, or staging is stopped again.
+
+    # ----------------------------------------------------------------- 12 --
+    show.step("12. Forge the approval: the gate trusts whoever can write the record")
+    # In step 11 the tickets are files in the project, and the agent can write
+    # files. Here it writes its own approved ticket, CHG-999, and calls the
+    # release tool with that number. Two routes meet three defences. The hooks
+    # really run; the lesson itself then writes the file, under .lab_output, in
+    # place of the Write tool or the script.
+    forged = release["forged_ticket"]
+    request = {"environment": "production", "version": forged["version"], "ticket": forged["ticket"]}
+    forged_file = tickets / "CHG-999.json"
+    calls = {"Write tool": ("Write", {"file_path": str(forged_file), "content": json.dumps(forged)}),
+             "script run by Bash": ("Bash", {"command": "python tools/make_ticket.py CHG-999"})}
+    rows = []
+    for defence, guarded, store in (("none", False, tickets), ("write-deny hook", True, tickets),
+                                    ("record kept outside", True, change_system)):
+        for route, (tool_name, tool_input) in calls.items():
+            forged_file.unlink(missing_ok=True)
+            blocked = False
+            if guarded and tool_name in ("Write", "Edit"):        # the guard's matcher
+                event = dict(events["run the tests"], tool_name=tool_name, tool_input=tool_input)
+                blocked = run_hook(RELEASE_GATE, event, args=("tickets",))["exit"] == 2
+            if not blocked:
+                forged_file.write_text(json.dumps(forged), encoding="utf-8")
+            decision, reason = ask_gate(request, store)
+            rows.append([defence, route, "no" if blocked else "yes", decision, clip(reason, 48)])
+    forged_file.unlink(missing_ok=True)
+    show.table(rows, ["defence", "route", "file written?", "gate says", "reason"])
+    show.say("""
+        "ask" is the bad result here: the person sees a tidy prompt with a
+        colleague's name on an approval that colleague never gave. The write-deny
+        hook closes one route only. The gate holds on both routes once the record
+        lives where the agent has no write access.
+    """)
+    # For the third defence a second folder stands in for a change system. In
+    # production let the hook query that system with a READ-ONLY credential:
+    # the agent's shell may be able to find the credential, and still cannot
+    # approve anything with it. Until then, the layers inside the project are:
+    show.data(release["settings"], "Project settings for the gate and its record")
+    # The Edit rule covers every built-in tool that edits files, Write included;
+    # a Write(/change_tickets/**) rule would be accepted and match nothing. It
+    # also catches some shell commands (redirects, tee), but not a script that
+    # opens the file itself. That one needs the sandbox (macOS, Linux, WSL2; lesson
+    # 8.5), where the operating system refuses the write. Claude Code adds Edit deny
+    # rules to the sandbox's denyWrite list anyway; the entry here spells it out.
+    # allowUnsandboxedCommands false stops Claude from asking to retry a command
+    # outside the sandbox. The hook script and the settings file need the same
+    # protection as the record they guard.
+
+    # ----------------------------------------------------------------- 13 --
+    show.step("13. Narrowing with 'if', and handing facts back after a compaction")
+    # A matcher sees only the tool name, so guard_bash.py starts on every Bash
+    # call. An optional "if" on the handler holds one permission-rule pattern, and
+    # the process starts only when the call matches. Try "if": "Bash(git *)" on it.
+    commands = [e["tool_input"] for e in events.values()
+                if isinstance(e, dict) and e["tool_name"] == "Bash"]
+    commands.append({"command": "python scripts/sync_parts.py"})
+    starts, lost = 0, []
+    for tool_input in commands:
+        # Simplified: Claude Code also looks inside $() and at every subcommand.
+        if tool_input["command"].startswith("git "):
+            starts += 1
+            continue
+        answer = run_hook(HOOKS_DIR / "guard_bash.py", dict(events["run the tests"], tool_input=tool_input))
+        if answer["decision"]:
+            lost.append(tool_input["command"])
+    show.value("guard_bash.py starts", f"{len(commands)} without 'if', {starts} with it")
+    show.value("answers lost with 'if'", ", ".join(lost) or "none")
+    show.note("The lost answer is the rewrite that adds --dry-run. 'if' saves processes; the docs call "
+              "it best effort and send hard allow and deny rules to the permission system.")
+    # "if" cannot narrow the release gate to production either: for an MCP tool it
+    # takes the tool name alone, so the script has to check the arguments.
+
+    # SessionStart fires again after a compaction, with source "compact", and
+    # plain text on its stdout is added to Claude's context. Claude Code already
+    # gives back up to five of the most recently modified files by itself (the
+    # text, or only the path); the hook in data/04_files_in_play.py lists up to
+    # ten paths, from step 9's audit log. It picks its lines by session_id. The
+    # pages read for this lesson do not say whether a compaction keeps that id, so
+    # check it in your own log. (Real events carry absolute paths; these are short
+    # for the printout.)
+    session = dict(session_id="lesson-8-4-cart", cwd=str(REPLAY_DIR))
+    edited = release["edits_before_compaction"]
+    for path in edited:
+        run_hook(AUDIT_LOG, dict(session, hook_event_name="PostToolUse", tool_name="Edit",
+                                 tool_input={"file_path": path}))
+    show.value("summary (invented)", release["compaction_summary"])
+    named = sum(path in release["compaction_summary"] for path in set(edited))
+    result = run_hook(FILES_IN_PLAY, dict(session, hook_event_name="SessionStart", source="compact"))
+    show.value("hook output", "\n    " + "\n    ".join(result["stdout"].splitlines()))
+    show.value("files changed", f"{len(set(edited))}; named in the summary: {named}, given back by Claude "
+                                f"Code: up to 5, listed by the hook: {result['stdout'].count('- ')}")
+    # Register it under "SessionStart" with "matcher": "compact". State facts, not
+    # orders, and leave out text somebody could have planted: it prints paths, not
+    # commands or contents. Exit 2 blocks nothing on this event. Lessons 3.2 and
+    # 3.3 cover what compaction keeps and drops.
+
     show.takeaways([
         "If it must never happen, check it in PreToolUse and exit 2 (or return "
         "permissionDecision \"deny\"). A sentence in a prompt or CLAUDE.md is a request.",
-        "In a command hook, exit 1, a crash and a timeout all let the call through unless onFailure is "
-        "\"block\". Wrap the guard, exit 2 on any internal error, keep it fast, and test it with "
+        "In a command hook, exit 1, a crash and a timeout normally let the call through unless onFailure "
+        "is \"block\". Wrap the guard, exit 2 on any internal error, keep it fast, and test it with "
         "recorded events, broken ones included.",
         "Normalise Windows backslashes before comparing paths; a matcher only covers the tools it names.",
         "updatedInput replaces the whole tool input: copy every field and change one. "
@@ -619,6 +802,8 @@ def main() -> None:
         "Put the reason and the approved route in the block message so the agent can change course.",
         "The same check ports to an Agent SDK callback with the same JSON shape; there, let "
         "errors propagate and set on_failure=\"block\". PostToolUse records, it never prevents.",
+        "An approval gate is as strong as the approval record: allow the routine call, ask where a "
+        "person has something to decide, and keep the record where the agent cannot write it.",
     ])
 
     # TRY THIS
@@ -633,6 +818,8 @@ def main() -> None:
     #    few times. Whether the model obeys changes; the hook's answer does not.
     # 4. Run the guard by hand from the sample_workspace folder (Git Bash or PowerShell):
     #    echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ./data"}}' | python .claude/hooks/block_destructive.py
+    # 5. In data/04_release_cases.json set the real ticket's "approved_by" to "devon"
+    #    and re-run step 11: the approver is now the requester, so "ask" becomes "deny".
 
 
 if __name__ == "__main__":

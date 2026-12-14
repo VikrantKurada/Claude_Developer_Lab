@@ -1,0 +1,35 @@
+{
+  "about": "Three SIMULATED identity providers, written for lesson 15.5. Each key pair is a toy 512-bit RSA key made for this file: real providers use 2048 bits or more. These keys sign nothing outside the lesson.",
+  "providers": [
+    {
+      "name": "cluster",
+      "what": "the workshop's Kubernetes cluster (simulated)",
+      "issuer_url": "https://oidc.spoke-sprocket.example/cluster/prod",
+      "registered": true,
+      "kid": "cluster-2026-a",
+      "n": "a743a549e0657a3da65df7af3195ce4abf444bfa8bcf22d4b7cdfd0d2ab110a0015d799ef7b42873f604d9679357f8164c0af738005047304bf532636b3bf1f7",
+      "e": 65537,
+      "d": "1ba5429c834a427a0e1559eacaf747b1730b86c3527859f96ea7cd3b6fe2f42c3998de4fd316c85def07afa7bcca01123a01884428b4e299b5b785588c80029"
+    },
+    {
+      "name": "ci",
+      "what": "the CI service that runs the team's workflows (simulated)",
+      "issuer_url": "https://token.actions.githubusercontent.com",
+      "registered": true,
+      "kid": "ci-2026-a",
+      "n": "c504a0a9a6a97e119d2339b772a142d20b165246a831ab7cf6f459d64f7cd401cc8fa4e3555525aca70dd450fc17c98bcebeb934bf16f4e835b4ea30db850d9f",
+      "e": 65537,
+      "d": "df40d72e6785392e8c7a163522d849f7ea4869035824b0c6f2b101fc3026abb540a48a80c49f20ecf92324bd4adcfb53c3b5e8e105c06e8c095b89aa2d7ebf1"
+    },
+    {
+      "name": "stranger",
+      "what": "an issuer somebody else runs; the organisation never registered it",
+      "issuer_url": "https://token.actions.githubusercontent.com.attacker.example",
+      "registered": false,
+      "kid": "stranger-1",
+      "n": "e463e544c1341bc87aff6f65df5797107ba9b5314502e4406a8a20237f61957566b1db15d9dcd6b5c524ae9b8c02a0f751eaa337d73160f452312c02c7f04a1b",
+      "e": 65537,
+      "d": "11e11a212c48d285facf055f01c17f237cb2d7eaeffe9e74c68262aab4bda47003093d4c331af769242ceef798e8e80c6d81f8c8e7a2c12764cd577f0bdf2bb1"
+    }
+  ]
+}

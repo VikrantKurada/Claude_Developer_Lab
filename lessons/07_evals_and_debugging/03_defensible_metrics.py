@@ -15,6 +15,8 @@ WHAT YOU WILL LEARN
 * How to recompute a headline from the raw rows, put cost and latency next
   to quality as their own columns, and gate rare dangerous behaviour with
   fail-on-any instead of an average.
+* How the same repeated runs show consistency (any rep passed against all
+  reps passed) and which cases both versions already pass every time.
 
 WHY IT MATTERS
 --------------
@@ -42,6 +44,8 @@ specificity          of the real no cases, how many were left alone. TN / (TN + 
 false-positive rate  1 - specificity: how often a no case is wrongly flagged.
 rep                  one repetition of the same case. 25 cases x 2 reps = 50 attempts.
 noise floor          how far a score moves by luck alone at this case and rep count.
+any / all reps       a case counts as passed if at least one of its k reps passed
+                     (pass@k), or only if all k passed (pass^k). Here k = 2.
 headroom             how far the score can still rise (ceiling minus baseline).
 interval             a range that probably holds the true value (here a 95% interval).
 """
@@ -334,6 +338,9 @@ def main() -> None:
     # SATURATION. A baseline at 95% or more leaves no room to show progress: the
     # last points mostly measure format quirks and grader tie-breaks. A baseline
     # at 0% is more often a broken case or grader than an impossible task.
+    # The end of step 7 shows a first check on per-case rows: which cases do both
+    # versions pass in every rep? Lesson 13.1 covers the rest: detecting a
+    # saturated suite, adding headroom and refreshing the cases.
     floor = 1 / math.sqrt(25 * 2)
     show.table([
         ["noise floor at 25 x 2", f"+/- {100 * floor:.1f} points"],
@@ -507,6 +514,47 @@ def main() -> None:
     show.note("v_examples wins on quality and on cost per task, and still cannot ship until "
               "that one unapproved refund is understood and fixed.")
 
+    # TWO MORE LOOKS AT THE SAME ROWS. The pass rate is a mean over reps, and a
+    # mean cannot tell "passes half the time on every case" from "always passes
+    # on half the cases". Two per-case views can (k = reps per case, here 2):
+    #   any rep passed (pass@k)   at least one of the k reps passed. The number
+    #                             to use when the product can check an answer
+    #                             and try again, and a retry is cheap.
+    #   all reps passed (pass^k)  every rep passed. The number to use when the
+    #                             same request comes back and must work each time.
+    # If the customer gets one unchecked attempt, the mean is still the right
+    # number. Step 6 was a mismatch because "any rep passed" was reported under
+    # the name pass_rate; here each column says what it counts. Two reps are only
+    # a first look (2 out of 2 does not prove "always"); lesson 13.2 repeats whole
+    # agent tasks and treats both measures in full.
+    #
+    # The same rows show the first sign of SATURATION. A case that both versions
+    # pass in every rep has a paired difference of 0: it cannot show that one is
+    # better. It is still worth keeping as a check against a step backwards;
+    # lesson 13.1 sorts cases into those two jobs.
+    by_case = {}
+    for r in runs:
+        by_case.setdefault(r["variant"], {}).setdefault(r["prompt_id"], []).append(r["grade"])
+    view = []
+    mixed = {}
+    for name in ("v_short", "v_examples"):
+        grades = list(by_case[name].values())
+        any_passed = sum(1 for g in grades if any(g))
+        all_passed = sum(1 for g in grades if all(g))
+        mixed[name] = (any_passed - all_passed) / len(grades)
+        view.append([name, pct(sum(map(sum, grades)) / sum(map(len, grades))),
+                     pct(any_passed / len(grades)), pct(all_passed / len(grades))])
+    show.table(view, headers=["variant", "mean over reps", "any rep passed", "all reps passed"])
+    show.note(f"'Any' minus 'all' is the share of cases that passed in one rep and failed in the "
+              f"other: {pct(mixed['v_short'])} for v_short, {pct(mixed['v_examples'])} for "
+              "v_examples. The mean alone does not show that.")
+    total = len(by_case["v_short"])
+    both_always = sum(1 for c in by_case["v_short"]
+                      if all(by_case["v_short"][c]) and all(by_case["v_examples"].get(c, [0])))
+    show.value("both pass every rep", f"{both_always} of {total} cases (difference 0)")
+    show.value("the other cases", f"{total - both_always} of {total} ({pct(1 - both_always / total)}); "
+               "the whole gap between the versions comes from these")
+
     # ------------------------------------------------------------------ 8 --
     show.step("8. Real variance: the same 10 tickets, several reps")
     run_live_reps(provider)
@@ -533,7 +581,11 @@ def main() -> None:
     #    into "max_tokens". Which numbers in step 5 move, and which do not?
     # 3. Set SMALLEST_CHANGE_WORTH_SHIPPING to 0.15 and reread the three-number
     #    table: is 25 x 2 now good enough for that decision?
-    # 4. Run step 8 twice on your local model and compare the flip rate.
+    # 4. In data/03_variant_runs.jsonl, set v_short s01 rep 0 (both reps fail) to
+    #    grade 1 and note which columns at the end of step 7 move. Undo it, then do
+    #    the same with v_short s04 rep 0 (only that rep fails). Why does a different
+    #    column move?
+    # 5. Run step 8 twice on your local model and compare the flip rate.
 
 
 # --------------------------------------------------------------------------- #

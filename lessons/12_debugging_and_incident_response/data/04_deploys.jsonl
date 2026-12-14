@@ -1,0 +1,5 @@
+{"ts": "2026-10-29T15:05:00Z", "release": "r210", "what": "quote worker: clearer wording for the labour line"}
+{"ts": "2026-11-03T10:20:00Z", "release": "r211", "what": "booking: correct opening hours for public holidays"}
+{"ts": "2026-11-06T16:40:00Z", "release": "r212", "what": "quote e-mail template: new footer and part-name formatting", "candidate": "deploy", "label": "release r212 (e-mail template)", "sets": {"r212": true}}
+{"ts": "2026-11-13T14:00:00Z", "release": "r213", "what": "revert of r212", "sets": {"r212": false}}
+{"ts": "2026-11-15T10:00:00Z", "release": "r214", "what": "catalogue importer rejects unknown columns; catalogue imported again", "sets": {"catalogue_blank": false}}

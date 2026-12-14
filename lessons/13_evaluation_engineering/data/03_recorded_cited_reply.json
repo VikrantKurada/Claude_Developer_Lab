@@ -1,0 +1,48 @@
+{
+  "note": "RECORDED EXAMPLE, written for this lesson to show the shape of a reply that cites search_result blocks. It is illustrative, not a measurement of any model. The last text block is an uncited claim placed there on purpose.",
+  "question": "q16",
+  "response": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "The crank arm bolts are tightened to 40 Nm",
+        "citations": [
+          {
+            "type": "search_result_location",
+            "source": "kb://trq-2",
+            "title": "Torque table",
+            "cited_text": "Tighten the crank arm bolts to 40 Nm.",
+            "search_result_index": 1,
+            "start_block_index": 0,
+            "end_block_index": 1
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": ", and "
+      },
+      {
+        "type": "text",
+        "text": "the rear axle of the Volta e-bike is tightened to 35 Nm",
+        "citations": [
+          {
+            "type": "search_result_location",
+            "source": "kb://trq-3",
+            "title": "Torque table",
+            "cited_text": "Tighten the rear axle of the Volta e-bike to 35 Nm.",
+            "search_result_index": 0,
+            "start_block_index": 0,
+            "end_block_index": 1
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": ". Check the axle again after the first 100 km."
+      }
+    ],
+    "stop_reason": "end_turn"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "_about": [
+    "The degradation ladder of the Spoke & Sprocket service desk, for lesson 10.1.",
+    "'classes' are the kinds of request the desk handles. Each has its own ladder: the rungs it",
+    "may fall to, best first. A rung that is not listed is not allowed for that class.",
+    "'worlds' are the outage drills: what is up, how old the cached answers are, how much room",
+    "the queue has and whether staff are on shift. Everything here is made up for the lesson."
+  ],
+  "rungs": {
+    "primary": "the normal path: the usual model with its tools",
+    "smaller_model": "the next model down that passed this request's eval",
+    "reduced_feature": "a model without the tools: take the details, promise nothing",
+    "cached_answer": "the last good answer, shown with its age",
+    "queue": "accept the request now, answer later (lesson 10.3)",
+    "human": "hand over to a member of staff",
+    "honest_error": "say plainly that it cannot be done now, with a reference"
+  },
+  "classes": [
+    {"name": "opening_hours", "needs_tools": false, "max_cache_age_min": 1440,
+     "ladder": ["primary", "smaller_model", "cached_answer", "human"]},
+    {"name": "book_a_repair", "needs_tools": true, "max_cache_age_min": 0,
+     "ladder": ["primary", "smaller_model", "reduced_feature", "queue", "human"]},
+    {"name": "parts_price", "needs_tools": true, "max_cache_age_min": 60,
+     "ladder": ["primary", "smaller_model", "cached_answer", "queue"]},
+    {"name": "safety_recall", "needs_tools": true, "max_cache_age_min": 0,
+     "ladder": ["primary", "human"]},
+    {"name": "night_summaries", "needs_tools": false, "max_cache_age_min": 0,
+     "ladder": ["primary", "queue"]}
+  ],
+  "worlds": [
+    {"name": "primary model: breaker open", "primary_model": false, "smaller_model": true, "tools": true,
+     "cache_age_min": {"opening_hours": 30, "parts_price": 20}, "queue_free": 40, "staff_on_shift": true},
+    {"name": "booking system down", "primary_model": true, "smaller_model": true, "tools": false,
+     "cache_age_min": {"opening_hours": 30, "parts_price": 20}, "queue_free": 40, "staff_on_shift": true},
+    {"name": "no model at all, Saturday 10:00", "primary_model": false, "smaller_model": false, "tools": true,
+     "cache_age_min": {"opening_hours": 200, "parts_price": 200}, "queue_free": 40, "staff_on_shift": true},
+    {"name": "no model at all, 02:00", "primary_model": false, "smaller_model": false, "tools": true,
+     "cache_age_min": {"opening_hours": 900, "parts_price": 900}, "queue_free": 0, "staff_on_shift": false}
+  ],
+  "reduced_mode": {
+    "system": "You are the service desk assistant of Spoke & Sprocket, a bicycle workshop. The booking system cannot be reached right now, so you CANNOT check the calendar or confirm a slot. In at most three sentences: repeat back what the customer wants (the problem and the day they prefer), and tell them a member of staff will confirm a time by text message within one working hour. Do not promise or suggest a time.",
+    "customer": "Hi, my rear brake is rubbing and I need it sorted before Friday. Can you book me in for Thursday morning?",
+    "scripted_reply": "Thanks for getting in touch. I have noted a rubbing rear brake, to be fixed before Friday, with Thursday morning as your preferred time. Our booking system cannot be reached at the moment, so I am not able to reserve a slot myself: a member of staff will text you within one working hour to agree a time.",
+    "next_rung_message": "We have your request (rear brake, before Friday). A member of staff will text you to agree a time."
+  }
+}

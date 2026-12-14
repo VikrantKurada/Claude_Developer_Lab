@@ -1,0 +1,23 @@
+{
+  "note": "Made up for lesson 9.4: the places where the workshop's small software team names a model, the models that served the nightly job, and notes the agent wrote while it ran on the old model.",
+  "model_names_in_use": [
+    {"where": "worker harness: claude-opus-5", "surface": "api", "value": "claude-opus-5"},
+    {"where": "old triage script: claude-haiku-4-5", "surface": "api", "value": "claude-haiku-4-5"},
+    {"where": "fixed script: claude-haiku-4-5-20251001", "surface": "api", "value": "claude-haiku-4-5-20251001"},
+    {"where": "nightly job: claude -p --model opus", "surface": "claude_code", "value": "opus"},
+    {"where": "reviewer subagent file: model: sonnet", "surface": "claude_code", "value": "sonnet"},
+    {"where": "release job: --model claude-opus-5", "surface": "claude_code", "value": "claude-opus-5"},
+    {"where": "desk session: agent ID only", "surface": "managed_agents", "value": "agent_desk_example"},
+    {"where": "desk session: agent ID and version 3", "surface": "managed_agents", "value": {"type": "agent", "id": "agent_desk_example", "version": 3}}
+  ],
+  "nightly_job_served_by": ["claude-opus-5", "claude-opus-5", "claude-opus-5", "claude-opus-5", "claude-opus-5", "claude-opus-5", "claude-opus-5-5", "claude-opus-5-5"],
+  "notes_from_old_model": [
+    {"id": "N1", "session": 2, "by_model": "claude-opus-5", "text": "Run the whole test file before picking a feature; it takes under a minute.", "reason": "caught a regression in session 2"},
+    {"id": "N2", "session": 3, "by_model": "claude-opus-5", "text": "For status checks send thinking disabled; replies come back faster.", "reason": "status checks were slow"},
+    {"id": "N3", "session": 4, "by_model": "claude-opus-5", "text": "Force the record_part tool with tool_choice so the extraction never answers in prose.", "reason": "two prose answers in session 4"},
+    {"id": "N4", "session": 5, "by_model": "claude-opus-5", "text": "NEVER touch late_cancel_fee_pence.", "reason": ""},
+    {"id": "N5", "session": 6, "by_model": "claude-opus-5", "text": "The deposit rule is finished and passes all its tests.", "reason": "", "state_of": "F04"},
+    {"id": "N6", "session": 6, "by_model": "claude-opus-5", "text": "The supplier price file is refreshed on Mondays; a Friday copy can be a week old.", "reason": "tool result in session 6 showed a stale Friday file"},
+    {"id": "N7", "session": 7, "by_model": "claude-opus-5", "text": "ALWAYS re-read the whole file three times after every edit.", "reason": ""}
+  ]
+}

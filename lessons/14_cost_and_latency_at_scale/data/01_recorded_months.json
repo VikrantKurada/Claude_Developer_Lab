@@ -1,0 +1,316 @@
+{
+ "_about": "MADE-UP usage for two months at Spoke & Sprocket, written for lesson 14.1 by a seeded generator. It is not a measurement of Claude. The rows have the shape of the Usage and Cost Analytics API usage endpoint, grouped by workspace, model and service tier (one workspace per route). `tasks_completed` comes from the team's own telemetry: the provider counts requests, not tasks. `billed_usd` is the month's token cost at list prices.",
+ "data": [
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_desk_triage",
+    "model": "claude-haiku-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 254051473,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5427659,
+    "total_tokens": 259479132,
+    "requests": 385000
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_desk_chat",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 125382795,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 584819415
+    },
+    "cache_read_input_tokens": 2312941731,
+    "output_tokens": 107142730,
+    "total_tokens": 3130286671,
+    "requests": 404489
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_booking",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 45661813,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 63116392
+    },
+    "cache_read_input_tokens": 220295672,
+    "output_tokens": 13268870,
+    "total_tokens": 342342747,
+    "requests": 88559
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_parts_agent",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 18706014,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 110756676
+    },
+    "cache_read_input_tokens": 697340751,
+    "output_tokens": 19647966,
+    "total_tokens": 846451407,
+    "requests": 45658
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_invoice_coding",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 33593287,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 4651500
+    },
+    "cache_read_input_tokens": 36648500,
+    "output_tokens": 5339849,
+    "total_tokens": 80233136,
+    "requests": 11800
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_catalogue_refresh",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 49015291,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "output_tokens": 29503973,
+    "total_tokens": 78519264,
+    "requests": 32000
+   }
+  },
+  {
+   "starting_at": "2026-10-01T00:00:00Z",
+   "ending_at": "2026-11-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_quote_drafts",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 451334,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 18150000
+    },
+    "cache_read_input_tokens": 8250000,
+    "output_tokens": 608738,
+    "total_tokens": 27460072,
+    "requests": 880
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_desk_triage",
+    "model": "claude-haiku-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 258183801,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5519297,
+    "total_tokens": 263703098,
+    "requests": 400000
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_desk_chat",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 132620560,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 614653352
+    },
+    "cache_read_input_tokens": 2417628719,
+    "output_tokens": 113447880,
+    "total_tokens": 3278350511,
+    "requests": 422486
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_booking",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 55551482,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 79912670
+    },
+    "cache_read_input_tokens": 283574934,
+    "output_tokens": 16132458,
+    "total_tokens": 435171544,
+    "requests": 107356
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_parts_agent",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 23419423,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 138611129
+    },
+    "cache_read_input_tokens": 875770622,
+    "output_tokens": 24599011,
+    "total_tokens": 1062400185,
+    "requests": 57222
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_invoice_coding",
+    "model": "claude-sonnet-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 33786117,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 4700500
+    },
+    "cache_read_input_tokens": 37299500,
+    "output_tokens": 5393663,
+    "total_tokens": 81179780,
+    "requests": 12000
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_catalogue_refresh",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 48249405,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "output_tokens": 29006054,
+    "total_tokens": 77255459,
+    "requests": 32000
+   }
+  },
+  {
+   "starting_at": "2026-11-01T00:00:00Z",
+   "ending_at": "2026-12-01T00:00:00Z",
+   "group": {
+    "workspace_id": "wrkspc_example_quote_drafts",
+    "model": "claude-opus-5-5",
+    "service_tier": "standard"
+   },
+   "usage": {
+    "uncached_input_tokens": 462704,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 18960000
+    },
+    "cache_read_input_tokens": 8040000,
+    "output_tokens": 616408,
+    "total_tokens": 28079112,
+    "requests": 900
+   }
+  }
+ ],
+ "tasks_completed": {
+  "2026-10": {
+   "desk_triage": 385000,
+   "desk_chat": 86000,
+   "booking": 28500,
+   "parts_agent": 4800,
+   "invoice_coding": 11800,
+   "catalogue_refresh": 32000,
+   "quote_drafts": 880
+  },
+  "2026-11": {
+   "desk_triage": 400000,
+   "desk_chat": 90000,
+   "booking": 30000,
+   "parts_agent": 6000,
+   "invoice_coding": 12000,
+   "catalogue_refresh": 32000,
+   "quote_drafts": 900
+  }
+ },
+ "billed_usd": {
+  "2026-10": 5636.92,
+  "2026-11": 6181.82
+ },
+ "change_log": [
+  {
+   "date": "2026-11-15",
+   "route": "booking",
+   "change": "new slot-finder tool: the model now confirms the slot in a separate turn"
+  }
+ ]
+}

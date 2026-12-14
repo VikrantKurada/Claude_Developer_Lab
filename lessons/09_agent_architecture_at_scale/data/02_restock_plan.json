@@ -1,0 +1,55 @@
+{
+  "note": "Made up for this lesson: the weekly restock the parts agent proposes at 09:12.",
+  "id": "P-1",
+  "agent": "parts-1",
+  "minute": 12,
+  "tolerance": 0.1,
+  "lines": [
+    {
+      "line": 1,
+      "supplier": "Northgate Tyres",
+      "amount_gbp": 120
+    },
+    {
+      "line": 2,
+      "supplier": "Kettle Chains",
+      "amount_gbp": 140
+    },
+    {
+      "line": 3,
+      "supplier": "Brightside Lamps",
+      "amount_gbp": 140
+    },
+    {
+      "line": 4,
+      "supplier": "Harrow Cables",
+      "amount_gbp": 280
+    },
+    {
+      "line": 5,
+      "supplier": "Pedalworks",
+      "amount_gbp": 140
+    },
+    {
+      "line": 6,
+      "supplier": "Northgate Tyres",
+      "amount_gbp": 280
+    },
+    {
+      "line": 7,
+      "supplier": "Kettle Chains",
+      "amount_gbp": 140
+    },
+    {
+      "line": 8,
+      "supplier": "Brightside Lamps",
+      "amount_gbp": 110
+    },
+    {
+      "line": 9,
+      "supplier": "Harrow Cables",
+      "amount_gbp": 280
+    }
+  ],
+  "total_gbp": 1630
+}

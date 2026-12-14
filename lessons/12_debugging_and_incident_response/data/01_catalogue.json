@@ -1,0 +1,1660 @@
+{
+ "note": "Made-up parts catalogue of Spoke & Sprocket. 'since' is the snapshot an item first appears in: snapshot a holds the 'a' items, snapshot b holds all of them. Prices in pence (price list p1); price_list_p2 overrides a few of them.",
+ "price_list_p2": {
+  "TY-520": 3500,
+  "TB-930": 1050,
+  "CH-530": 3700,
+  "TY-240": 6150,
+  "TB-230": 700
+ },
+ "items": [
+  {
+   "sku": "BD-220",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "160 mm",
+   "fits": [
+    "Volt City",
+    "Volt Tour",
+    "Volt Step"
+   ],
+   "price_pence": 2850,
+   "stock": 7,
+   "bin": "B-23/3",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BD-240",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "203 mm",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 3700,
+   "stock": 14,
+   "bin": "E-23/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BD-520",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "180 mm",
+   "fits": [
+    "Terra 27",
+    "Terra Kids"
+   ],
+   "price_pence": 4250,
+   "stock": 6,
+   "bin": "B-22/1",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BD-540",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "203 mm",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 3200,
+   "stock": 14,
+   "bin": "E-04/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BD-720",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "140 mm",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon",
+    "Strada Flat"
+   ],
+   "price_pence": 3850,
+   "stock": 12,
+   "bin": "D-09/2",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BD-740",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "160 mm",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 4400,
+   "stock": 7,
+   "bin": "D-12/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BD-920",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "160 mm",
+   "fits": [
+    "Metro 3",
+    "Metro Step"
+   ],
+   "price_pence": 3900,
+   "stock": 7,
+   "bin": "B-13/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BD-940",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "rotor",
+   "variant": "180 mm",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 4700,
+   "stock": 13,
+   "bin": "B-16/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BH-210",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake hose kit",
+   "variant": "standard",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 2850,
+   "stock": 5,
+   "bin": "D-18/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BH-510",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake hose kit",
+   "variant": "standard",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 1550,
+   "stock": 7,
+   "bin": "C-21/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BH-710",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake hose kit",
+   "variant": "standard",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 3500,
+   "stock": 3,
+   "bin": "C-13/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BH-910",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake hose kit",
+   "variant": "standard",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 3650,
+   "stock": 8,
+   "bin": "F-10/4",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BK-210",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "bleed kit",
+   "variant": "workshop size",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 2250,
+   "stock": 8,
+   "bin": "B-16/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "BK-510",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "bleed kit",
+   "variant": "workshop size",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 3700,
+   "stock": 8,
+   "bin": "E-16/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "BK-710",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "bleed kit",
+   "variant": "workshop size",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 2150,
+   "stock": 8,
+   "bin": "D-07/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "BK-910",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "bleed kit",
+   "variant": "workshop size",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 1550,
+   "stock": 7,
+   "bin": "E-09/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "BL-210",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "2-finger",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 2050,
+   "stock": 3,
+   "bin": "F-23/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BL-215",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "4-finger",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 3950,
+   "stock": 2,
+   "bin": "B-19/3",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "BL-510",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "2-finger",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 3550,
+   "stock": 9,
+   "bin": "F-08/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BL-515",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "4-finger",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 2450,
+   "stock": 6,
+   "bin": "D-05/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "BL-710",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "2-finger",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 2450,
+   "stock": 8,
+   "bin": "E-07/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BL-715",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "4-finger",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 3000,
+   "stock": 9,
+   "bin": "E-22/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "BL-910",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "2-finger",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 4000,
+   "stock": 8,
+   "bin": "A-07/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BL-915",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake lever pair",
+   "variant": "4-finger",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 1250,
+   "stock": 2,
+   "bin": "A-24/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "BP-220",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston",
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "price_pence": 3250,
+   "stock": 10,
+   "bin": "C-12/4",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BP-230",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston compact",
+   "fits": [
+    "Volt Step"
+   ],
+   "price_pence": 2300,
+   "stock": 6,
+   "bin": "C-23/2",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "BP-240",
+   "family": "Volt",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 4-piston",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 1750,
+   "stock": 7,
+   "bin": "D-21/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BP-520",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston trail",
+   "fits": [
+    "Terra 27"
+   ],
+   "price_pence": 2050,
+   "stock": 2,
+   "bin": "A-20/1",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "BP-530",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston short",
+   "fits": [
+    "Terra Kids"
+   ],
+   "price_pence": 2700,
+   "stock": 2,
+   "bin": "E-07/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "BP-540",
+   "family": "Terra",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 4-piston gravity",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 3300,
+   "stock": 10,
+   "bin": "D-08/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BP-720",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, flat-mount road",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon"
+   ],
+   "price_pence": 2800,
+   "stock": 13,
+   "bin": "E-21/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BP-730",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, flat-mount resin",
+   "fits": [
+    "Strada Flat"
+   ],
+   "price_pence": 1700,
+   "stock": 4,
+   "bin": "A-09/3",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "BP-740",
+   "family": "Strada",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, flat-mount sintered",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 2900,
+   "stock": 9,
+   "bin": "E-02/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "BP-920",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston organic",
+   "fits": [
+    "Metro 3"
+   ],
+   "price_pence": 3000,
+   "stock": 11,
+   "bin": "F-11/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "BP-930",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston compact",
+   "fits": [
+    "Metro Step"
+   ],
+   "price_pence": 3250,
+   "stock": 10,
+   "bin": "B-23/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "BP-940",
+   "family": "Metro",
+   "category": "brakes",
+   "kind": "brake pads",
+   "variant": "disc, 2-piston sintered",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 1550,
+   "stock": 13,
+   "bin": "D-07/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CG-210",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chain guard",
+   "variant": "workshop size",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 3850,
+   "stock": 8,
+   "bin": "F-02/1",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "CG-510",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chain guard",
+   "variant": "workshop size",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 3450,
+   "stock": 3,
+   "bin": "E-01/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CG-710",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chain guard",
+   "variant": "workshop size",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 4150,
+   "stock": 5,
+   "bin": "F-13/3",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "CG-910",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chain guard",
+   "variant": "workshop size",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 1100,
+   "stock": 3,
+   "bin": "C-02/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CH-220",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "10-speed, e-bike rated",
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "price_pence": 3150,
+   "stock": 2,
+   "bin": "C-17/3",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "CH-230",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "8-speed, e-bike rated",
+   "fits": [
+    "Volt Step"
+   ],
+   "price_pence": 3000,
+   "stock": 14,
+   "bin": "F-05/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CH-240",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "11-speed, e-bike rated",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 4900,
+   "stock": 13,
+   "bin": "D-07/1",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "CH-520",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "11-speed, off-road",
+   "fits": [
+    "Terra 27"
+   ],
+   "price_pence": 5000,
+   "stock": 7,
+   "bin": "D-13/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CH-530",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "7-speed, off-road",
+   "fits": [
+    "Terra Kids"
+   ],
+   "price_pence": 3550,
+   "stock": 14,
+   "bin": "C-20/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "CH-540",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "12-speed, off-road",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 2850,
+   "stock": 14,
+   "bin": "D-23/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CH-720",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "11-speed, road",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon"
+   ],
+   "price_pence": 4200,
+   "stock": 10,
+   "bin": "D-09/3",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "CH-730",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "9-speed, road",
+   "fits": [
+    "Strada Flat"
+   ],
+   "price_pence": 4750,
+   "stock": 7,
+   "bin": "A-07/4",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "CH-740",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "12-speed, gravel",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 3500,
+   "stock": 8,
+   "bin": "F-19/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CH-920",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "hub gear, 3-speed",
+   "fits": [
+    "Metro 3"
+   ],
+   "price_pence": 3650,
+   "stock": 6,
+   "bin": "F-11/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CH-930",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "single-speed",
+   "fits": [
+    "Metro Step"
+   ],
+   "price_pence": 1900,
+   "stock": 9,
+   "bin": "C-22/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CH-940",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chain",
+   "variant": "hub gear, 8-speed",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 2100,
+   "stock": 2,
+   "bin": "F-13/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CL-210",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chain lube, 100 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 3800,
+   "stock": 3,
+   "bin": "F-05/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CL-510",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chain lube, 100 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 2250,
+   "stock": 2,
+   "bin": "B-04/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "CL-710",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chain lube, 100 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 3800,
+   "stock": 7,
+   "bin": "A-17/1",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "CL-910",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chain lube, 100 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 2200,
+   "stock": 4,
+   "bin": "A-23/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CR-210",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "chainring",
+   "variant": "standard",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 2050,
+   "stock": 9,
+   "bin": "D-02/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CR-510",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "chainring",
+   "variant": "standard",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 1500,
+   "stock": 2,
+   "bin": "A-11/2",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "CR-710",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "chainring",
+   "variant": "standard",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 900,
+   "stock": 6,
+   "bin": "E-06/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CR-910",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "chainring",
+   "variant": "standard",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 1050,
+   "stock": 3,
+   "bin": "A-21/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CS-220",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "10-speed 11-42",
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "price_pence": 6750,
+   "stock": 8,
+   "bin": "D-11/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CS-230",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "8-speed 11-34",
+   "fits": [
+    "Volt Step"
+   ],
+   "price_pence": 9300,
+   "stock": 13,
+   "bin": "B-08/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CS-240",
+   "family": "Volt",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "11-speed 11-51",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 7500,
+   "stock": 10,
+   "bin": "A-16/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CS-520",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "11-speed 11-46",
+   "fits": [
+    "Terra 27"
+   ],
+   "price_pence": 7450,
+   "stock": 9,
+   "bin": "C-08/1",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "CS-530",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "7-speed 12-32",
+   "fits": [
+    "Terra Kids"
+   ],
+   "price_pence": 7100,
+   "stock": 9,
+   "bin": "C-17/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "CS-540",
+   "family": "Terra",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "12-speed 10-52",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 7150,
+   "stock": 9,
+   "bin": "B-18/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CS-720",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "11-speed 11-30",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon"
+   ],
+   "price_pence": 3450,
+   "stock": 12,
+   "bin": "A-02/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CS-730",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "9-speed 11-32",
+   "fits": [
+    "Strada Flat"
+   ],
+   "price_pence": 7700,
+   "stock": 3,
+   "bin": "E-01/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "CS-740",
+   "family": "Strada",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "12-speed 10-44",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 9100,
+   "stock": 6,
+   "bin": "A-10/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "CS-920",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "hub sprocket 18T",
+   "fits": [
+    "Metro 3"
+   ],
+   "price_pence": 6400,
+   "stock": 4,
+   "bin": "A-18/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "CS-930",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "hub sprocket 20T",
+   "fits": [
+    "Metro Step"
+   ],
+   "price_pence": 8750,
+   "stock": 2,
+   "bin": "F-23/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "CS-940",
+   "family": "Metro",
+   "category": "drivetrain",
+   "kind": "cassette",
+   "variant": "hub sprocket 22T",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 4650,
+   "stock": 3,
+   "bin": "C-20/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "RT-210",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "rim tape",
+   "variant": "standard",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 3950,
+   "stock": 13,
+   "bin": "B-17/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "RT-510",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "rim tape",
+   "variant": "standard",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 3350,
+   "stock": 13,
+   "bin": "D-06/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "RT-710",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "rim tape",
+   "variant": "standard",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 2850,
+   "stock": 10,
+   "bin": "D-01/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "RT-910",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "rim tape",
+   "variant": "standard",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 4050,
+   "stock": 6,
+   "bin": "E-23/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "SL-210",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "tubeless sealant, 250 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 2350,
+   "stock": 11,
+   "bin": "F-13/1",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "SL-510",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "tubeless sealant, 250 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 1500,
+   "stock": 6,
+   "bin": "C-23/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "SL-710",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "tubeless sealant, 250 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 1850,
+   "stock": 2,
+   "bin": "B-12/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "SL-910",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "tubeless sealant, 250 ml",
+   "variant": "workshop size",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 2650,
+   "stock": 7,
+   "bin": "C-10/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "SP-210",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "spoke set",
+   "variant": "workshop size",
+   "fits": [
+    "all Volt"
+   ],
+   "price_pence": 1750,
+   "stock": 6,
+   "bin": "A-17/2",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "SP-510",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "spoke set",
+   "variant": "workshop size",
+   "fits": [
+    "all Terra"
+   ],
+   "price_pence": 1750,
+   "stock": 9,
+   "bin": "F-14/4",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "SP-710",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "spoke set",
+   "variant": "workshop size",
+   "fits": [
+    "all Strada"
+   ],
+   "price_pence": 1300,
+   "stock": 9,
+   "bin": "A-21/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "SP-910",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "spoke set",
+   "variant": "workshop size",
+   "fits": [
+    "all Metro"
+   ],
+   "price_pence": 950,
+   "stock": 3,
+   "bin": "D-14/1",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "TB-220",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "27.5 x 2.0",
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "price_pence": 1050,
+   "stock": 12,
+   "bin": "A-16/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "TB-230",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "20 x 2.0",
+   "fits": [
+    "Volt Step"
+   ],
+   "price_pence": 600,
+   "stock": 4,
+   "bin": "E-16/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "TB-240",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "27.5 x 2.6",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 850,
+   "stock": 9,
+   "bin": "E-11/4",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "TB-520",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "27.5 x 2.4",
+   "fits": [
+    "Terra 27"
+   ],
+   "price_pence": 1000,
+   "stock": 7,
+   "bin": "F-09/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TB-530",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "24 x 2.1",
+   "fits": [
+    "Terra Kids"
+   ],
+   "price_pence": 1050,
+   "stock": 14,
+   "bin": "E-24/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "TB-540",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "29 x 2.4",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 650,
+   "stock": 7,
+   "bin": "D-20/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TB-720",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "700 x 25",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon"
+   ],
+   "price_pence": 1000,
+   "stock": 10,
+   "bin": "E-08/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TB-730",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "700 x 32",
+   "fits": [
+    "Strada Flat"
+   ],
+   "price_pence": 950,
+   "stock": 6,
+   "bin": "D-07/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "TB-740",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "700 x 40",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 700,
+   "stock": 3,
+   "bin": "F-15/1",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "TB-920",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "700 x 35",
+   "fits": [
+    "Metro 3"
+   ],
+   "price_pence": 900,
+   "stock": 11,
+   "bin": "C-10/4",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "TB-930",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "26 x 1.75",
+   "fits": [
+    "Metro Step"
+   ],
+   "price_pence": 1000,
+   "stock": 2,
+   "bin": "D-20/2",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "TB-940",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "inner tube",
+   "variant": "700 x 42",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 700,
+   "stock": 8,
+   "bin": "F-09/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TY-220",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "27.5 x 2.0 touring",
+   "fits": [
+    "Volt City",
+    "Volt Tour"
+   ],
+   "price_pence": 6350,
+   "stock": 6,
+   "bin": "E-17/2",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "TY-230",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "20 x 2.0 urban",
+   "fits": [
+    "Volt Step"
+   ],
+   "price_pence": 6250,
+   "stock": 10,
+   "bin": "F-11/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "b"
+  },
+  {
+   "sku": "TY-240",
+   "family": "Volt",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "27.5 x 2.6 reinforced",
+   "fits": [
+    "Volt Cargo",
+    "Volt Trail"
+   ],
+   "price_pence": 6000,
+   "stock": 3,
+   "bin": "D-10/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TY-520",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "27.5 x 2.4 trail",
+   "fits": [
+    "Terra 27"
+   ],
+   "price_pence": 3450,
+   "stock": 9,
+   "bin": "E-13/3",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "TY-530",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "24 x 2.1 trail",
+   "fits": [
+    "Terra Kids"
+   ],
+   "price_pence": 4250,
+   "stock": 14,
+   "bin": "E-16/3",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "TY-540",
+   "family": "Terra",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "29 x 2.4 enduro",
+   "fits": [
+    "Terra 29",
+    "Terra Enduro"
+   ],
+   "price_pence": 5950,
+   "stock": 3,
+   "bin": "A-23/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TY-720",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "700 x 25 road",
+   "fits": [
+    "Strada AL",
+    "Strada Carbon"
+   ],
+   "price_pence": 4000,
+   "stock": 5,
+   "bin": "D-18/2",
+   "supplier": "Hollin and Ray Parts",
+   "since": "a"
+  },
+  {
+   "sku": "TY-730",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "700 x 32 all-season",
+   "fits": [
+    "Strada Flat"
+   ],
+   "price_pence": 2700,
+   "stock": 8,
+   "bin": "D-22/2",
+   "supplier": "Northgate Cycle Supply",
+   "since": "b"
+  },
+  {
+   "sku": "TY-740",
+   "family": "Strada",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "700 x 40 gravel",
+   "fits": [
+    "Strada Gravel"
+   ],
+   "price_pence": 3400,
+   "stock": 10,
+   "bin": "B-21/4",
+   "supplier": "Pedalworks Trade",
+   "since": "a"
+  },
+  {
+   "sku": "TY-920",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "700 x 35 city",
+   "fits": [
+    "Metro 3"
+   ],
+   "price_pence": 3350,
+   "stock": 6,
+   "bin": "D-04/4",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  },
+  {
+   "sku": "TY-930",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "26 x 1.75 city",
+   "fits": [
+    "Metro Step"
+   ],
+   "price_pence": 3200,
+   "stock": 6,
+   "bin": "C-21/4",
+   "supplier": "Pedalworks Trade",
+   "since": "b"
+  },
+  {
+   "sku": "TY-940",
+   "family": "Metro",
+   "category": "wheels",
+   "kind": "tyre",
+   "variant": "700 x 42 puncture-proof",
+   "fits": [
+    "Metro 8"
+   ],
+   "price_pence": 2800,
+   "stock": 3,
+   "bin": "B-24/1",
+   "supplier": "Northgate Cycle Supply",
+   "since": "a"
+  }
+ ]
+}

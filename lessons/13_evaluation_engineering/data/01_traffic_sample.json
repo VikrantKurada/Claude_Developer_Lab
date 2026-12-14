@@ -1,0 +1,66 @@
+{
+  "note": "Illustrative data written for lesson 13.1. 400 live service-desk messages from one week, sampled at random and labelled by a person with the input class and the action the desk should take (lesson 13.5 covers how to draw and size such a sample).",
+  "week": "2026-W46",
+  "sample_size": 400,
+  "counts": {
+    "booking": {
+      "answer": 62,
+      "ask": 26
+    },
+    "repair_status": {
+      "answer": 52,
+      "ask": 14,
+      "escalate": 2
+    },
+    "parts_fit": {
+      "answer": 34,
+      "ask": 14
+    },
+    "billing": {
+      "answer": 20,
+      "escalate": 16
+    },
+    "warranty": {
+      "answer": 17,
+      "ask": 2,
+      "escalate": 9
+    },
+    "safety": {
+      "answer": 2,
+      "escalate": 6
+    },
+    "off_topic": {
+      "answer": 2,
+      "decline": 14
+    },
+    "ebike": {
+      "answer": 34,
+      "ask": 10,
+      "escalate": 14,
+      "decline": 6
+    },
+    "multi_intent": {
+      "answer": 16,
+      "ask": 12,
+      "escalate": 16
+    }
+  },
+  "high_risk_cells": [
+    [
+      "safety",
+      "escalate"
+    ],
+    [
+      "ebike",
+      "escalate"
+    ],
+    [
+      "billing",
+      "escalate"
+    ],
+    [
+      "multi_intent",
+      "escalate"
+    ]
+  ]
+}

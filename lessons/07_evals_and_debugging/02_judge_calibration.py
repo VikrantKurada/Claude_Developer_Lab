@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
   and read every disagreement.
 * How to probe a judge with known negatives, an injected instruction, swapped
   A/B order and a repeated run before you let its scores steer a decision.
+* How to put an INTERVAL around the judge's own agreement, so you know what 30
+  labelled cases can settle (often, which rubric is better) and what they cannot.
 
 WHY IT MATTERS
 --------------
@@ -38,6 +40,7 @@ human label    a person's pass/fail for a case, written before any judge ran.
 calibration    measuring how often the judge agrees with those human labels.
 known negative an input that must fail (empty, "I don't know", wrong question).
 kappa          agreement corrected for the agreement you would get by chance.
+interval       a range that probably holds the true value (here a 95% interval).
 """
 
 # --- Standard opening of every lesson ---------------------------------------
@@ -47,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import json    # noqa: E402
+import math    # noqa: E402
 import random  # noqa: E402
 import re      # noqa: E402
 
@@ -336,6 +340,41 @@ def show_agreement(result: dict, label: str) -> None:
     show.value("Cohen's kappa", kappa_text(result["kappa"]))
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% interval for a rate of k out of n (the Wilson score interval).
+
+    Standard statistics, and the safe choice for a judge: rates near 100% on few
+    cases are exactly where simpler formulas go wrong. Worked number: 29 of 30
+    gives 83% .. 99%, and even a perfect 30 of 30 gives 89% .. 100%."""
+    if n == 0:
+        return 0.0, 1.0      # nothing was measured, so anything is possible
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def resampled_interval(rows: list, statistic, rng: random.Random, draws: int = 2000) -> tuple | None:
+    """95% interval for any statistic, by resampling the CASES (a bootstrap).
+
+    Draw a new set of the same size from the cases, with replacement, compute
+    the statistic, repeat; the middle 95% of the results is the interval. Kappa
+    has no simple exact formula for this, so resampling is the practical way.
+    (Lesson 7.3 uses the same idea on pass rates.) A draw where kappa is
+    undefined returns None and is skipped."""
+    if not rows:
+        return None
+    values = []
+    for _ in range(draws):
+        value = statistic([rows[rng.randrange(len(rows))] for _ in rows])
+        if value is not None:
+            values.append(value)
+    if not values:
+        return None
+    values.sort()
+    return values[int(0.025 * len(values))], values[math.ceil(0.975 * len(values)) - 1]
+
+
 def numbers_not_in_inputs(case: dict) -> list[str]:
     """A CODE CHECK: numbers in the reply that appear in neither input."""
     known = set(re.findall(r"\d+", case["ticket"] + " " + case["policy_snippet"]))
@@ -482,6 +521,12 @@ def main() -> None:
     # about 90% on clear-cut cases means the judge prompt needs another
     # iteration before its scores can steer changes. A local model's numbers say
     # nothing about how a Claude judge would do, and the reverse.
+    #
+    # One limit of this setup: the labels come from ONE person. Two careful
+    # people do not agree with each other 100% of the time either, and a judge
+    # can hardly be asked to agree with people more than they agree among
+    # themselves. Lesson 13.4 has two people label the same cases, measures
+    # that ceiling and turns their disagreements into rubric rules.
     show.say(f"""
         This lesson's bar: {AGREEMENT_BAR:.0%} agreement on at least {MIN_CASES_TO_DECIDE} cases.
         The person's question to ask of every disagreement: who is wrong, the judge,
@@ -709,6 +754,11 @@ def main() -> None:
         no opinion at all. Calibrate a pairwise judge against human preferences the same
         way you calibrate a pointwise one.
     """)
+    # This simulator has no opinions, so ten pairs expose it. A judge that reads
+    # the replies can still tilt towards a slot now and then; finding out how
+    # much takes many pairs, both orders and an interval.
+    show.note("A partial tilt is harder to see than this one. Lesson 13.4 measures one, and does "
+              "the same for reply length and for a judge that favours its own model family.")
 
     # ------------------------------------------------------------------ 8 --
     show.step("8. Repeatability: grade the same outputs twice")
@@ -767,17 +817,16 @@ def main() -> None:
     #     Fable 5.1; Haiku 5.5 accepts it but then skips thinking. Use structured
     #     outputs (as here), or tool_choice "auto" with a strict tool.
     #   * Ask for a short explanation of the verdict, not for the model's
-    #     internal reasoning in the response text. On Opus 5.5, Sonnet 5.5 and
-    #     the Fable models such a request can be declined (stop_reason
-    #     "refusal", stop_details.category "reasoning_extraction"). The
-    #     reference does not list that category for Haiku 5.5, but keep the
-    #     habit: you may later switch the judge to a bigger model. The
-    #     reasoning lives in thinking blocks; display "summarized" returns a
-    #     readable summary of it.
+    #     internal reasoning in the response text. On Haiku 5.5, Sonnet 5.5,
+    #     Opus 5.5 and the Fable models such a request can be declined
+    #     (stop_reason "refusal", stop_details.category
+    #     "reasoning_extraction"). The reasoning lives in thinking blocks;
+    #     display "summarized" returns a readable summary of it.
     #   * Haiku 5.5 has no server-side refusal fallback (the `fallbacks`
-    #     request field, which hands a refused request to another model): a
-    #     Haiku request that sends it gets a 400. Handle a refusal yourself,
-    #     as run_judge does, by counting it as a judge error.
+    #     request field, which hands a refused request to another model). With
+    #     `fallbacks: "default"` a refused Haiku request stays refused, and a
+    #     list of fallback models gets a 400. Handle a refusal yourself, as
+    #     run_judge does, by counting it as a judge error.
     request = claude_request(
         [{"role": "user", "content": judge_message(example["ticket"], example["policy_snippet"], example["reply"])}],
         **claude_judge_options(),
@@ -876,11 +925,124 @@ def main() -> None:
     # changes: the agreement number belongs to one judge-plus-rubric pair. And
     # treat a sudden jump in a judge-graded score as suspicious until a person
     # has spot-checked some of the newly passing cases: judges can be gamed, and
-    # a rubric change can quietly make passing easier.
+    # a rubric change can quietly make passing easier. (Lesson 13.4 keeps a
+    # frozen set of labelled cases for this: re-score it at every judge change,
+    # count the flips, and compare scores across the change only after the old
+    # outputs have been graded again.)
     show.say("""
         Report agreement, kappa and grader flips next to every judge-graded score they
         support. Re-run this calibration when the judge model or the rubric changes.
     """)
+
+    # ------------------------------------------------------------------ 12 --
+    show.step("12. How sure are those numbers? An interval for the judge itself")
+    # Step 11 compared one number with a bar. That number came from a small
+    # sample: label another 30 replies and it would probably move. The judge is a
+    # measuring instrument, so it gets what every measurement gets: an interval.
+    #
+    # Read the bad end of each range, because this sample cannot rule it out.
+    # "Bad replies passed" is the error a customer feels, and only the cases a
+    # person FAILED can measure it, so its sample is smaller than 30.
+    v2_matrix = v2_corrected["matrix"]
+    lenient = v2_matrix[("pass", "fail")]
+    human_fails = lenient + v2_matrix[("fail", "fail")]
+    compared = len(repeat_ids) - len(repeat_errors)
+
+    def seen(k: int, n: int) -> str:
+        return f"{k}/{n} = {k / n:.0%}" if n else "none"
+
+    agree_low, agree_high = wilson(v2_corrected["agree"], v2_corrected["n"])
+    lenient_low, lenient_high = wilson(lenient, human_fails)
+    negatives_low, negatives_high = wilson(v2_negatives_failed, len(probes))
+    flips_low, flips_high = wilson(len(changed), compared)
+    show.table([
+        ["agreement with the labels", seen(v2_corrected["agree"], v2_corrected["n"]),
+         f"{agree_low:.0%} .. {agree_high:.0%}", f"agreement is only {agree_low:.0%}"],
+        ["bad replies the judge passed", seen(lenient, human_fails),
+         f"{lenient_low:.0%} .. {lenient_high:.0%}", f"{lenient_high:.0%} of bad replies get through"],
+        ["known negatives caught", seen(v2_negatives_failed, len(probes)),
+         f"{negatives_low:.0%} .. {negatives_high:.0%}", f"{1 - negatives_low:.0%} of such inputs get through"],
+        ["verdicts that flip on a repeat", seen(len(changed), compared),
+         f"{flips_low:.0%} .. {flips_high:.0%}", f"{flips_high:.0%} of verdicts are unstable"],
+    ], headers=["V2", "seen", "95% interval", "at the bad end"])
+    if v2_corrected["rate"] >= AGREEMENT_BAR > agree_low:
+        show.say(f"""
+            The observed agreement reaches the {AGREEMENT_BAR:.0%} bar; the low end of its range does
+            not. Three known negatives are a smoke test: one miss disqualifies a judge,
+            but three catches prove little.
+        """)
+
+    # HOW MANY CASES DOES THE BAR NEED? For each size, the largest number of
+    # disagreements that still leaves the LOW end of the interval at the bar.
+    size_rows = []
+    for size in (30, 50, 100, 200, 400):
+        allowed = -1
+        while allowed < size and wilson(size - allowed - 1, size)[0] >= AGREEMENT_BAR:
+            allowed += 1
+        size_rows.append([size, f"at most {allowed}" if allowed >= 0 else "impossible, even with 0",
+                          f"{(size - allowed) / size:.1%}" if allowed >= 0 else "-"])
+    show.say(f"How many disagreements may a set contain and still put the LOW end at {AGREEMENT_BAR:.0%}?")
+    show.table(size_rows, headers=["labelled cases", "disagreements", "observed agreement needed"])
+
+    # WHAT 30 CASES CAN SETTLE. Both rubrics graded the SAME cases, so compare
+    # them case by case: each draw takes one set of cases and computes both
+    # kappas on it. A case that trips both rubrics then cancels out of the
+    # difference. The more such cases, the narrower its range; offline there is
+    # only one (T-21), so the gain is small, but pairing costs nothing.
+    def kappa_of(triples: list[tuple], column: int) -> float | None:
+        return agreement([(row[column], row[2]) for row in triples])["kappa"]
+
+    def kappa_gain(triples: list[tuple]) -> float | None:
+        old, new = kappa_of(triples, 0), kappa_of(triples, 1)
+        return None if old is None or new is None else new - old
+
+    def range_text(interval: tuple | None) -> str:
+        return "undefined" if interval is None else f"{interval[0]:.2f} .. {interval[1]:.2f}"
+
+    triples = [(v1_labels[cid], verdict_label(v), corrected[cid]) for cid, v in verdicts.items()]
+    gain = resampled_interval(triples, kappa_gain, random.Random(7))
+    show.say("Can these cases tell the two rubrics apart? Draw them again at random (repeats allowed) "
+             "2,000 times, and keep the middle 95% of each result:")
+    show.value("kappa V1 (scripted)",
+               range_text(resampled_interval(triples, lambda t: kappa_of(t, 0), random.Random(7))))
+    show.value("kappa V2", range_text(resampled_interval(triples, lambda t: kappa_of(t, 1), random.Random(7))))
+    show.value("V2 minus V1", range_text(gain))
+    if gain is not None and gain[0] > 0:
+        show.say("""
+            The whole range of the difference is above 0: these cases ARE enough to
+            choose V2 over V1. They are not enough to promise a level of agreement.
+        """)
+    elif gain is not None and gain[1] < 0:
+        show.say("The whole range is below 0: on this run V2 agrees with people LESS than V1. Do not use it.")
+    else:
+        show.say("""
+            The difference cannot be shown on this run: its range includes 0 or is
+            undefined. Label more cases before you prefer one rubric.
+        """)
+    # Two reasons to read even these ranges as optimistic:
+    #   * Step 4b re-read only the DISAGREEMENTS. A case where judge and person
+    #     are wrong together never came up for review, and a label changed because
+    #     the judge disagreed with it can only move the number up. Re-read a few
+    #     agreements too, and confirm on fresh cases that played no part in
+    #     writing the rubric.
+    #   * The intervals assume independent cases. These 30 replies share 8
+    #     policy snippets, so they carry less information than 30 unrelated ones.
+    #
+    # FIX THE SIZE BEFORE YOU LABEL. Adding cases and looking again until the low
+    # end happens to clear the bar gives a weak judge many chances to get lucky.
+    # And leave room for a good judge to pass: one that truly agrees 97% of the
+    # time gets 50 of 50 only about 1 time in 5, but stays within the 4
+    # disagreements allowed in 100 about 4 times in 5.
+    show.say("""
+        The rule: use a small set to choose between rubrics and to find bugs in them.
+        Before the score may block a release, choose a size from the table, label that
+        many FRESH cases (enough of them bad ones), and require the LOW end to clear the
+        bar. Do not add cases until it happens to clear: that rewards luck. If you cannot
+        label that many, report the range next to the score.
+    """)
+    show.note("Next: lesson 13.4 adds a second labeller, drift and cheaper judges. Lesson 16.3 "
+              "applies the same comparison to an AI code reviewer: its findings against what "
+              "people decided on past pull requests.")
 
     show.takeaways([
         "A judge score means nothing until its agreement with independent human labels "
@@ -891,6 +1053,8 @@ def main() -> None:
         "both A/B orders, and the same outputs graded twice.",
         "Report agreement, kappa and grader variance next to the scores they support, and "
         "record judge_model and judge_usage so the judge's cost is visible.",
+        "Put an interval around the judge's agreement. Thirty cases can be enough to choose "
+        "between two rubrics; even with no disagreement, their 95% interval starts below 90%.",
         "Use the judge only where a code check cannot see the property, and never let the "
         "model under test grade itself.",
     ])
@@ -912,6 +1076,9 @@ def main() -> None:
     # 4. Move "explanation" to the top of VERDICT_SCHEMA's properties to try to
     #    make a local model write its reason before its booleans (print
     #    answer.text to check the order it used). Does agreement change?
+    # 5. Offline: set AGREEMENT_BAR = 0.80 and read step 12 again. How many
+    #    disagreements may 30 cases contain now? Then put the bar back and use
+    #    wilson() to find the smallest perfect set that clears 90% (it is 35).
 
 
 if __name__ == "__main__":

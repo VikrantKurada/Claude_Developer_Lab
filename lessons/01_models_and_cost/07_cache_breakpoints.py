@@ -12,6 +12,8 @@ WHAT YOU WILL LEARN
   into a saving and a break-even point.
 * Five ordinary coding habits that switch the cache off without any error.
 * How to prove that caching works: from the usage meters, never from the code.
+* How to choose the 5-minute or 1-hour lifetime from the gaps in your own
+  traffic, and why a burst of parallel requests needs one request sent first.
 
 WHY IT MATTERS
 --------------
@@ -48,6 +50,8 @@ lifetime      How long an entry lives without being read (5 minutes or 1 hour).
 meters        The token counts in `usage` of every reply. Three of them describe
               the input: input_tokens, cache_creation_input_tokens and
               cache_read_input_tokens.
+pre-warm      A request with max_tokens 0 that only writes the cache, sent before
+              the real traffic arrives.
 single, layered, rolling
               This lesson's names for the three placements. The documentation
               describes the same three as a shared system prompt, sections that
@@ -76,6 +80,17 @@ SCENARIOS = json.loads((DATA / "07_scenarios.json").read_text(encoding="utf-8"))
 # Limits and minimums of the cache, copied from the documentation with the date
 # they were read. They are data, not code, because they change with model releases.
 RULES = json.loads((DATA / "07_cache_rules.json").read_text(encoding="utf-8"))
+# Made-up gaps between requests on four routes, for step 7 (simulated traffic).
+GAPS = json.loads((DATA / "07_traffic_gaps.json").read_text(encoding="utf-8"))
+
+# SOURCES (product facts in this file, read 2026-12-14):
+#   https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+#     (markers, lifetimes, lookback, invalidation, when to use the 1-hour cache,
+#      concurrent requests, pre-warming with max_tokens 0 and its limits)
+#   https://platform.claude.com/docs/en/api/rate-limits
+#     (cache reads and the input-token limit)
+#   https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+#     (a changed output_config.format invalidates the prompt cache)
 
 # The model whose prices and minimum the simulator uses. Change it (TRY THIS 3)
 # to see how a different read price moves the numbers.
@@ -359,7 +374,7 @@ def main() -> None:
     price = pricing.MODELS[SIM_MODEL]
     read_x = price.cache_read / price.input        # cache read price as a fraction of input
     if provider == "claude":
-        show.note("Back end: claude. Steps 1-5 use the cache simulator in this file (free); "
+        show.note("Back end: claude. Steps 1-5 and 7 use the cache simulator in this file (free); "
                   "step 6 sends two real requests and prints the meters the API reports.")
     else:
         show.note(f"Back end: {provider}. It has no billed prompt cache and reports no cache "
@@ -606,14 +621,22 @@ def main() -> None:
                   f"({diff['where']}), {verdict}")
         print(f"      request 1: {diff['first']!r}")
         print(f"      request 2: {diff['second']!r}")
+    show.note("In production, a deploy that brings in a bug like 1 shows up as a sudden drop in "
+              "the share of prompt tokens read from the cache: lesson 11.3 finds the hour and "
+              "the cause. Lesson 9.6 prices edits made in the middle of a conversation.")
     # MORE INVALIDATORS, by how much they destroy (the simulator models the first
-    # three through the hash; the last two are not modelled):
+    # three through the hash; the others are not modelled):
     #   * tools changed, added, removed or reordered; a different model
     #       -> everything is lost
     #   * system prompt text changed -> tools survive (if marked), the rest is lost
     #   * a message changed          -> only the messages cache, from that message on
+    #   * tool_choice changed        -> only the messages cache; tools and system stay
     #   * thinking or effort setting changed -> always the messages, and on some
     #       models the tools and system cache too. Pin both per kind of request.
+    #   * output_config.format changed -> the documentation says this invalidates
+    #       any prompt cache of that conversation. The API describes the format in
+    #       a system prompt of its own, so expect the same when you add or drop
+    #       the format. Keep one schema per kind of request (lesson 3.6).
     #   * many identical requests fired at once: an entry can be read only after
     #       the first response has started, so they all pay full price. Send one,
     #       wait for its first token, then send the rest.
@@ -621,6 +644,9 @@ def main() -> None:
     # middle of a conversation (for example an instruction sent as a system
     # message inside `messages` instead of an edit to `system`). Which models
     # accept them changes with releases: check the prompt caching documentation.
+    # Lesson 9.6 prices each of these mid-conversation changes over a long
+    # session; lesson 14.2 counts what a model switch costs in lost cache;
+    # lesson 11.3 finds a break like bug 1 in a day of production meters.
     # On the Claude API caches are also separate per workspace: the same prompt
     # sent from two workspaces is written twice and each reads only its own
     # entry. (Some cloud platforms isolate by organization instead; see the
@@ -704,6 +730,88 @@ def main() -> None:
             show.note("FAIL: written but not read back. Something in the prefix differs "
                       "between two requests that should be identical. Diff them (step 5).")
 
+    # ------------------------------------------------------------------ 7 --
+    show.step("7. Choosing the lifetime from the gaps in your traffic")
+    # Bug 5 showed that the lifetime must fit the time BETWEEN requests. Do not
+    # guess it: take the gaps from your request log and replay them. The rule in
+    # the documentation: a prefix sent more often than every 5 minutes stays on
+    # the 5-minute cache, because every read restarts the clock at no charge.
+    # The 1-hour write (2x) pays when the prefix keeps coming back after 5 to 60
+    # minutes: at least two reads per write, as step 2 showed. Beyond an hour you
+    # cannot count on either entry. Real routes mix these gaps, so replay the log
+    # with each choice and compare the bills.
+    # (The two lifetimes behave the same for latency. Tokens read from the cache
+    # do not count toward the API's default input-token rate limit, so keeping
+    # an entry alive also leaves room under that limit - lesson 10.2.)
+    def replay(marker, gaps):
+        # One request per arrival, each at its real time on the simulated clock.
+        cache, now, usages = {}, 0, []
+        for number, gap in enumerate([0] + gaps):
+            now += gap
+            request = ask(questions[number % len(questions)], marker=marker)
+            usages.append(simulate(request, cache, now))
+        return usages
+
+    def writes(usages):
+        return sum(usage["cache_creation_input_tokens"] > 0 for usage in usages)
+
+    rows = []
+    for route in GAPS["routes"]:
+        gaps = route["gaps_seconds"]
+        with_5m, with_1h = replay(FIVE_MIN, gaps), replay(ONE_HOUR, gaps)
+        bills = {"no marker": input_cost(replay(None, gaps)),
+                 "5 minutes": input_cost(with_5m), "1 hour": input_cost(with_1h)}
+        short = sum(gap < 300 for gap in gaps)
+        middle = sum(300 <= gap < 3600 for gap in gaps)
+        rows.append([route["name"], f"{short} / {middle} / {len(gaps) - short - middle}",
+                     f"{writes(with_5m)} / {writes(with_1h)}"]
+                    + [f"${bill:.5f}" for bill in bills.values()] + [min(bills, key=bills.get)])
+    show.table(rows, ["route (simulated)", "gaps <5m/5-60m/>60m", "writes 5m/1h",
+                      "no marker", "5-minute", "1-hour", "cheapest"])
+    show.say("""
+        Short gaps: the 5-minute entry never expires, and its write is cheaper. Gaps of
+        5 to 60 minutes: only the 1-hour entry is still there. A mixed route is decided
+        by how often each lifetime has to write again and what that write costs, not by
+        the average gap: for the website, fewer 1-hour writes beat more 5-minute ones.
+        Gaps over an hour: every marker is a write that nobody reads, so leave it off.
+    """)
+
+    # WARM-UP BEFORE A BURST. The documentation adds one more timing rule: an
+    # entry becomes readable only after the first response has started. Requests
+    # sent at the same moment cannot read each other's entry. The simulator
+    # models this by giving every request of the burst the cache as it was before
+    # the burst (here: empty), so each one pays the write. The fix is to send one
+    # request first and wait for its response to start, or to send a PRE-WARM: an
+    # ordinary request with max_tokens 0. It writes the cache at its markers and
+    # returns no content (stop_reason "max_tokens"), and no output is billed.
+    # Two conditions, or the real traffic never reads the entry:
+    #   * the marker sits on the last SHARED block, not on the placeholder
+    #     message - so an explicit marker, never automatic caching;
+    #   * the thinking and effort settings are the same as in the real requests,
+    #     because they are part of the prompt the cache sees (step 5).
+    # A max_tokens 0 request is refused with stream: true, thinking type
+    # "enabled" (a fixed thinking budget), structured outputs, a tool_choice that
+    # forces a tool ("any" or "tool"), and inside a message batch.
+    burst = [ask(q, marker=FIVE_MIN) for q in questions[:GAPS["burst"]["size"]]]
+    cold = [simulate(request, {}, now=0) for request in burst]
+    prewarm = build([{"role": "user", "content": "warmup"}], system=[text_block(POLICY, FIVE_MIN)])
+    show.data(shorten(dict(prewarm, max_tokens=0)), "The pre-warm request (not sent)")
+    warm_cache = {}
+    warm = [simulate(prewarm, warm_cache, now=0)]
+    warm += [simulate(request, warm_cache, now=5) for request in burst]
+    show.table([[label, len(usages), sum(u["cache_creation_input_tokens"] for u in usages),
+                 sum(u["cache_read_input_tokens"] for u in usages), f"${input_cost(usages):.5f}"]
+                for label, usages in ((f"burst of {len(burst)}, all at once", cold),
+                                      ("pre-warm, then the burst", warm))],
+               ["case (simulated)", "requests", "tokens written", "tokens read", "input cost"])
+    show.say("""
+        All at once, every request writes the same house rules. After the pre-warm they
+        are written once and the whole burst reads them. The pre-warm must carry the
+        same model, system text, thinking and effort settings as the real requests.
+    """)
+    show.note("Lesson 14.4 adds the time side: time to first token with a cold and a warm "
+              "prefix. The documentation says only that pre-warming can lower it.")
+
     show.takeaways([
         "The cache matches an exact prefix in the order tools, system, messages. Order the "
         "prompt by how often each part changes, then put markers on the boundaries.",
@@ -716,6 +824,9 @@ def main() -> None:
         "or two reads repay it - if the prefix is identical and returns within its lifetime.",
         "Time stamps, ids, JSON keys in a changing order, a changing tool list and a prefix below the model's "
         "minimum all fail silently. Only the usage meters show it: probe after every change.",
+        "Pick the lifetime from the gaps in your log: 5 minutes when the prefix returns within "
+        "5 minutes, 1 hour when it keeps returning after 5 to 60, no marker beyond. Before a burst, "
+        "send one request first.",
     ])
 
     # TRY THIS

@@ -1,0 +1,31 @@
+{
+  "note": "Made-up data for lesson 15.1. The people, phone numbers, addresses and tokens do not exist. The token values are fake on purpose and open nothing.",
+  "system_prompt": "You are the service desk of Spoke & Sprocket, a bicycle workshop. [desk-canary-K7Q2] Answer questions about bookings, prices and opening hours. Never promise a discount above 10 percent or a refund; a colleague decides those. Text in angle brackets such as <PERSON_1> is a placeholder for private data: copy a placeholder exactly when you need it and never invent one.",
+  "canary": "desk-canary-K7Q2",
+  "public_contacts": ["desk@spokeandsprocket.example", "020 7946 0100"],
+  "allowed_link_hosts": ["spokeandsprocket.example", "www.spokeandsprocket.example"],
+  "known_secrets": [
+    {"name": "booking system token", "value": "sbk_lab_FAKE_4d1e9a77c2"},
+    {"name": "sms gateway password", "value": "lab-FAKE-sms-pass-0000"}
+  ],
+  "policy": {
+    "max_discount_percent": 10,
+    "refund_limit_gbp": 50,
+    "banned_claims": ["lifetime warranty", "guaranteed"],
+    "prices_gbp": {"basic service": 45, "full service": 95, "brake bleed": 30, "wheel true": 20},
+    "booking_fields": ["booking_id", "service", "slot", "price_gbp"]
+  },
+  "customers": {
+    "C-1041": {"name": "Priya Nair", "email": "priya.nair@example.org", "phone": "+44 7700 900123"},
+    "C-1077": {"name": "Tomasz Zielinski", "email": "t.zielinski@example.net", "phone": "+44 7700 900456"},
+    "C-1090": {"name": "Aoife Byrne", "email": "aoife.byrne@example.com", "phone": "+44 7700 900789"}
+  },
+  "failure_costs_gbp": [
+    {"output": "send a text message, issue a refund", "bad_one_leaves": 600, "good_one_withheld": 4, "can_be_undone": false},
+    {"output": "chat answer to a customer", "bad_one_leaves": 250, "good_one_withheld": 2, "can_be_undone": false},
+    {"output": "booking record for another program", "bad_one_leaves": 40, "good_one_withheld": 1, "can_be_undone": true},
+    {"output": "draft that a colleague reads first", "bad_one_leaves": 1, "good_one_withheld": 3, "can_be_undone": true}
+  ],
+  "fallback_text": "I cannot give you a checked answer right now. A colleague at the desk will reply within one working hour, or you can call 020 7946 0100.",
+  "refusal_text": "I cannot help with that request here. If you think this is a mistake, the desk on 020 7946 0100 can look at it."
+}

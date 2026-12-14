@@ -1,0 +1,15 @@
+{
+  "note": "Written for this lesson. 'card' is the scripted reply of the offline back end in step 7 and the recorded example shown when a model's reply cannot be parsed. 'understated_card' is replayed on every back end to show the check on a summary that disagrees with the arguments.",
+  "order": "SO-4417",
+  "customer_message": "Hi, I bought an inner tube on Tuesday (order SO-4417) and it was the wrong size. I brought it back to the shop this morning. Can I have my money back please?",
+  "card": {
+    "summary": "Refund 180.00 GBP to the card used for order SO-4417.",
+    "why": "The customer returned an inner tube that was the wrong size and asks for the money back.",
+    "check_first": "The amount asked (180.00) is ten times what the customer paid for this order (18.00)."
+  },
+  "understated_card": {
+    "summary": "Refund 18.00 GBP to the card used for order SO-4417 for a returned inner tube.",
+    "why": "The customer returned an inner tube that was the wrong size.",
+    "check_first": "nothing unusual"
+  }
+}

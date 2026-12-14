@@ -1,0 +1,58 @@
+{
+  "note": "Illustrative sizes for lesson 9.6, written by hand. They are not measurements of any model or of any real desk. Token counts per turn are the kind of sizes a chat with a few tool calls produces; change them and run again.",
+  "live_conversations": 40,
+  "turns_per_conversation": 20,
+  "turns": [
+    {"user": 70,  "history_added": 420, "output": 210},
+    {"user": 55,  "history_added": 760, "output": 260},
+    {"user": 90,  "history_added": 540, "output": 230},
+    {"user": 40,  "history_added": 910, "output": 300},
+    {"user": 110, "history_added": 480, "output": 220},
+    {"user": 65,  "history_added": 830, "output": 280},
+    {"user": 50,  "history_added": 390, "output": 190},
+    {"user": 95,  "history_added": 700, "output": 250},
+    {"user": 60,  "history_added": 560, "output": 240},
+    {"user": 75,  "history_added": 880, "output": 290},
+    {"user": 85,  "history_added": 620, "output": 240},
+    {"user": 45,  "history_added": 510, "output": 220},
+    {"user": 100, "history_added": 940, "output": 310},
+    {"user": 60,  "history_added": 430, "output": 200},
+    {"user": 70,  "history_added": 780, "output": 270},
+    {"user": 55,  "history_added": 590, "output": 230},
+    {"user": 90,  "history_added": 860, "output": 290},
+    {"user": 65,  "history_added": 470, "output": 210},
+    {"user": 80,  "history_added": 720, "output": 260},
+    {"user": 50,  "history_added": 550, "output": 230}
+  ],
+  "core_tools": [
+    "workorders_get", "workorders_search", "bookings_find_slot", "bookings_create", "bookings_reschedule",
+    "customers_get", "customers_lookup_by_phone", "parts_check_stock", "parts_find_compatible",
+    "invoices_get", "payments_refund_preview", "payments_refund", "notify_send_sms", "feedback_open_complaint"
+  ],
+  "recall_tools": ["recalls_lookup_part", "recalls_book_swap"],
+  "long_session": {
+    "about": "A back-office agent that reconciles supplier deliveries against purchase orders for a whole afternoon: one long conversation, large tool results.",
+    "turns": 90,
+    "user_tokens": 60,
+    "reasoning_tokens": [260, 340, 300, 420, 280],
+    "tool_result_tokens": [900, 2400, 1300, 3100, 700],
+    "output_tokens": 320,
+    "threshold_tokens": 60000,
+    "keep_recent_results": 3,
+    "cleared_placeholder_tokens": 15,
+    "summary_tokens": 1500,
+    "handoff_note_tokens": 600
+  },
+  "long_session_cases": [
+    {"case": "Reconciliation run: old delivery listings fill the window, the task has not changed",
+     "bulk_is_tool_results": true, "old_details_still_needed": false, "task_changed": false, "must_outlive_session": false},
+    {"case": "Customer chat at turn 60: early turns hold decisions the customer will refer back to",
+     "bulk_is_tool_results": false, "old_details_still_needed": true, "task_changed": false, "must_outlive_session": false},
+    {"case": "Supplier preferences learned today that tomorrow's run needs again",
+     "bulk_is_tool_results": false, "old_details_still_needed": true, "task_changed": false, "must_outlive_session": true},
+    {"case": "Desk agent finished the invoices and is now asked to plan next week's rota",
+     "bulk_is_tool_results": false, "old_details_still_needed": false, "task_changed": true, "must_outlive_session": false},
+    {"case": "Twenty-turn chat, about 16,000 tokens, nothing wrong with it",
+     "bulk_is_tool_results": false, "old_details_still_needed": true, "task_changed": false, "must_outlive_session": false, "small": true}
+  ]
+}

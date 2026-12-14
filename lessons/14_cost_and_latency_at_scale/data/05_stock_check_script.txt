@@ -1,0 +1,29 @@
+import asyncio
+import json
+
+# Every tool is an async function: one dict in, one string out.
+job_ids = json.loads(await list_bookings({"week": "2026-W51"}))
+cards = await asyncio.gather(*[get_job({"job_id": job_id}) for job_id in job_ids])
+jobs = [json.loads(card) for card in cards]
+
+# Which jobs need which part, and how many.
+need = {}
+for job in jobs:
+    for part in job["parts"]:
+        need.setdefault(part["sku"], []).append((job["job_id"], part["qty"]))
+
+skus = sorted(need)
+records = [json.loads(text) for text in await asyncio.gather(*[get_stock({"sku": sku}) for sku in skus])]
+
+short = []
+for record in records:
+    wanted = sum(qty for _, qty in need[record["sku"]])
+    free = record["on_hand"] - record["reserved"]
+    if wanted > free:
+        hit = ", ".join(job_id for job_id, _ in need[record["sku"]])
+        short.append(f"{record['sku']}: need {wanted}, free {free}, order {wanted - free}, "
+                     f"lead {record['lead_days']} days, jobs {hit}")
+
+print(f"jobs checked: {len(jobs)}  skus checked: {len(records)}  skus short: {len(short)}")
+for line in short:
+    print(line)

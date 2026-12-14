@@ -88,6 +88,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "mcp_servers"))
 import workshop_mini_server  # noqa: E402
 
+# SOURCES for the Claude Code facts in the notes at the end of step 11
+#   https://code.claude.com/docs/en/mcp             list_changed: what Claude Code refreshes
+#   https://code.claude.com/docs/en/permissions     mcp__ rule forms; no parameters in settings
+#   https://code.claude.com/docs/en/managed-mcp     allowedMcpServers: empty against not set
+
 WORKSHOP = workshop_mini_server.server
 DATA = Path(__file__).resolve().parent / "data"
 SAMPLE = ROOT / "sample_workspace"
@@ -888,6 +893,12 @@ def main() -> None:
         as a search with no match, still comes back as 200 with isError set in the
         body: authorization passed, the tool itself said no.)
     """)
+    # A service identity is not always the wrong choice. The fault described
+    # above is ONE identity shared by many people. An agent that runs on a
+    # schedule acts for nobody in particular, so it gets an identity that
+    # belongs to it alone, and the log can still name who acted.
+    show.note("An agent that runs with nobody signed in needs a service identity of its own. Lesson 15.6 "
+              "compares that with acting for a user, and builds an audit log that records both.")
 
     # ------------------------------------------------------------------ 8 --
     show.step("8. Configuration files hold references, never values")
@@ -1087,6 +1098,32 @@ def main() -> None:
         rename a tool or change a schema on any day, and a workflow then fails for
         reasons nobody on your team changed.
     """)
+    # Two facts about the rules above shape a production set-up.
+    # 1. In a settings file an MCP rule names a server and a tool, never the
+    #    tool's arguments: Claude Code skips any mcp__ rule with parentheses
+    #    there. (To match a parameter of an MCP tool you pass a deny rule on
+    #    the command line, with --disallowedTools.) So "write to the test
+    #    system only" cannot be an allow rule on one shared server. Run one
+    #    server per environment, each with its own name, URL and token
+    #    audience; the server name then carries the environment.
+    # 2. A server can change its tool list while connected and announce it with
+    #    a list_changed notification. Claude Code then fetches the new list
+    #    (and keeps the old one if that fetch fails). So a tool can get a new
+    #    name in the middle of a session, and a rule that spells out the old
+    #    name does not match the new one.
+    show.say("""
+        A rule in a settings file cannot look at the arguments of an MCP tool, so it
+        cannot say "only in the test system". With one server per environment the
+        server's name says it, and each environment can sit in a different list. One
+        possible choice:
+    """)
+    for env, kind in (("dev", "allow"), ("staging", "ask"), ("prod", "deny")):
+        show.value(f"{env} ({kind})", f"mcp__workshop-{env}__add_work_order_note")
+    print()
+    show.note("Lesson 10.4 takes this further: one server per environment, tool lists that change, replay and "
+              "rollback. Lesson 16.6 checks a whole organisation's MCP server policy. One trap to know now: an "
+              "EMPTY allowedMcpServers list blocks every server except a few documented exceptions, while "
+              "leaving the setting out blocks none.")
 
     show.takeaways([
         "stdio for local and personal, Streamable HTTP for shared and remote. HTTP+SSE is deprecated and the "

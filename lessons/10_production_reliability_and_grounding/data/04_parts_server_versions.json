@@ -1,0 +1,855 @@
+{
+ "note": "Made-up data for lesson 10.4: one small parts server of the Spoke & Sprocket workshop, in three versions.",
+ "change_request": [
+  "parts_lookup: call the key 'sku' like the rest of the business does, and say which site's shelf is meant",
+  "parts_search: drop the catch-all category 'other', add a 'limit', and tell the model to use search first",
+  "stock_check: report parts that are on order as their own status",
+  "reserve_part: rename to hold_part (the booking team's word for it)",
+  "supplier_eta: quantity is no longer needed"
+ ],
+ "parts": {
+  "SP-1042": {
+   "name": "Rear derailleur 11-speed",
+   "category": "drivetrain",
+   "price_gbp": 64.0,
+   "supplier": "Northgate Cycles",
+   "stock": {
+    "harbour_road": 3,
+    "mill_lane": 0
+   },
+   "on_order": 0,
+   "eta_days": 3
+  },
+  "CH-3301": {
+   "name": "Chain 11-speed",
+   "category": "drivetrain",
+   "price_gbp": 22.5,
+   "supplier": "Northgate Cycles",
+   "stock": {
+    "harbour_road": 0,
+    "mill_lane": 2
+   },
+   "on_order": 12,
+   "eta_days": 2
+  },
+  "BP-2210": {
+   "name": "Disc brake pads (pair)",
+   "category": "brakes",
+   "price_gbp": 14.0,
+   "supplier": "Brakewell",
+   "stock": {
+    "harbour_road": 9,
+    "mill_lane": 4
+   },
+   "on_order": 0,
+   "eta_days": 4
+  },
+  "RT-5108": {
+   "name": "Brake rotor 160 mm",
+   "category": "brakes",
+   "price_gbp": 19.0,
+   "supplier": "Brakewell",
+   "stock": {
+    "harbour_road": 0,
+    "mill_lane": 0
+   },
+   "on_order": 6,
+   "eta_days": 5
+  },
+  "TY-7020": {
+   "name": "Touring tyre 28 inch",
+   "category": "tyres",
+   "price_gbp": 31.0,
+   "supplier": "Rollwell Tyres",
+   "stock": {
+    "harbour_road": 5,
+    "mill_lane": 1
+   },
+   "on_order": 0,
+   "eta_days": 6
+  },
+  "TU-7090": {
+   "name": "Inner tube 28 inch",
+   "category": "tyres",
+   "price_gbp": 4.5,
+   "supplier": "Rollwell Tyres",
+   "stock": {
+    "harbour_road": 0,
+    "mill_lane": 7
+   },
+   "on_order": 0,
+   "eta_days": 6
+  },
+  "WH-6400": {
+   "name": "Rear wheel 700c",
+   "category": "wheels",
+   "price_gbp": 89.0,
+   "supplier": "Truespin",
+   "stock": {
+    "harbour_road": 1,
+    "mill_lane": 0
+   },
+   "on_order": 0,
+   "eta_days": 9
+  },
+  "BL-9001": {
+   "name": "Brass bell",
+   "category": "other",
+   "price_gbp": 7.0,
+   "supplier": "Small Parts Co",
+   "stock": {
+    "harbour_road": 12,
+    "mill_lane": 3
+   },
+   "on_order": 0,
+   "eta_days": 7
+  },
+  "CG-9050": {
+   "name": "Cable grease 50 g",
+   "category": "other",
+   "price_gbp": 5.5,
+   "supplier": "Small Parts Co",
+   "stock": {
+    "harbour_road": 0,
+    "mill_lane": 0
+   },
+   "on_order": 10,
+   "eta_days": 7
+  }
+ },
+ "releases": {
+  "v1": "1.4.2",
+  "v2": "2.0.0",
+  "additive": "2.1.0"
+ },
+ "tools": {
+  "v1": [
+   {
+    "name": "parts_lookup",
+    "description": "Look up one part by its part number. Returns its name, price in GBP, supplier and the units on the shelf at the Harbour Road workshop.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "price_gbp": {
+       "type": "number"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "name",
+      "price_gbp",
+      "supplier",
+      "in_stock"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "parts_search",
+    "description": "Search the parts catalogue by words in the part name. Returns up to five matching parts with their part numbers.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Words from the part name."
+      },
+      "category": {
+       "type": "string",
+       "enum": [
+        "drivetrain",
+        "brakes",
+        "wheels",
+        "tyres",
+        "other"
+       ]
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "count": {
+       "type": "integer"
+      },
+      "matches": {
+       "type": "array"
+      }
+     },
+     "required": [
+      "count",
+      "matches"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "stock_check",
+    "description": "Count the units of one part on the shelf right now. Use it for any 'do we have it' question about a known part number.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "in_stock",
+        "out_of_stock"
+       ]
+      }
+     },
+     "required": [
+      "part_no",
+      "in_stock",
+      "status"
+     ]
+    },
+    "annotations": {}
+   },
+   {
+    "name": "reserve_part",
+    "description": "Hold units of a part for a workshop booking. Changes the stock count.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      },
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "part_no",
+      "quantity",
+      "booking_id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "reservation_id": {
+       "type": "string"
+      },
+      "part_no": {
+       "type": "string"
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "reservation_id",
+      "part_no",
+      "quantity"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "idempotentHint": false
+    }
+   },
+   {
+    "name": "supplier_eta",
+    "description": "Days until the supplier can deliver a part that is not on the shelf.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "quantity"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "eta_days": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "supplier",
+      "eta_days"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   }
+  ],
+  "v2": [
+   {
+    "name": "parts_lookup",
+    "description": "Look up one part by its SKU. Returns its name, price in GBP, supplier and the units on the shelf at the site you name.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "sku": {
+       "type": "string",
+       "description": "Stock keeping unit, for example SP-1042."
+      },
+      "site": {
+       "type": "string",
+       "enum": [
+        "harbour_road",
+        "mill_lane"
+       ],
+       "description": "Which workshop's shelf."
+      }
+     },
+     "required": [
+      "sku",
+      "site"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "sku": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "price_gbp": {
+       "type": "number"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      },
+      "updated_at": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sku",
+      "name",
+      "price_gbp",
+      "supplier",
+      "in_stock"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "parts_search",
+    "description": "Find parts in the catalogue and see whether we have them. Use this first for any question about a part.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Words from the part name."
+      },
+      "category": {
+       "type": "string",
+       "enum": [
+        "drivetrain",
+        "brakes",
+        "wheels",
+        "tyres"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Most matches to return (default 5)."
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "count": {
+       "type": "integer"
+      },
+      "matches": {
+       "type": "array"
+      }
+     },
+     "required": [
+      "count",
+      "matches"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "stock_check",
+    "description": "Count the units of one part on the shelf right now. Use it for any 'do we have it' question about a known part number.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "in_stock",
+        "on_order",
+        "out_of_stock"
+       ]
+      },
+      "on_order_qty": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "in_stock",
+      "status"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "hold_part",
+    "description": "Hold units of a part for a workshop booking. Changes the stock count.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      },
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "part_no",
+      "quantity",
+      "booking_id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "reservation_id": {
+       "type": "string"
+      },
+      "part_no": {
+       "type": "string"
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "reservation_id",
+      "part_no",
+      "quantity"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "idempotentHint": false
+    }
+   },
+   {
+    "name": "supplier_eta",
+    "description": "Days until the supplier can deliver a part that is not on the shelf.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "eta_days": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "supplier",
+      "eta_days"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   }
+  ],
+  "additive": [
+   {
+    "name": "parts_lookup",
+    "description": "Look up one part by its SKU (the old name part_no is still accepted). Returns its name, price in GBP, supplier and the units on the shelf at the site you name (Harbour Road when you name none).",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "sku": {
+       "type": "string",
+       "description": "Stock keeping unit, for example SP-1042."
+      },
+      "site": {
+       "type": "string",
+       "enum": [
+        "harbour_road",
+        "mill_lane"
+       ],
+       "description": "Which workshop's shelf."
+      },
+      "part_no": {
+       "type": "string",
+       "description": "Deprecated: use sku."
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "sku": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "price_gbp": {
+       "type": "number"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      },
+      "updated_at": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "part_no",
+      "name",
+      "price_gbp",
+      "supplier",
+      "in_stock"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "parts_search",
+    "description": "Search the parts catalogue by words in the part name. Returns up to five matching parts with their part numbers.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Words from the part name."
+      },
+      "category": {
+       "type": "string",
+       "enum": [
+        "drivetrain",
+        "brakes",
+        "wheels",
+        "tyres",
+        "other"
+       ]
+      },
+      "limit": {
+       "type": "integer",
+       "description": "Most matches to return (default 5)."
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "count": {
+       "type": "integer"
+      },
+      "matches": {
+       "type": "array"
+      }
+     },
+     "required": [
+      "count",
+      "matches"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "stock_check",
+    "description": "Count the units of one part on the shelf right now. Use it for any 'do we have it' question about a known part number.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "in_stock": {
+       "type": "integer"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "in_stock",
+        "out_of_stock"
+       ]
+      },
+      "availability": {
+       "type": "string",
+       "enum": [
+        "in_stock",
+        "on_order",
+        "out_of_stock"
+       ]
+      },
+      "on_order_qty": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "in_stock",
+      "status"
+     ]
+    },
+    "annotations": {}
+   },
+   {
+    "name": "reserve_part",
+    "description": "Hold units of a part for a workshop booking. Changes the stock count.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      },
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "part_no",
+      "quantity",
+      "booking_id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "reservation_id": {
+       "type": "string"
+      },
+      "part_no": {
+       "type": "string"
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "reservation_id",
+      "part_no",
+      "quantity"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": false,
+     "idempotentHint": false
+    }
+   },
+   {
+    "name": "supplier_eta",
+    "description": "Days until the supplier can deliver a part that is not on the shelf.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string",
+       "description": "Part number, for example SP-1042."
+      },
+      "quantity": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "part_no": {
+       "type": "string"
+      },
+      "supplier": {
+       "type": "string"
+      },
+      "eta_days": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "part_no",
+      "supplier",
+      "eta_days"
+     ]
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   }
+  ]
+ }
+}

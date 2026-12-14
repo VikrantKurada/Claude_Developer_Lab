@@ -1,0 +1,102 @@
+=== shop/rates.py
+"""Workshop rates. All money is in pence, VAT excluded."""
+
+HOURLY_RATE = 4800
+VAT_PERCENT = 20
+
+
+def labour(minutes):
+    """Labour charge for a job, per started quarter of an hour."""
+    quarters = -(-minutes // 15)
+    return quarters * HOURLY_RATE // 4
+=== shop/catalogue.py
+"""Parts catalogue: prices and stock."""
+
+PARTS = {
+    "TUBE-28": {"pence": 650, "in_stock": 14},
+    "PAD-R": {"pence": 1150, "in_stock": 2},
+    "CHAIN-9": {"pence": 2400, "in_stock": 5},
+}
+
+
+def price(sku):
+    """Price of one part in pence, VAT excluded."""
+    return PARTS[sku]["pence"]
+
+
+def in_stock(sku):
+    """How many of this part are on the shelf."""
+    return PARTS[sku]["in_stock"]
+=== shop/booking.py
+"""Booking desk: the price a customer hears before the work starts."""
+
+from shop import rates
+
+
+def estimate(minutes, weekday):
+    """Estimated labour charge in pence, VAT excluded."""
+    price = rates.labour(minutes)
+    return price
+=== shop/invoice.py
+"""Invoices. All money is in pence."""
+
+from shop import rates
+
+
+def total(parts_pence, minutes):
+    """Invoice total, VAT included."""
+    net = parts_pence + rates.labour(minutes)
+    vat = net * rates.VAT_PERCENT // 100
+    return net + vat
+=== shop/reminders.py
+"""Text messages to customers."""
+
+
+def ready(name, bike):
+    """The message sent when a repair is finished."""
+    return f"Hello {name}, your {bike} is ready."
+=== tests/test_rates.py
+from shop import rates
+
+
+def test_one_hour():
+    assert rates.labour(60) == 4800, rates.labour(60)
+=== tests/test_catalogue.py
+from shop import catalogue
+
+
+def test_price_of_a_tube():
+    assert catalogue.price("TUBE-28") == 650, catalogue.price("TUBE-28")
+=== tests/test_booking.py
+from shop import booking
+
+
+def test_weekday_estimate():
+    assert booking.estimate(60, "tue") == 4800, booking.estimate(60, "tue")
+=== tests/test_invoice.py
+from shop import invoice
+
+
+def test_total_includes_vat():
+    assert invoice.total(1000, 60) == 6960, invoice.total(1000, 60)
+=== tests/test_reminders.py
+from shop import reminders
+
+
+def test_message_names_the_bike():
+    assert "city bike" in reminders.ready("Dana", "city bike")
+=== README.md
+# Spoke & Sprocket workshop tools
+
+Booking, invoices, catalogue and reminders.
+=== CHANGELOG.md
+# Changelog
+- Opening version.
+=== .gitignore
+.env
+*.db
+.venv/
+.claude/worktrees/
+=== .worktreeinclude
+.env
+README.md

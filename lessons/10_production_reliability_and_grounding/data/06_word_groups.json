@@ -1,0 +1,19 @@
+{
+  "note": "Used only by the TOY embedding of lesson 10.6. Each list holds words that a trained embedding model would place close together. A real model learns this from very large amounts of text; here it is written by hand so the lesson can run with no model and no network.",
+  "groups": {
+    "refund": ["refund", "refunds", "refunded", "money", "reimburse"],
+    "unused": ["unused", "unopened", "opened", "sealed", "packaging"],
+    "accessory": ["accessories", "accessory", "helmet", "helmets", "lights", "gloves"],
+    "paint": ["repainted", "repaint", "respray", "respraying", "resprayed", "paint"],
+    "warranty": ["warranty", "guarantee", "guaranteed", "guarantees", "cover", "covered"],
+    "void": ["void", "cancel", "cancels", "invalid"],
+    "noise": ["squeal", "squeals", "squeak", "squeaking", "noise", "noisy"],
+    "phone": ["phone", "ring", "call", "telephone"],
+    "price": ["cost", "costs", "price", "dearer", "charge", "bill", "expensive"],
+    "estimate": ["estimate", "estimates", "quoted", "quote", "quotation"],
+    "repair": ["repair", "repairs", "work", "job", "jobs", "labour"],
+    "replace": ["replace", "replaced", "change", "changed", "renew", "swap"],
+    "battery": ["battery", "batteries", "pack", "cell"],
+    "bike": ["bike", "bikes", "bicycle", "bicycles"]
+  }
+}

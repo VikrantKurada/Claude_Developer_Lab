@@ -1,0 +1,208 @@
+{
+  "about": "Settings for the wave simulator of lesson 9.1. Every number in this file is made up for teaching. None of it is a measurement of Claude or of any real rate limit.",
+  "request": "Our eight parts suppliers sent new price lists. For each list, count the rows whose cost rises by more than 5% and work out the extra cost per month at our usual order volumes. Give me one total for the month.",
+  "worker": {
+    "page_rows": 20,
+    "base_tokens": 1500,
+    "tokens_per_row": 30,
+    "output_tokens_per_call": 200,
+    "seconds_per_call": 3.0,
+    "seconds_per_1000_tokens": 0.25,
+    "write_seconds": 4.0
+  },
+  "rate_limit": {
+    "input_tokens_per_minute": 120000,
+    "burst_seconds": 10,
+    "max_attempts": 4
+  },
+  "service_desk": {
+    "every_seconds": 2.0,
+    "tokens_per_request": 1200
+  },
+  "faults": {
+    "Lumen & Bell": {
+      "kind": "crash",
+      "at_call": 2,
+      "fails_first_attempts": 2,
+      "error": "read_rows failed: the supplier portal answered 503 for this list"
+    },
+    "Pedalsmith": {
+      "kind": "lost_page",
+      "page": 2,
+      "fails_first_attempts": 1,
+      "error": "read_rows(page=2) returned an error; the worker carried on with what it had"
+    }
+  },
+  "shape_cards": [
+    {
+      "task": "Answer one customer about one booking",
+      "pieces": 1,
+      "independent": false,
+      "ordered": false,
+      "handoff_complete": false,
+      "owner_changes": false,
+      "lead_needs_working": true
+    },
+    {
+      "task": "Review 8 supplier price lists (this lesson)",
+      "pieces": 8,
+      "independent": true,
+      "ordered": false,
+      "handoff_complete": false,
+      "owner_changes": false,
+      "lead_needs_working": false
+    },
+    {
+      "task": "Audit all 180 catalogue categories for wrong fitment notes",
+      "pieces": 180,
+      "independent": true,
+      "ordered": false,
+      "handoff_complete": false,
+      "owner_changes": false,
+      "lead_needs_working": false
+    },
+    {
+      "task": "Scan an invoice, match it to a delivery, post it to the ledger",
+      "pieces": 3,
+      "independent": false,
+      "ordered": true,
+      "handoff_complete": true,
+      "owner_changes": false,
+      "lead_needs_working": false
+    },
+    {
+      "task": "Reproduce, diagnose and fix one bug in the booking code",
+      "pieces": 3,
+      "independent": false,
+      "ordered": true,
+      "handoff_complete": false,
+      "owner_changes": false,
+      "lead_needs_working": true
+    },
+    {
+      "task": "A repair chat that turns into a warranty claim",
+      "pieces": 2,
+      "independent": false,
+      "ordered": false,
+      "handoff_complete": false,
+      "owner_changes": true,
+      "lead_needs_working": false
+    }
+  ],
+  "policy_cards": [
+    {
+      "job": "Price review: one total from 8 lists",
+      "partial_is_harmful": false,
+      "pieces_overlap": false
+    },
+    {
+      "job": "Search 8 sources for one recall notice",
+      "partial_is_harmful": false,
+      "pieces_overlap": true
+    },
+    {
+      "job": "Rename a part number in 8 linked catalogue files",
+      "partial_is_harmful": true,
+      "pieces_overlap": false
+    },
+    {
+      "job": "Month-end payment file for 8 suppliers",
+      "partial_is_harmful": true,
+      "pieces_overlap": false
+    }
+  ],
+  "recorded_primary_stream": [
+    {
+      "type": "session.status_running"
+    },
+    {
+      "type": "session.thread_status_running",
+      "session_thread_id": "sthr_EXAMPLE_PRIMARY"
+    },
+    {
+      "type": "session.thread_created",
+      "session_thread_id": "sthr_EXAMPLE_A",
+      "agent_name": "price-list-reader"
+    },
+    {
+      "type": "session.thread_created",
+      "session_thread_id": "sthr_EXAMPLE_B",
+      "agent_name": "price-list-reader"
+    },
+    {
+      "type": "session.thread_created",
+      "session_thread_id": "sthr_EXAMPLE_C",
+      "agent_name": "price-list-reader"
+    },
+    {
+      "type": "agent.thread_message_sent",
+      "to_session_thread_id": "sthr_EXAMPLE_A",
+      "to_agent_name": "price-list-reader"
+    },
+    {
+      "type": "agent.thread_message_sent",
+      "to_session_thread_id": "sthr_EXAMPLE_B",
+      "to_agent_name": "price-list-reader"
+    },
+    {
+      "type": "agent.thread_message_sent",
+      "to_session_thread_id": "sthr_EXAMPLE_C",
+      "to_agent_name": "price-list-reader"
+    },
+    {
+      "type": "session.thread_status_running",
+      "session_thread_id": "sthr_EXAMPLE_A"
+    },
+    {
+      "type": "session.thread_status_running",
+      "session_thread_id": "sthr_EXAMPLE_B"
+    },
+    {
+      "type": "session.thread_status_running",
+      "session_thread_id": "sthr_EXAMPLE_C"
+    },
+    {
+      "type": "agent.thread_message_received",
+      "from_session_thread_id": "sthr_EXAMPLE_A",
+      "from_agent_name": "price-list-reader"
+    },
+    {
+      "type": "session.thread_status_idle",
+      "session_thread_id": "sthr_EXAMPLE_A",
+      "agent_name": "price-list-reader",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "type": "session.thread_status_terminated",
+      "session_thread_id": "sthr_EXAMPLE_C"
+    },
+    {
+      "type": "agent.thread_message_received",
+      "from_session_thread_id": "sthr_EXAMPLE_B",
+      "from_agent_name": "price-list-reader"
+    },
+    {
+      "type": "session.thread_status_idle",
+      "session_thread_id": "sthr_EXAMPLE_B",
+      "agent_name": "price-list-reader",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "type": "agent.message"
+    },
+    {
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    }
+  ],
+  "lead": {
+    "report_tokens": 400,
+    "report_budget_tokens": 12000
+  }
+}
